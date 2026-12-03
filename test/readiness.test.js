@@ -136,13 +136,11 @@ function check(run) {
     }
     if (u.type === 'doc') {
       const scrolls = tl.evs.filter(e => e.type === 'scroll');
-      const bottom = scrolls.reduce((m, e) => Math.max(m, e.bottom || 0), 0);
-      const height = scrolls.reduce((m, e) => Math.max(m, e.height || 0), 0);
       if (on) {
         expect(tl.dwell === null || tl.dwell >= 5, `${u.id}: document left after ${tl.dwell}s (< 5 s reading time)`);
         expect(completeEv && completeEv.t <= tl.leaveT, `${u.id}: document not marked complete before moving on`);
-        expect(height > 0 && bottom >= height * 0.97, `${u.id}: document not scrolled to the bottom (${bottom}/${height})`);
-        expect(logs.some(l => l.includes('เอกสาร/ชีทอ่านครบ')), `${u.id}: reading flow did not finish`);
+        expect(scrolls.length === 0, `${u.id}: document was scrolled during the timed visit`);
+        expect(logs.some(l => l.includes('เปิดหน้าเอกสาร/ชีทครบ 5 วินาทีแล้ว')), `${u.id}: timed document visit did not finish`);
       } else {
         expect(scrolls.length === 0, `${u.id}: document read although doc mode is off`);
       }

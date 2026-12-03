@@ -527,9 +527,8 @@ class AutomationWorker {
     this.onStatus(this.id, { status: this.status, step: this.currentStep, itemsCompleted: this.itemsCompleted });
   }
 
-  async sleep(ms) {
-    const jitter = this.delays.randomJitter > 0 ? Math.floor(Math.random() * this.delays.randomJitter) : 0;
-    const total = ms + jitter;
+  async sleep(ms, { jitter = true } = {}) {
+    const total = ms + (jitter ? Math.floor(Math.random() * this.delays.randomJitter) : 0);
     const interval = 200;
     let elapsed = 0;
     while (elapsed < total && !this.shouldStop) {
@@ -749,7 +748,8 @@ class AutomationWorker {
     for (let attempt = 0; attempt < polls; attempt++) {
       if (this.shouldStop) return;
 
-      const allFrames = [this.page.mainFrame(), ...this.page.frames()];
+      const allFrames = this.page.frames();
+      let hasDocument = false;
       videoFrame = null;
       quizFrame = null;
 
@@ -772,10 +772,15 @@ class AutomationWorker {
             videoFrame = f;
             if (!expectQuiz) break;
           }
+          if (!expectQuiz && !hasDocument) {
+            hasDocument = await f.evaluate(() => !!document.querySelector(
+              '.xblock-student_view-html, .xblock[data-block-type="html"], .xblock[data-block-type="pdf"], iframe[src*=".pdf" i]'
+            )).catch(() => false);
+          }
         } catch (e) {}
       }
 
-      if (quizFrame || (videoFrame && !expectQuiz)) break;
+      if (quizFrame || (!expectQuiz && (videoFrame || hasDocument))) break;
       await this.sleep(1000);
     }
 
@@ -814,7 +819,7 @@ class AutomationWorker {
       return;
     }
     this.lastHandledType = this.lastUnitOutcome = 'doc';
-    await this.handleDocument(this.page.mainFrame());
+    await this.handleDocument();
   }
 
   async probeUnitCompletion() {
@@ -875,32 +880,16 @@ class AutomationWorker {
     }
   }
 
-  async handleDocument(frame) {
-    this.setStatus('running', 'Reading Document/Sheet');
-    this.log(`📄 ตรวจพบเอกสาร/ชีทเรียน (Sheet/Document) รอเอกสารโหลดและรอครบ 5 วินาทีตามเกณฑ์...`);
+  async handleDocument() {
+    this.setStatus('running', 'Loading Document/Sheet');
+    this.log('📄 เปิดเอกสาร/ชีทเรียน รอให้โหลดแล้วอยู่ในหน้า 5 วินาที...');
 
-    // Ensure document or iframe contents (sheet / PDF viewer) have fully loaded before timing
     await this.page.waitForLoadState('domcontentloaded', { timeout: 8000 }).catch(() => {});
-    for (const f of this.page.frames()) {
-      if (f !== this.page.mainFrame()) await f.waitForLoadState('load', { timeout: 10000 }).catch(() => {});
-    }
+    await Promise.all(this.page.frames().filter(frame => frame !== this.page.mainFrame())
+      .map(frame => frame.waitForLoadState('load', { timeout: 10000 }).catch(() => {})));
 
-    // Smooth scroll down to simulate real reading behavior (MFE page and any self-scrolling iframe)
-    const scrollAll = async (ratio) => {
-      for (const f of this.page.frames()) {
-        await f.evaluate((r) => {
-          const el = document.scrollingElement || document.documentElement;
-          window.scrollTo({ top: el.scrollHeight * r, behavior: 'smooth' });
-        }, ratio).catch(() => {});
-      }
-    };
-    await scrollAll(0.5);
-    await this.sleep(2500);
-
-    await scrollAll(1);
-    await this.sleep(2500);
-
-    this.log(`✅ เอกสาร/ชีทอ่านครบ 5 วินาทีเรียบร้อยตามเกณฑ์ TSU.`);
+    await this.sleep(5000, { jitter: false });
+    if (!this.shouldStop) this.log('✅ เปิดหน้าเอกสาร/ชีทครบ 5 วินาทีแล้ว');
   }
 
   async closeAccidentalYoutubeTabs() {
