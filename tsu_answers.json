@@ -3049,6 +3049,7 @@
     },
     {
       "course_code": "TSUGE000271",
+      "randomized_question_order": true,
       "course_name": "การเป็นผู้ประกอบการและการพัฒนาธุรกิจเชิงนวัตกรรม",
       "org": "Business_and_Management",
       "course_id_url_if_known": "https://apps.course.tsu.ac.th/learning/course/course-v1:Business_and_Management+TSUGE000271+2026_T1/home",
@@ -3168,12 +3169,12 @@
             {
               "question": "ข้อใดเป็นการใช้ประโยชน์จากโอกาสที่เกิดขึ้นของผู้ประกอบการ",
               "answer_type": "choice",
-              "correct_answer": null,
+              "correct_answer": "ถูกทุกข้อ",
               "known_wrong_answers": [
                 "การลดต้นทุนจากเทคโนโลยีใหม่"
               ],
-              "status": "unconfirmed",
-              "notes": "Submitted 'การลดต้นทุนจากเทคโนโลยีใหม่' was wrong. Options seen: การจัดรูปแบบองค์กรใหม่; ถูกทุกข้อ; การหาตลาดใหม่; การลดต้นทุนจากเทคโนโลยีใหม่; มีความคิดสร้างสรรค์. Note: a near-identical question starting with 'ข้อใดถือเป็น...' is confirmed as 'การนำเสนอสินค้าและบริการใหม่', and the Post-Test item 'ข้อใดเป็นการใช้ประโยชน์...' is confirmed as 'ถูกทุกข้อ'. Match by exact stem and by section."
+              "status": "inferred",
+              "notes": "Inferred for Chapter 2 from the identical confirmed Post-Test stem and the options in the 2026_T1 log. The grader rejected 'การลดต้นทุนจากเทคโนโลยีใหม่'. Chapter 2 result is pending. The distinct stem beginning 'ข้อใดถือเป็น' has a different confirmed answer."
             },
             {
               "question": "ข้อใดถือเป็นการใช้ประโยชน์จากโอกาสที่เกิดขึ้นของผู้ประกอบการ",
@@ -3390,13 +3391,13 @@
             {
               "question": "ข้อใด ไม่ใช่ การเปลี่ยนแปลงโดยไม่จำเป็นต้องพัฒนาเทคโนโลยีขึ้นมาใช้เอง?",
               "answer_type": "choice",
-              "correct_answer": null,
+              "correct_answer": "การสร้างสื่อออนไลน์",
               "known_wrong_answers": [
                 "บริการสั่งอาหารออนไลน์",
                 "ช่องทางการจ่ายเงินออนไลน์"
               ],
-              "status": "unconfirmed",
-              "notes": "Still unconfirmed after 2025 and 2026_T1. Remaining untried: การสร้างสื่อออนไลน์; เพิ่มช่องทางการตลาดออนไลน์"
+              "status": "inferred",
+              "notes": "Inferred for Chapter 4. Increasing marketing channels can use existing platforms, so creating online media is the more plausible exception among the two remaining choices. Both 'บริการสั่งอาหารออนไลน์' and 'ช่องทางการจ่ายเงินออนไลน์' were rejected. The grader has not confirmed this selection."
             },
             {
               "question": "ข้อใด ไม่ใช่ ลักษณะของนวัตกรรม",

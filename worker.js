@@ -78,6 +78,10 @@ function collectQuizResponses() {
           if (el.getAttribute('aria-label')) labelTexts.push(clean(el.getAttribute('aria-label')));
         }
       });
+      for (const { choices } of groups.values()) {
+        optionTexts.add(clean(choices.join('')));
+        optionTexts.add(clean(choices.join(' ')));
+      }
       return { key, slotIdx, labelTexts, el: r };
     });
 
@@ -1429,7 +1433,7 @@ class AutomationWorker {
     const answerable = problems.filter(p => p.slots.length);
     this.log(`📝 พบ ${problems.length} problem blocks (${totalSlots} ช่องคำตอบ${problems.length !== answerable.length ? `, ข้ามคำชี้แจง ${problems.length - answerable.length} บล็อก` : ''})`);
     if (totalSlots === 0) return;
-    this.prepareQuestionTexts(problems);
+    this.prepareQuestionTexts(problems, section);
 
     let allCompleted = true;
     this.lastQuizAllDone = false;
@@ -1532,15 +1536,27 @@ class AutomationWorker {
     return `${this.page.url().split('#')[0]}|${p.pi}`;
   }
 
-  // Question text per block: drop the block title and lines repeated in several blocks on the page
-  // ("Directions: ...", "Part 1 : Choose ..."), which identify no single question.
-  prepareQuestionTexts(problems) {
+  // Shared instructions usually identify no single question, but a quiz can repeat a real stem.
+  prepareQuestionTexts(problems, section) {
     const seen = new Map();
     problems.forEach(p => new Set([...p.lines, ...p.responses.flatMap(r => r.lines)])
       .forEach(t => seen.set(t, (seen.get(t) || 0) + 1)));
     const shared = new Set([...seen].filter(([, n]) => problems.length > 1 && n > 1).map(([t]) => t));
+    const knownRepeatedStems = new Set();
+    if (this.courseCode && section) {
+      for (const text of shared) {
+        const matches = dbManager.findAnswerCandidates(this.courseCode, [text], { section });
+        if (matches.some(m => m.section === section && ['exact', 'exact-loose'].includes(m.method))) {
+          knownRepeatedStems.add(text);
+        }
+      }
+    }
     const build = lines => {
       const own = lines.filter(t => !shared.has(t));
+      if (!own.length) {
+        const stems = lines.filter(t => knownRepeatedStems.has(t));
+        if (stems.length === 1) return stems;
+      }
       return own.length > 1 ? [...own, own.join(' ')] : own;
     };
     problems.forEach(p => {
@@ -2167,16 +2183,20 @@ class AutomationWorker {
       const names = { quiz: 'แบบฝึก', video: 'วิดีโอ', doc: 'เอกสาร' };
       this.log(`ℹ️ ไม่ได้เลือกทำ ${skippedModes.map(m => names[m]).join('/')} จึงอาจยังไม่ถึง 100%`);
     }
+    this.logQuizLeftovers();
+    this.log(`🏁 สรุป: ความคืบหน้า ${data.completion === null ? '?' : data.completion + '%'}`
+      + ` | แบบฝึก 0 คะแนนเหลือ ${s.zero.length} รายการ${s.zero.length ? ` (${s.zero.map(r => r.name).join(', ')})` : ''}`
+      + `${outlineOpen === null ? '' : ` | Course tab ยังไม่ติ๊ก ${outlineOpen} รายการ`}`
+      + ` | ${done ? 'ครบ 100% แล้ว 🎉' : 'ยังไม่ครบ 100%'}`);
+  }
+
+  logQuizLeftovers() {
     if (this.leftovers.size) {
       this.log(`📋 ข้อที่ยังไม่ได้ส่งเพราะไม่มีเฉลยที่ใช้ได้ ${this.leftovers.size} ข้อ:`, 'warn');
       this.leftovers.forEach(l => this.log(`   • ${l.section} ข้อ ${l.qNo}: "${String(l.text).slice(0, 80)}" — ${l.reason}`, 'warn'));
     } else if (this.modes.has('quiz')) {
       this.log(`✅ ไม่มีข้อที่ค้างไม่ได้ส่งในแบบฝึกที่เปิดไป`);
     }
-    this.log(`🏁 สรุป: ความคืบหน้า ${data.completion === null ? '?' : data.completion + '%'}`
-      + ` | แบบฝึก 0 คะแนนเหลือ ${s.zero.length} รายการ${s.zero.length ? ` (${s.zero.map(r => r.name).join(', ')})` : ''}`
-      + `${outlineOpen === null ? '' : ` | Course tab ยังไม่ติ๊ก ${outlineOpen} รายการ`}`
-      + ` | ${done ? 'ครบ 100% แล้ว 🎉' : 'ยังไม่ครบ 100%'}`);
   }
 
   // Primary flow: the Course tab outline decides what to work on; Progress is opened only at the very
@@ -2195,6 +2215,7 @@ class AutomationWorker {
     this.setStatus('running', 'Confirming Progress');
     const data = await this.openProgressPage();
     if (!data) {
+      this.logQuizLeftovers();
       this.log(`🏁 สรุป: อ่านหน้า Progress ไม่ได้ | Course tab ยังไม่ติ๊ก ${sweep.open.length} รายการ | ${sweep.open.length ? 'ยังไม่ครบ' : 'Course tab ติ๊กครบแล้ว (ยืนยัน % จาก Progress ไม่ได้)'}`, 'warn');
       return true;
     }

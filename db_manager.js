@@ -579,11 +579,12 @@ class DBManager {
       }
       // A single short captured piece ("They wouldn't...") is less specific than the block position.
       const specific = strong.filter(c => c.method !== 'contains');
+      const randomized = this.courses.some(c => c.course_code === courseCode && c.randomized_question_order);
       const ordered = [
         ...specific,
-        this.findByBlockPosition(courseCode, section, problemIndex, problemCount),
+        randomized ? null : this.findByBlockPosition(courseCode, section, problemIndex, problemCount),
         ...strong.filter(c => !specific.includes(c)),
-        this.findPositional(courseCode, section, index),
+        randomized ? null : this.findPositional(courseCode, section, index),
         ...weak
       ].filter(Boolean);
       for (const cand of ordered) {

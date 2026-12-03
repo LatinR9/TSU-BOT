@@ -19,12 +19,12 @@ before(async () => {
 });
 after(async () => { if (browser) await browser.close(); });
 
-async function runQuiz(html, { prepare } = {}) {
+async function runQuiz(html, { prepare, courseCode = 'TSUGE00152' } = {}) {
   const page = await browser.newPage();
   await page.setContent(html);
   if (prepare) await page.evaluate(prepare);
   const logs = [];
-  const worker = new AutomationWorker('T', { courseCode: 'TSUGE00152', speedMode: 'turbo' }, (id, msg) => logs.push(msg));
+  const worker = new AutomationWorker('T', { courseCode, speedMode: 'turbo' }, (id, msg) => logs.push(msg));
   worker.page = page;
   worker.delays = { ...worker.delays, clickDelay: 0, randomJitter: 0 };
   await worker.handleQuiz(page.mainFrame());
@@ -216,4 +216,68 @@ test('English Post-Test submits the confirmed dash pair as one radio choice', as
   `);
   assert.deepStrictEqual(result.submits, ['3'], result.msg);
   assert.strictEqual(result.worker.leftovers.size, 0, result.msg);
+});
+
+test('TSUGE000271 submits all eight logged questions in shuffled order, with two inferred answers', async () => {
+  const traits = {
+    text: 'ผู้ประกอบการที่คิดว่าการเปลี่ยนแปลงถือเป็นโอกาสสำคัญในการเริ่มต้นของสิ่งใหม่ และใช้ประโยชน์จากการเปลี่ยนแปลงนั้น ตรงกับคุณสมบัติข้อใดของการเป็นผู้ประกอบการมากที่สุด',
+    choices: ['มองการเปลี่ยนแปลงคือโอกาส', 'ชอบเสี่ยง', 'ไม่ยืดมั่น', 'มีความคิดสร้างสรรค์']
+  };
+  const literacy = {
+    text: 'ผู้ประกอบการในปัจจุบัน ควรมีรู้เท่าทันเรื่องใด',
+    choices: ['การรู้เท่าทันการจัดการผู้บริโภค', 'การรู้เท่าทันสื่อและข้อมูลสารสนเทศ', 'การรู้เท่าทันการตลาด']
+  };
+  const opportunity = {
+    text: 'ข้อใดเป็นการใช้ประโยชน์จากโอกาสที่เกิดขึ้นของผู้ประกอบการ',
+    choices: ['การจัดรูปแบบองค์กรใหม่', 'ถูกทุกข้อ', 'การหาตลาดใหม่', 'การลดต้นทุนจากเทคโนโลยีใหม่', 'มีความคิดสร้างสรรค์']
+  };
+  const innovation = {
+    text: 'ข้อใด ไม่ใช่ การเปลี่ยนแปลงโดยไม่จำเป็นต้องพัฒนาเทคโนโลยีขึ้นมาใช้เอง?',
+    choices: ['บริการสั่งอาหารออนไลน์', 'ช่องทางการจ่ายเงินออนไลน์', 'การสร้างสื่อออนไลน์', 'เพิ่มช่องทางการตลาดออนไลน์']
+  };
+  const render = (title, questions) => `
+    <title>${title}</title>
+    ${questions.map(({ text, choices, submitted }, i) => `
+      <div class="problems-wrapper">
+        <h3 class="problem-header">problem</h3>
+        <div class="problem">
+          <p>โปรดเลือกหนึ่งคำตอบ</p><p>${text}</p>
+          <fieldset>${choices.map((label, ci) => `<label><input type="radio" name="q${i}" value="${ci}">${label}</label>`).join('')}</fieldset>
+        </div>
+        <button class="submit">Submit</button>
+        <div class="submission-feedback">${submitted ? 'You have used 1 of 2 attempts' : ''}</div>
+      </div>
+    `).join('')}
+    <script>
+      window.__submits = [];
+      document.querySelectorAll('.problems-wrapper').forEach((block, i) => {
+        block.querySelector('button.submit').onclick = () => {
+          const selected = block.querySelector('input:checked');
+          if (selected) window.__submits.push([i + 1, selected.parentElement.innerText.trim()]);
+        };
+      });
+    </script>`;
+  const run = (title, items) => runQuiz(render(title, items), { courseCode: 'TSUGE000271' });
+  const prior = { ...traits, submitted: true };
+  const chapter2 = await run('แบบทดสอบ : บทที่ 2', [
+    prior, prior, traits, prior, { ...traits, choices: [...traits.choices].reverse() }, opportunity, prior, prior, prior, prior
+  ]);
+  assert.deepStrictEqual(chapter2.submits, [[3, traits.choices[0]], [5, traits.choices[0]], [6, 'ถูกทุกข้อ']], chapter2.msg);
+  assert.ok(chapter2.logs.some(message => message.includes('ข้อ 6:') && message.includes('[inferred')), chapter2.msg);
+  assert.strictEqual(chapter2.worker.leftovers.size, 0, chapter2.msg);
+
+  const chapter4 = await run('แบบทดสอบ : บทที่ 4', [innovation]);
+  assert.deepStrictEqual(chapter4.submits, [[1, 'การสร้างสื่อออนไลน์']], chapter4.msg);
+  assert.ok(chapter4.logs.some(message => message.includes('[inferred')), chapter4.msg);
+  assert.strictEqual(chapter4.worker.leftovers.size, 0, chapter4.msg);
+
+  const post = Array.from({ length: 30 }, () => prior);
+  post[15] = traits;
+  post[19] = { ...traits, choices: [...traits.choices].reverse() };
+  post[25] = literacy;
+  post[27] = { ...literacy, choices: [...literacy.choices].reverse() };
+  const postTest = await run('แบบทดสอบหลังเรียน (Post-Test)', post);
+  assert.deepStrictEqual(postTest.submits,
+    [[16, traits.choices[0]], [20, traits.choices[0]], [26, literacy.choices[1]], [28, literacy.choices[1]]], postTest.msg);
+  assert.strictEqual(postTest.worker.leftovers.size, 0, postTest.msg);
 });

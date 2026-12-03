@@ -354,3 +354,11 @@ test('TSUGE000112 (สงขลาศึกษา): all 6 chapters (77 Qs), Post
   });
   assert.strictEqual(pt40Multi.choiceText, 'ชุมชนบ่อยาง');
 });
+
+test('TSUGE000271 does not fall back to question position in a shuffled chapter', () => {
+  const outcome = db.decideProblem({
+    courseCode: 'TSUGE000271', section: 'แบบทดสอบ : บทที่ 2', texts: [],
+    problemIndex: 0, problemCount: 10, slots: [{ kind: 'choice', choices: ['ชอบเสี่ยง', 'มองการเปลี่ยนแปลงคือโอกาส'] }]
+  });
+  assert.strictEqual(outcome.action, 'skip');
+});
