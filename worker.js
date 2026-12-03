@@ -2016,6 +2016,7 @@ class AutomationWorker {
     const outcomes = [];
     const urls = new Set();
     let foundQuiz = false;
+    let endedOnDocument = false;
     const jumpedFromTab = new Set();
 
     let pos = await this.getSequencePosition();
@@ -2075,7 +2076,7 @@ class AutomationWorker {
       if (this.shouldStop) break;
       pos = await this.getSequencePosition();
       if (pos.known && pos.isLast) {
-        if (this.lastUnitOutcome === 'doc') this.log('ℹ️ เอกสารนี้อยู่ท้ายลำดับย่อย — กลับไปเปิดรายการถัดไปจาก Course หรือ Progress');
+        endedOnDocument = this.lastUnitOutcome === 'doc';
         break;
       }
       if (pos.known && pos.activeIndex >= 0) {
@@ -2111,7 +2112,7 @@ class AutomationWorker {
         break;
       }
     }
-    return { outcomes, urls };
+    return { outcomes, urls, endedOnDocument };
   }
 
   // Quiz subsections not finished yet: 0/N, or partial scores that may still have unsubmitted problems.
@@ -2421,7 +2422,8 @@ class AutomationWorker {
       if (!todo.length || pass > maxPasses) break;
       todo.forEach(i => this.log(`   ○ ${label(i)}${i.done === null ? ' (อ่านไอคอนไม่ได้ — เปิดตรวจ)' : ''}`));
 
-      for (const item of todo) {
+      let pendingDirectOpen = false;
+      for (const [index, item] of todo.entries()) {
         if (this.shouldStop) break;
         const key = keyOf(item);
         // Re-read this row's icon on the Course tab — if it filled since the last item, skip.
@@ -2450,7 +2452,9 @@ class AutomationWorker {
         }
         opens.set(key, (opens.get(key) || 0) + 1);
         this.log(`🎯 [Course tab] เปิดทำ: ${label(item)} (ครั้งที่ ${opens.get(key)})`);
-        const res = await this.workOutlineItem(item, { expectQuiz: kind === 'quiz' });
+        if (pendingDirectOpen) this.log(`⏭️ อ่านเอกสารครบแล้ว — เปิดรายการถัดไปจากโครงสร้างวิชา: ${label(item)}`);
+        const res = await this.workOutlineItem(item, { expectQuiz: kind === 'quiz', direct: pendingDirectOpen });
+        pendingDirectOpen = res.endedOnDocument && index < todo.length - 1;
         if (this.shouldStop) break;
         const didQuiz = (res.outcomes || []).includes('quiz');
         if (didQuiz) quizTries.set(key, (quizTries.get(key) || 0) + 1);
@@ -2475,8 +2479,9 @@ class AutomationWorker {
         } else {
           notes.set(key, `ทำแล้ว (${[...new Set(worked)].map(o => NAMES[o] || o).join('/')}) แต่ยังไม่ขึ้นติ๊ก`);
         }
-        // Back to Course tab before the next sibling so we click the matching row, not leftover Next.
-        if (!this.shouldStop) {
+        // After a terminal document, use the next outline link directly. Refresh checkmarks
+        // at the next pass, or as usual after any item that does not end on a document.
+        if (!this.shouldStop && !pendingDirectOpen) {
           const afterOutline = await this.openCourseOutline();
           if (afterOutline && afterOutline.items && afterOutline.items.length) {
             const doneNow = afterOutline.items.filter(i => i.done === true).length;
@@ -2511,7 +2516,7 @@ class AutomationWorker {
 
   // Opens one outline subsection (its link on the Course tab; direct URL as fallback) and works it.
   async workOutlineItem(item, opts = {}) {
-    let link = item.hrefAttr ? await this.page.$(`a[href="${item.hrefAttr.replace(/["\\]/g, '\\$&')}"]`).catch(() => null) : null;
+    const link = !opts.direct && item.hrefAttr ? await this.page.$(`a[href="${item.hrefAttr.replace(/["\\]/g, '\\$&')}"]`).catch(() => null) : null;
     if (link && await link.isVisible().catch(() => false)) {
       await link.scrollIntoViewIfNeeded().catch(() => {});
       await link.click().catch(() => {});
@@ -2523,7 +2528,7 @@ class AutomationWorker {
     await this.waitForTargetSequence(item.href, item.section);
     const res = await this.workSequence({ expectQuiz: !!opts.expectQuiz, href: item.href });
     // Let completion events (video 95%, viewed HTML) reach the server before re-reading the outline.
-    await this.sleep(1500);
+    if (!res.endedOnDocument) await this.sleep(1500);
     return res;
   }
 

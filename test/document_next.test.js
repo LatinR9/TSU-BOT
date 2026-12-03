@@ -78,3 +78,37 @@ test('an address and tab change cannot mask a document iframe that stays on the 
   assert.ok(page.url().endsWith('/sheet2'));
   assert.ok(page.frame({ name: 'unit-iframe' }).url().endsWith('/sheet1'));
 });
+
+test('TSUGE00138 opens the next outline link directly after a document at the end of its subsection', async t => {
+  const { startCourseServer } = require('./fixtures/course/server');
+  const fixture = await startCourseServer({
+    courseCode: 'TSUGE00138', courseName: 'วิทยาศาสตร์ถนอมชีวิต', outline: ['บทที่ 1'],
+    units: [
+      {id: 'sheet1', section: 'บทที่ 1', title: 'เอกสาร 1', type: 'doc'},
+      {id: 'sheet2', section: 'บทที่ 1', title: 'เอกสาร 2', type: 'doc'}
+    ]
+  });
+  const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH });
+  t.after(async () => {
+    await browser.close();
+    await fixture.close();
+  });
+  const page = await browser.newPage();
+  const requests = [];
+  page.on('request', request => {
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) requests.push(request.url());
+  });
+  const worker = new AutomationWorker('doc-outline', {
+    courseCode: 'TSUGE00138', modes: ['doc'], speedMode: 'turbo'
+  }, () => {}, () => {});
+  worker.page = page;
+  await page.goto(fixture.homeUrl);
+  await worker.courseOutlineSweep(null);
+
+  const first = requests.findIndex(url => url.includes('block@seq_sheet1'));
+  const second = requests.findIndex(url => url.includes('block@seq_sheet2'));
+  assert.ok(first >= 0 && second > first, JSON.stringify(requests));
+  assert.ok(!requests.slice(first + 1, second).includes(fixture.homeUrl), JSON.stringify(requests));
+  assert.equal(fixture.state.complete.sheet1, true);
+  assert.equal(fixture.state.complete.sheet2, true);
+});

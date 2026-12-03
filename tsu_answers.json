@@ -8862,7 +8862,11 @@
     {
       "course_code": "TSUGE00138",
       "course_name": "วิทยาศาสตร์ถนอมชีวิต",
-      "course_id_url_if_known": "",
+      "org": "Life_skills_and_Personal_development",
+      "course_id_url_if_known": "https://apps.course.tsu.ac.th/learning/course/course-v1:Life_skills_and_Personal_development+TSUGE00138+2026_T1/home",
+      "terms_seen": [
+        "2026_T1"
+      ],
       "pretest_policy": "random",
       "randomized_question_order": true,
       "notes": "ที่มา: TSUGE00138-answer-key.md (3 ธันวาคม 2569) แบบทดสอบก่อนเรียนไม่มีเฉลยบันทึกไว้",
