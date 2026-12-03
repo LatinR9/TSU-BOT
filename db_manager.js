@@ -225,6 +225,7 @@ class DBManager {
       section: sectionName,
       qIdx,
       q,
+      questionKeywords: (q.question_keywords || []).map(looseKey).filter(Boolean),
       listedOrder: /listed order/i.test(q.notes || '') || NOT_CAPTURED_RE.test(q.question || ''),
       ...this.makeKeys(q.question || '')
     };
@@ -317,6 +318,10 @@ class DBManager {
       for (const cand of cands) {
         const s = this.scoreEntry(entry, cand);
         if (s && (!best || s.score > best.score)) best = s;
+        if (allowed && section && entry.section === section && (!best || best.score < 0.95) &&
+            entry.questionKeywords.length > 0 && entry.questionKeywords.every(word => cand.loose.includes(word))) {
+          best = { score: 0.95, method: 'question-keywords' };
+        }
       }
       if (!best) continue;
       let rank = best.score;
@@ -365,6 +370,7 @@ class DBManager {
     return {
       question: q.question,
       correct_answer: q.correct_answer,
+      answer_aliases: q.answer_aliases || [],
       status: q.status,
       answer_type: q.answer_type,
       known_wrong_answers: q.known_wrong_answers || [],
@@ -522,7 +528,8 @@ class DBManager {
     const extraWrongKeys = new Set(extraWrong.map(answerKey).filter(Boolean));
     let failure = '';
 
-    const fillSlot = (slot, part, wrong) => {
+    const exactChoice = method => method === 'exact' || method === 'exact-loose';
+    const fillSlot = (slot, part, wrong, aliases = [], requireExact = false) => {
       if (slot.kind === 'text') return { kind: 'text', value: part };
       const choices = slot.choices || [];
       if (slot.kind === 'checkbox') {
@@ -530,8 +537,15 @@ class DBManager {
         if (picks.some(p => !p)) return null;
         return { kind: 'checkbox', indices: picks.map(p => p.index), choiceText: picks.map(p => choices[p.index]).join(' | '), choiceMethod: picks.map(p => p.method).join('+') };
       }
-      const m = this.matchChoice(choices, part, wrong);
-      if (!m) return null;
+      let m = this.matchChoice(choices, part, wrong);
+      if (!m || !exactChoice(m.method)) {
+        const alternatives = aliases.map(alias => this.matchChoice(choices, alias, wrong))
+          .filter(hit => hit && exactChoice(hit.method));
+        if (alternatives.length && alternatives.every(hit => hit.index === alternatives[0].index)) {
+          m = alternatives[0];
+        }
+      }
+      if (!m || (requireExact && !exactChoice(m.method))) return null;
       let idx = m.index;
       // TSUGE07272: "นาง มานี" item lists "5 ปี" twice; the second one is graded correct.
       if (m.duplicates && m.duplicates.length > 1 && courseCode === 'TSUGE07272' &&
@@ -550,12 +564,14 @@ class DBManager {
         failure = failure || `bank answer "${ans}" has ${parts.length} part(s) but the block has ${slots.length} blanks`;
         return null;
       }
+      const requireExact = cand.method === 'question-keywords';
+      if (requireExact && (slots.length !== 1 || slots[0].kind !== 'choice')) return null;
       const style = this.styleFor(courseCode, cand.section);
       const wrong = [...(cand.known_wrong_answers || []), ...extraWrong];
       const fills = [];
       for (let i = 0; i < slots.length; i++) {
         const part = slots[i].kind === 'text' ? applyApostropheStyle(parts[i], style) : parts[i];
-        const f = fillSlot(slots[i], part, wrong);
+        const f = fillSlot(slots[i], part, wrong, slots.length === 1 ? cand.answer_aliases : [], requireExact);
         if (!f) {
           failure = failure || (slots.length > 1
             ? `blank ${i + 1}: bank answer "${parts[i]}" not among its options`

@@ -362,3 +362,18 @@ test('TSUGE000271 does not fall back to question position in a shuffled chapter'
   });
   assert.strictEqual(outcome.action, 'skip');
 });
+
+test('TSUGE000261 uses section keywords and a matching choice for an expanded question', () => {
+  const info = {
+    courseCode: 'TSUGE000261',
+    section: 'แบบทดสอบ : บทที่ 6',
+    texts: ['ในกระบวนการพัฒนานวัตกรรม การวิเคราะห์กลุ่มเป้าหมายทางตลาดเพื่อดูความเป็นไปได้และศักยภาพในการขยายผลของโครงการ ควรทำในขั้นตอนใด']
+  };
+  const answer = 'ขั้นตอนการบ่มเพาะโครงการ';
+  const result = db.decideProblem({ ...info, slots: [{ kind: 'choice', choices: ['การนำร่อง', answer, 'การประเมินผล'] }] });
+  assert.equal(result.action, 'fill');
+  assert.equal(result.match.method, 'question-keywords');
+  assert.equal(result.fills[0].choiceText, answer);
+  const noChoice = db.decideProblem({ ...info, slots: [{ kind: 'choice', choices: ['การนำร่อง', 'การประเมินผล'] }] });
+  assert.equal(noChoice.action, 'skip');
+});

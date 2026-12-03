@@ -9765,6 +9765,860 @@
           ]
         }
       ]
+    },
+    {
+      "course_code": "TSUGE000261",
+      "course_name": "การเป็นนวัตกรสังคมและการพัฒนานวัตกรรมสังคม",
+      "course_id_url_if_known": "",
+      "pretest_policy": "random",
+      "randomized_question_order": true,
+      "notes": "ที่มา: TSUGE000261-answer-key.md แบบทดสอบก่อนเรียน 20 ข้อไม่มีเฉลยบันทึกไว้ บางโจทย์และตัวเลือกในไฟล์เป็นข้อความย่อ",
+      "sections": [
+        {
+          "section": "แบบทดสอบ : บทที่ 1",
+          "notes": "",
+          "questions": [
+            {
+              "question": "ข้อใดไม่ใช่ลักษณะที่สำคัญของนวัตกรรม",
+              "answer_type": "choice",
+              "correct_answer": "การพัฒนานวัตกรรมสังคมต้องได้รับการยินยอมจากกทางภาครัฐ เพื่อลดผลกระทบเชิงลบ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดคือหลักเกณฑ์การพัฒนาโครงการนวัตกรรมเพื่อสังคมในเชิงผลกระทบ",
+              "answer_type": "choice",
+              "correct_answer": "People Planet Profit",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "นวัตกรรมสังคมมีกี่ระดับ",
+              "answer_type": "choice",
+              "correct_answer": "3 ระดับ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "นวัตกรรมสังคมที่ใช้เทคโนโลยีทั่วไป ไม่สูงมากนัก และมีราคาถูก คือนวัตกรรมสังคมระดับใด",
+              "answer_type": "choice",
+              "correct_answer": "Grassroots or Frugal Innovation",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดไม่ใช่แนวโน้มนวัตกรรมเพื่อสังคมที่เกี่ยวกับคนและเมือง",
+              "answer_type": "choice",
+              "correct_answer": "ของเสียจากภาคเกษตรกรรม",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "นวัตกรรมการจัดการขยะมูลฝอยของชุมชนเป็นนวัตกรรมสังคมที่เกี่ยวกับอะไร",
+              "answer_type": "choice",
+              "correct_answer": "สิ่งแวดล้อมและสังคม",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "แอปพลิเคชั่นชมภาพยนตร์สำหรับผู้ที่มองไม่เห็นจัดเป็นนวัตกรรมสังคมด้านใด",
+              "answer_type": "choice",
+              "correct_answer": "นวัตกรรมสังคมที่เกี่ยวกับคน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "นวัตกรรมสังคมที่อาศัยความคิดสร้างสรรค์มาต่อยอดสิ่งเดิมที่มีอยู่แล้ว คือนวัตกรรมสังคมระดับใด",
+              "answer_type": "choice",
+              "correct_answer": "Incremental Innovation",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "นวัตกรรมสังคมที่ก่อให้เกิดการเปลี่ยนแปลงอย่างฉับพลัน ส่งผลกระทบเป็นวงกว้าง ใช้เงินลงทุนเยอะ และอาศัยผู้มีส่วนร่วมจากหลายภาคส่วน คือนวัตกรรมสังคมระดับใด",
+              "answer_type": "choice",
+              "correct_answer": "Radical Innovation",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "Quality of management คือมิติที่ควรคำนึงในการพัฒนานวัตกรรมสังคม ซึ่งหมายถึงอะไร",
+              "answer_type": "choice",
+              "correct_answer": "การจัดการหรือการพัฒนานวัตกรรมอย่างเป็นระบบ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            }
+          ]
+        },
+        {
+          "section": "แบบทดสอบ : บทที่ 2",
+          "notes": "",
+          "questions": [
+            {
+              "question": "ข้อใดกล่าวไม่ถูกต้อง",
+              "answer_type": "choice",
+              "correct_answer": "การเปลี่ยนแปลงทางวัฒนธรรม คือ การเปลี่ยนแปลงของวัตถุเพียงอย่างเดียว",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ลักษณะของการเปลี่ยนแปลงมีกี่แบบ",
+              "answer_type": "choice",
+              "correct_answer": "3 แบบ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การพัฒนาของเทคโนโลยี จัดอยู่ในกลุ่มปัจจัยที่ก่อให้เกิดการเปลี่ยนแปลงกลุ่มใด",
+              "answer_type": "choice",
+              "correct_answer": "การติดต่อสื่อสารกับสังคมภายนอก",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดไม่ใช่กระบวนการเปลี่ยนแปลงทางสังคมและวัฒนธรรม",
+              "answer_type": "choice",
+              "correct_answer": "LOCALIZATION",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การเปลี่ยนแปลงจากสังคมเกษตรกรรม ไปสู่ สังคมอุตสาหกรรมคือรูปแบบการเปลี่ยนแปลงทางสังคมและวัฒนธรรมรูปแบบใด",
+              "answer_type": "choice",
+              "correct_answer": "แบบแนวโน้มหรือกระแส (Trend)",
+              "known_wrong_answers": [
+                "แบบทันสมัย (Modernization)",
+                "แบบปฎิวัติ (Revolution)"
+              ],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "“การพัฒนาองค์กรสังคมที่พัฒนาจากสังคมซับซ้อนน้อยไปยังสังคมที่มีความซับซ้อนมาก” เป็นการอธิบายปรากฏการณ์การเปลี่ยนแปลงทางสังคมโดยใช้ทฤษฎีใด",
+              "answer_type": "choice",
+              "correct_answer": "ทฤษฏีการเปลี่ยนแปลงทางสังคมแบบเส้นตรง (Linear Model)",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "“สังคมที่มีการแข่งขันเพื่อไปสู่การเปลี่ยนแปลงที่ดีกว่า” สามารถอธิบายปรากฏการณ์การเปลี่ยนแปลงทางสังคมโดยใช้ทฤษฎีใด",
+              "answer_type": "choice",
+              "correct_answer": "ระบบทุนนิยม (Capitalism)",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "“กลุ่มอนุรักษ์นิยมเป็นปัจจัยที่ทำให้วัฒนธรรมที่ไม่ใช่วัตถุมีการเปลี่ยนแปลงช้า” เป็นการอธิบายปรากฏการณ์การเปลี่ยนแปลงทางสังคมและวัฒนธรรมโดยใช้ทฤษฎีใด",
+              "answer_type": "choice",
+              "correct_answer": "ทฤษฎีความล้าหลัง (Cultural Lag Theory)",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดไม่ใช่กระบวนการพัฒนาไปสู่ภาวะของความทันสมัยตามทฤษฎีภาวะทันสมัย (Modernization Theory)",
+              "answer_type": "choice",
+              "correct_answer": "การยกระดับวัฒนธรรมประเพณีไทยเพื่อสื่อสารเป็น Soft Power ของประเทศไทย",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดไม่ใช่คำถามเบื้องต้นในการวิเคราะห์ประเด็นการเปลี่ยนแปลงทางสังคมและวัฒนธรรม",
+              "answer_type": "choice",
+              "correct_answer": "Which?",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            }
+          ]
+        },
+        {
+          "section": "แบบทดสอบ : บทที่ 3",
+          "notes": "",
+          "questions": [
+            {
+              "question": "ข้อใดกล่าวถูกต้องที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "นวัตกร หมายถึง ผู้ที่สามารถสร้างสรรค์แนวคิด วิธีการ หรือผลิตภัณฑ์ใหม่ๆ ที่ไม่เคยมีมาก่อน หรือต่อยอด ปรับปรุง พัฒนาจากสิ่งเดิมที่มีอยู่แล้ว",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดไม่ใช่ลักษณะของสังคม",
+              "answer_type": "choice",
+              "correct_answer": "มีการปฏิสัมพันธ์กันอย่างมีระเบียบและแบบแผน",
+              "known_wrong_answers": [
+                "มีวิถีชีวิตและขนบธรรมเนียมที่แตกต่างกัน",
+                "กลุ่มคนตั้งแต่สองคนขึ้นไป",
+                "อาศัยอยู่รวมกันเป็นระยะเวลายาวนานอย่างต่อเนื่อง",
+                "บริเวณพื้นที่ หรืออาณาเขตชัดเจน"
+              ],
+              "status": "inferred",
+              "notes": "ตัวเลือกที่เหลือจากการตัดสี่ตัวเลือกที่เคยถูกตรวจว่าผิด ยังไม่ยืนยันผลกับระบบ TSU"
+            },
+            {
+              "question": "ข้อใดไม่ใช่องค์ประกอบของสังคม",
+              "answer_type": "choice",
+              "correct_answer": "การที่ต่างคนต่างอยู่",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดไม่ใช่หน้าที่ของสังคม",
+              "answer_type": "choice",
+              "correct_answer": "การสร้างความรู้สึก ค่านิยม และแรงจูงใจให้อยู่เพียงลำพัง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดคือความหมายของนวัตกรสังคม",
+              "answer_type": "choice",
+              "correct_answer": "ที่สามารถสร้างสรรค์แนวคิด วิธีการ หรือผลิตภัณฑ์ใหม่ๆ มุ่งตอบสนองและแก้ไขปัญหาทางสังคม เพื่อทำให้คนมีคุณภาพชีวิตที่ดีขึ้น",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดไม่ใช่ที่มาของปัญหาสังคม",
+              "answer_type": "choice",
+              "correct_answer": "ปัญหาสังคมที่เกิดจากงานวิจัย",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดไม่ใช่รูปแบบของนวัตกรสังคม",
+              "answer_type": "choice",
+              "correct_answer": "Angels นางฟ้า",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดไม่ใช่วิธีเก็บรวบรวมข้อมูล",
+              "answer_type": "choice",
+              "correct_answer": "การร้องเพลง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดไม่ใช่ลักษณะของคนที่มีทักษะความคิดสร้างสรรค์",
+              "answer_type": "choice",
+              "correct_answer": "ทะนงตัว",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดไม่ใช่วิธีสร้างภาวะผู้นำในตนเอง",
+              "answer_type": "choice",
+              "correct_answer": "เอาความคิดของตนเองเป็นหลัก",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            }
+          ]
+        },
+        {
+          "section": "แบบทดสอบ : บทที่ 4",
+          "notes": "",
+          "questions": [
+            {
+              "question": "ข้อใดกล่าวไม่ถูกต้องเกี่ยวกับลักษณะของการประกอบการเพื่อสังคม",
+              "answer_type": "choice",
+              "correct_answer": "เป็นการทำธุรกิจเพื่อหุ้นส่วนและประโยชน์ทางธุรกิจภายในเฉพาะกลุ่มเท่านั้น",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การประกอบการเชิงธุรกิจและเพื่อสังคม ข้อใดกล่าวผิด",
+              "answer_type": "choice",
+              "correct_answer": "มีแรงจูงใจและการนำเสนอคุณค่าเหมือนกัน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดไม่ใช่ลักษณะของผู้ประกอบการเพื่อสังคม",
+              "answer_type": "choice",
+              "correct_answer": "สร้างสินค้าและบริการเพื่อตอบสนองความต้องการของตนเองเป็นหลัก",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดไม่ใช่บทบาทของผู้ประกอบการเพื่อสังคม",
+              "answer_type": "choice",
+              "correct_answer": "เรียกร้องสิทธิประโยชย์ให้แก่นายทุน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดกล่าวไม่ถูกต้องเกี่ยวกับกิจการเพื่อสังคม",
+              "answer_type": "choice",
+              "correct_answer": "การแบ่งผลกำไรจากการขายเพื่อสิทธิประโยชน์ทางธุรกิจ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ประเภทไม่แสวงหากำไรแต่มีการหารายได้ ข้อไม่ถูกต้อง",
+              "answer_type": "choice",
+              "correct_answer": "มักเกิดขึ้นจากความต้องการของกลุ่มผู้ประกอบการรายใหญ่",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "question_keywords": [
+                "ไม่แสวงหากำไร",
+                "หารายได้"
+              ]
+            },
+            {
+              "question": "กิจการเพื่อสังคมประเภทลูกผสม ไม่ถูกต้อง",
+              "answer_type": "choice",
+              "correct_answer": "ให้ความสำคัญกับผลกำไรมากกว่าพันธกิจทางสังคม",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "question_keywords": [
+                "กิจการเพื่อสังคม",
+                "ลูกผสม"
+              ]
+            },
+            {
+              "question": "กิจการเพื่อสังคมที่พัฒนาจากธุรกิจ CSR ไม่ถูกต้อง",
+              "answer_type": "choice",
+              "correct_answer": "มีการเก็บภาษีเพิ่มเติม",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "question_keywords": [
+                "กิจการเพื่อสังคม",
+                "CSR"
+              ]
+            },
+            {
+              "question": "ข้อใดไม่ใช่ปัจจัยความสำเร็จของกิจการเพื่อสังคม",
+              "answer_type": "choice",
+              "correct_answer": "GDP ผลิตภัณฑ์มวลรวมในประเทศ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การตลาดเพื่อความยั่งยืน สมดุลมิติ ยกเว้น",
+              "answer_type": "choice",
+              "correct_answer": "มิติทางวิจารณญาณ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "question_keywords": [
+                "การตลาด",
+                "ความยั่งยืน",
+                "มิติ"
+              ]
+            }
+          ]
+        },
+        {
+          "section": "แบบทดสอบ : บทที่ 5",
+          "notes": "",
+          "questions": [
+            {
+              "question": "การคิดเชิงออกแบบมีสิ่งใดเป็นศูนย์กลาง",
+              "answer_type": "choice",
+              "correct_answer": "มนุษย์",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดไม่ใช่ความหมายของการคิดเชิงออกแบบ",
+              "answer_type": "choice",
+              "correct_answer": "ยึดความคิดของตนเองเป็นหลัก",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดไม่ใช่ความสำคัญของการคิดเชิงออกแบบ",
+              "answer_type": "choice",
+              "correct_answer": "การสร้างค่านิยม และแรงจูงใจให้อยู่เพียงลำพัง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดเป็นพื้นฐานของการคิดเชิงออกแบบ",
+              "answer_type": "choice",
+              "correct_answer": "ปัญหา",
+              "known_wrong_answers": [
+                "ความต้องการ"
+              ],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดไม่ใช่กระบวนการคิดเชิงออกแบบ",
+              "answer_type": "choice",
+              "correct_answer": "Idea",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "Empathize ทำได้ ยกเว้น",
+              "answer_type": "choice",
+              "correct_answer": "การนำเสนอ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "question_keywords": [
+                "Empathize",
+                "ยกเว้น"
+              ],
+              "answer_aliases": [
+                "นำเสนอ"
+              ]
+            },
+            {
+              "question": "ไม่ใช่องค์ประกอบ Empathy map canvas",
+              "answer_type": "choice",
+              "correct_answer": "พวกเขาไปไหนบ้าง (Where)",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ขั้นตอนกำหนดปัญหาที่จะแก้ไข",
+              "answer_type": "choice",
+              "correct_answer": "Define",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "question_keywords": [
+                "กำหนดปัญหา",
+                "แก้ไข"
+              ]
+            },
+            {
+              "question": "ไม่ใช่องค์ประกอบการคัดเลือกไอเดีย",
+              "answer_type": "choice",
+              "correct_answer": "Activity กิจกรรม",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "question_keywords": [
+                "องค์ประกอบ",
+                "คัดเลือก",
+                "ไอเดีย"
+              ]
+            },
+            {
+              "question": "ขั้นตอนนำไอเดียมาสร้างต้นแบบ",
+              "answer_type": "choice",
+              "correct_answer": "Prototype",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "question_keywords": [
+                "ไอเดีย",
+                "สร้างต้นแบบ"
+              ]
+            }
+          ]
+        },
+        {
+          "section": "แบบทดสอบ : บทที่ 6",
+          "notes": "",
+          "questions": [
+            {
+              "question": "ไม่ใช่หลักเกณฑ์ประเมินโครงการนวัตกรรมสังคม",
+              "answer_type": "choice",
+              "correct_answer": "Participation",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "question_keywords": [
+                "หลักเกณฑ์",
+                "ประเมิน",
+                "โครงการนวัตกรรมสังคม"
+              ]
+            },
+            {
+              "question": "คำนึงถึงความสามารถ ศักยภาพตนเองและข้อจำกัด คือมิติใด",
+              "answer_type": "choice",
+              "correct_answer": "Capabilities and Constraints",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "question_keywords": [
+                "ศักยภาพ",
+                "ข้อจำกัด",
+                "มิติ"
+              ]
+            },
+            {
+              "question": "การระบุปัญหา อยู่ในขั้นตอนใด",
+              "answer_type": "choice",
+              "correct_answer": "ขั้นตอนการริเริ่มโครงการ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "question_keywords": [
+                "ระบุปัญหา",
+                "ขั้นตอน"
+              ],
+              "answer_aliases": [
+                "ริเริ่ม"
+              ]
+            },
+            {
+              "question": "วิเคราะห์กลุ่มตลาด และแนวโน้มการขยายผล",
+              "answer_type": "choice",
+              "correct_answer": "ขั้นตอนการบ่มเพาะโครงการ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "question_keywords": [
+                "วิเคราะห์",
+                "ตลาด",
+                "ขยายผล"
+              ]
+            },
+            {
+              "question": "แนวโน้มในการขยายผลมีกี่แนวโน้ม",
+              "answer_type": "choice",
+              "correct_answer": "3 แนวโน้ม",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "แนวโน้มใดเสี่ยงไม่ประสบผลสำเร็จมากที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "หนึ่งนวัตกรรมในหลากหลายสังคมหรือพื้นที่เป้าหมาย (One to Many)",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "Social Business Model Canvas คืออะไร",
+              "answer_type": "choice",
+              "correct_answer": "แผนธุรกิจเพื่อสังคม",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "Social Impact Assessment (SIA) คืออะไร",
+              "answer_type": "choice",
+              "correct_answer": "การประเมินผลลัพธ์ทางสังคม",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "SIA กล่าวไม่ถูกต้อง",
+              "answer_type": "choice",
+              "correct_answer": "SIA เป็นเครื่องมือประเมินศักยภาพชุมชน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "question_keywords": [
+                "SIA",
+                "ไม่ถูกต้อง"
+              ]
+            },
+            {
+              "question": "การประเมินผลลัพธ์ทางสังคมมีกี่ขั้นตอน",
+              "answer_type": "choice",
+              "correct_answer": "4 ขั้นตอน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            }
+          ]
+        },
+        {
+          "section": "แบบทดสอบหลังเรียน (Post-Test)",
+          "notes": "",
+          "questions": [
+            {
+              "question": "SDGs กี่เป้าหมาย",
+              "answer_type": "choice",
+              "correct_answer": "17",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "question_keywords": [
+                "SDGs",
+                "เป้าหมาย"
+              ]
+            },
+            {
+              "question": "ยกระดับผลิตภัณฑ์/ภูมิปัญญาเพื่อสร้างมูลค่าเพิ่มสินค้าเกษตรชุมชน นวัตกรรมระดับใด",
+              "answer_type": "choice",
+              "correct_answer": "Grassroots or Frugal",
+              "known_wrong_answers": [
+                "Incremental"
+              ],
+              "status": "confirmed",
+              "notes": "",
+              "question_keywords": [
+                "ภูมิปัญญา",
+                "มูลค่าเพิ่ม",
+                "ระดับ"
+              ],
+              "answer_aliases": [
+                "Grassroots or Frugal Innovation"
+              ]
+            },
+            {
+              "question": "ข้อใดกล่าวไม่ถูกต้อง",
+              "answer_type": "choice",
+              "correct_answer": "ระดับความเป็นนวัตกรรมสังคมไม่สามารถคาบเกี่ยวกันได้",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ทฤษฎีวิวัฒนาการอธิบายการเปลี่ยนแปลงอย่างไร",
+              "answer_type": "choice",
+              "correct_answer": "มีลำดับขั้นตอน เปลี่ยนจากขั้นหนึ่งไปสู่อีกขั้นหนึ่งเสมอ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "question_keywords": [
+                "ทฤษฎีวิวัฒนาการ",
+                "การเปลี่ยนแปลง"
+              ]
+            },
+            {
+              "question": "ทฤษฎีใดอธิบายทิศทางการเปลี่ยนแปลงของสังคม",
+              "answer_type": "choice",
+              "correct_answer": "ทฤษฎีเส้นตรง (Linear)",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "answer_aliases": [
+                "ทฤษฏีการเปลี่ยนแปลงทางสังคมแบบเส้นตรง (Linear Model)"
+              ]
+            },
+            {
+              "question": "ข้อใดใช่สาเหตุของการเปลี่ยนแปลงทางสังคมและวัฒนธรรม",
+              "answer_type": "choice",
+              "correct_answer": "การรักษาวัฒนธรรมดั้งเดิมเพื่อลดการผสมผสานและการกลืนกลาย",
+              "known_wrong_answers": [
+                "ความต้องการปรุงแต่งวัฒนธรรม",
+                "การเปลี่ยนแปลงเพื่อตอบสนองความต้องการของมนุษย์",
+                "การเปลี่ยนแปลงทางสิ่งแวดล้อมและธรรมชาติ",
+                "การเพิ่มขึ้นของจำนวนประชากร"
+              ],
+              "status": "inferred",
+              "notes": "ตัวเลือกที่เหลือจากการตัดสี่ตัวเลือกที่เคยถูกตรวจว่าผิด ยังไม่ยืนยันผลกับระบบ TSU"
+            },
+            {
+              "question": "ขั้นตอนพัฒนานวัตกรรมสังคมสำคัญที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "Growth stage",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "question_keywords": [
+                "ขั้นตอน",
+                "นวัตกรรมสังคม",
+                "สำคัญที่สุด"
+              ]
+            },
+            {
+              "question": "ไม่ใช่หลักวิเคราะห์ผู้มีส่วนได้ส่วนเสีย",
+              "answer_type": "choice",
+              "correct_answer": "การระบุรายได้หรือผลประโยชน์ทางด้านการเงิน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "question_keywords": [
+                "ผู้มีส่วนได้ส่วนเสีย",
+                "หลัก",
+                "ไม่ใช่"
+              ]
+            },
+            {
+              "question": "ไม่ได้นำมาพิจารณาในห่วงโซ่ผลลัพธ์",
+              "answer_type": "choice",
+              "correct_answer": "ผู้มีส่วนได้ส่วนเสีย (Stakeholders)",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "question_keywords": [
+                "พิจารณา",
+                "ห่วงโซ่ผลลัพธ์"
+              ]
+            },
+            {
+              "question": "วิเคราะห์วัตถุประสงค์โครงการ = ขั้น SIA ใด",
+              "answer_type": "choice",
+              "correct_answer": "Understanding",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "question_keywords": [
+                "วิเคราะห์",
+                "วัตถุประสงค์",
+                "SIA"
+              ]
+            },
+            {
+              "question": "ไม่ใช่ทักษะนวัตกรสังคม",
+              "answer_type": "choice",
+              "correct_answer": "การรับฟังฝ่ายใดฝ่ายหนึ่งเพียงฝ่ายเดียว",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ไม่ใช่ลักษณะผู้นำทางสังคม",
+              "answer_type": "choice",
+              "correct_answer": "เป็นผู้ที่มีรายได้จำนวนมากเท่านั้น",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "question_keywords": [
+                "ลักษณะ",
+                "ผู้นำทางสังคม",
+                "ไม่ใช่"
+              ]
+            },
+            {
+              "question": "ไม่ใช่ลักษณะผู้นำด้านบุคลิกภาพ",
+              "answer_type": "choice",
+              "correct_answer": "มีความรู้",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "question_keywords": [
+                "ผู้นำ",
+                "บุคลิกภาพ",
+                "ไม่ใช่"
+              ]
+            },
+            {
+              "question": "ไม่ใช่รูปแบบการตลาดที่มุ่งสู่ความยั่งยืน",
+              "answer_type": "choice",
+              "correct_answer": "การตลาดดิจิทัล",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "question_keywords": [
+                "การตลาด",
+                "ความยั่งยืน",
+                "ไม่ใช่"
+              ]
+            },
+            {
+              "question": "การตลาดสีเขียวฯ มุ่งกลุ่มเป้าหมายใด",
+              "answer_type": "choice",
+              "correct_answer": "ผู้บริโภคที่ใส่ใจต่อสิ่งแวดล้อม",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "question_keywords": [
+                "การตลาดสีเขียว",
+                "กลุ่มเป้าหมาย"
+              ]
+            },
+            {
+              "question": "การตลาดเพื่อสังคม ครอบคลุมประเด็นต่อไปนี้ ยกเว้น",
+              "answer_type": "choice",
+              "correct_answer": "การวางแผนผลิตภัณฑ์",
+              "known_wrong_answers": [
+                "การตั้งราคา",
+                "การติดต่อสื่อสาร",
+                "การกระจายสินค้า",
+                "การแลกเปลี่ยนสินค้า"
+              ],
+              "status": "inferred",
+              "notes": "ตัวเลือกที่เหลือจากการตัดสี่ตัวเลือกที่เคยถูกตรวจว่าผิด ยังไม่ยืนยันผลกับระบบ TSU"
+            },
+            {
+              "question": "การตลาดเกี่ยวกับสังคม มุมมอง ยกเว้น",
+              "answer_type": "choice",
+              "correct_answer": "เป้าหมายของการตลาด",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "question_keywords": [
+                "การตลาด",
+                "สังคม",
+                "มุมมอง",
+                "ยกเว้น"
+              ]
+            },
+            {
+              "question": "นายมะพร้าวนำต้นแบบกลับไปหากลุ่มเป้าหมาย... ขั้นตอนใด",
+              "answer_type": "choice",
+              "correct_answer": "Test",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "question_keywords": [
+                "นายมะพร้าว",
+                "ต้นแบบ",
+                "กลุ่มเป้าหมาย"
+              ]
+            },
+            {
+              "question": "ขั้นตอนคัดเลือก รวบรวม สังเคราะห์ไอเดีย",
+              "answer_type": "choice",
+              "correct_answer": "Ideate",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "question_keywords": [
+                "คัดเลือก",
+                "สังเคราะห์",
+                "ไอเดีย"
+              ]
+            },
+            {
+              "question": "ไม่เป็นไปตามกฎการระดมสมอง",
+              "answer_type": "choice",
+              "correct_answer": "มุ่งเน้นให้ได้ไอเดียเดียวเท่านั้น",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "question_keywords": [
+                "กฎ",
+                "ระดมสมอง"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }
