@@ -3049,8 +3049,8 @@
     },
     {
       "course_code": "TSUGE000271",
-      "randomized_question_order": true,
       "course_name": "การเป็นผู้ประกอบการและการพัฒนาธุรกิจเชิงนวัตกรรม",
+      "randomized_question_order": true,
       "org": "Business_and_Management",
       "course_id_url_if_known": "https://apps.course.tsu.ac.th/learning/course/course-v1:Business_and_Management+TSUGE000271+2026_T1/home",
       "terms_seen": [
@@ -8854,6 +8854,901 @@
               ],
               "status": "confirmed",
               "notes": "Post-Test ข้อ 40 เฉลย ชุมชนบ่อยาง ต่างจากบทที่ 6 ข้อ 12"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "course_code": "TSUGE00138",
+      "course_name": "วิทยาศาสตร์ถนอมชีวิต",
+      "course_id_url_if_known": "",
+      "pretest_policy": "random",
+      "randomized_question_order": true,
+      "notes": "ที่มา: TSUGE00138-answer-key.md (3 ธันวาคม 2569) แบบทดสอบก่อนเรียนไม่มีเฉลยบันทึกไว้",
+      "sections": [
+        {
+          "section": "แบบทดสอบ : บทที่ 1",
+          "notes": "",
+          "questions": [
+            {
+              "question": "ข้อใดกล่าวถึงผลที่เกิดจากการทำงานผิดปกติของเซลล์ต่อมไร้ท่อได้ถูกต้อง",
+              "answer_type": "choice",
+              "correct_answer": "โรคเนื้องอกในสมองเกิดจากการทำงานผิดปกติของเซลล์ต่อมไร้ท่อในต่อมหมวกไต",
+              "known_wrong_answers": [
+                "โรคอ้วนอาจเกิดจากการทำงานผิดปกติของเซลล์ต่อมไร้ท่อในต่อมไทรอยด์",
+                "โรคออโตอิมมูน (Autoimmune disease)หรือโรคภูมิต้านตัวเอง เกิดจากการทำงานผิดปกติของเซลล์ต่อมไร้ท่อในตับอ่อน",
+                "ถูกทุกข้อ"
+              ],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ในระบบย่อยอาหารอวัยวะใดมีหน้าที่สร้างน้ำย่อย",
+              "answer_type": "choice",
+              "correct_answer": "ตับอ่อน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดเป็นสัญญาณที่บอกถึงความผิดปกติของอวัยวะสืบพันธุ์ในเพศหญิง",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "หัวใจห้องใดสูบฉีดเลือดเพื่อนำเลือดไปแลกเปลี่ยนก๊าซที่ปอด",
+              "answer_type": "choice",
+              "correct_answer": "ห้องล่างขวา",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดกล่าวไม่ถูกต้องเกี่ยวกับ ระบบหมุนเวียนน้ำเหลือง",
+              "answer_type": "choice",
+              "correct_answer": "เป็นระบบที่ทำหน้าที่ลำเลียงของเหลวกลับเข้าสู่ระบบหมุนเวียนเลือด และออกจากระบบหมุนเวียนเลือด",
+              "known_wrong_answers": [
+                "ทำหน้าที่เป็นแหล่งผลิตเม็ดเลือดขาวชนิดต่าง ๆและช่วยกำจัดสิ่งแปลกปลอมที่เข้าสู่ภายในร่างกายของมนุษย์"
+              ],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "เมื่อหายใจเข้า ทำให้เกิดการเปลี่ยนแปลงของปริมาตรและความดันอากาศในปอดอย่างไร",
+              "answer_type": "choice",
+              "correct_answer": "เพิ่มปริมาตรอากาศในปอดและลดความดันอากาศในปอด",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "หากมีการนำเสนอข่าวว่าการดื่มน้ำมะนาวผสมน้ำผึ้งทุกเช้าสามารถล้างไขมันในเส้นเลือดและป้องกันโรคหัวใจได้ 100%คุณควรมีท่าทีอย่างไรต่อข้อมูลนี้",
+              "answer_type": "choice",
+              "correct_answer": "ตรวจสอบแหล่งที่มาของข้อมูลและค้นคว้าจากแหล่งที่น่าเชื่อถือเพิ่มเติม",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "“การบริโภคโปรตีนภายใน 30นาทีหลังการออกกำลังกายช่วยเพิ่มประสิทธิภาพในการซ่อมแซมและสร้างกล้ามเนื้อ”ควรปฏิบัติตนอย่างไรเป็นอันดับแรกเมื่อรับทราบข้อมูลช้างต้น",
+              "answer_type": "choice",
+              "correct_answer": "ตรวจสอบแหล่งที่มาของบทความ วิธีการวิจัยและผลการศึกษาอื่นๆ ที่เกี่ยวข้อง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การควบคุมเรื่องอาหาร เช่นควบคุมปริมาณการกินเนื้อสัตว์ไขมัน และหลีกเลี่ยงอาหารโซเดียมสูงเป็นแนวทางป้องกันโรคเกี่ยวกับระบบใดของร่างกาย",
+              "answer_type": "choice",
+              "correct_answer": "ระบบขับถ่าย",
+              "known_wrong_answers": [
+                "ระบบขับถ่าย,ระบบต่อมไร้ท่อ",
+                "ถูกทุกข้อ",
+                "ระบบต่อมไร้ท่อ"
+              ],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "นายแดงอายุ 45 ปีเพิ่งได้รับการวินิจฉัยว่ามีความหนาแน่นของมวลกระดูก(Bone Mineral Density) ต่ำกว่าเกณฑ์ปกติเล็กน้อยซึ่งอาจนำไปสู่ภาวะกระดูกพรุนในอนาคตหากนายแดงต้องการวางแผนดูแลสุขภาพตนเองเพื่อป้องกันการเกิดโรคกระดูกพรุน ข้อใดเป็นแนวทางที่เหมาะสมที่สุด?",
+              "answer_type": "choice",
+              "correct_answer": "รับประทานอาหารที่มีแคลเซียมสูงออกกำลังกายแบบมีแรงกระแทกและรับแสงแดดอย่างเหมาะสม",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            }
+          ]
+        },
+        {
+          "section": "แบบทดสอบ : บทที่ 2",
+          "notes": "",
+          "questions": [
+            {
+              "question": "ปัจจัยใดต่อไปนี้ไม่ใช่สาเหตุของความอ้วน",
+              "answer_type": "choice",
+              "correct_answer": "การออกกำลังกายอย่างหนัก",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "โรคใดต่อปนี้มีความสัมพันธ์กับความอ้วนมากที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "โรคเบาหวาน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "พฤติกรรมใดที่สามารถลดความเสี่ยงจากความอ้วนได้",
+              "answer_type": "choice",
+              "correct_answer": "การออกกำลังกายสม่ำเสมอ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ความอ้วนมีความสัมพันธ์กับการเกิดมะเร็งในส่วนใดของร่างกายมากที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "มะเร็งลำไส้",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "วิธีการใดที่ไม่เหมาะสมสำหรับการลดน้ำหนัก",
+              "answer_type": "choice",
+              "correct_answer": "การอดอาหารอย่างรุนแรง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดไม่ใช่ประเภทของเชื้อโรค",
+              "answer_type": "choice",
+              "correct_answer": "เซลล์",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "โรคในข้อใดมีสาเหตุมาจากเชื้อโรคโดยตรง",
+              "answer_type": "choice",
+              "correct_answer": "ไข้หวัด",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "พฤติกรรมใดไม่ก่อให้เกิดการแพร่กระจายของเชื้อโรค",
+              "answer_type": "choice",
+              "correct_answer": "กานต์รับประทานอาหารปรุงสุก",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดไม่ได้อยู่ในกลไกการทำงานของระบบภูมิคุ้มกัน",
+              "answer_type": "choice",
+              "correct_answer": "แอนติบอดีกระตุ้นการทำงานของเซลล์ทีผู้ช่วย",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "“ป้องกันย่อมดีกว่าแก้ไข” จากประโยคข้างต้นข้อใดคือกระบวนการป้องกันเชื้อโรค",
+              "answer_type": "choice",
+              "correct_answer": "ฉีดวัคซีนและเซรุ่มตามที่แพทย์แนะนำ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            }
+          ]
+        },
+        {
+          "section": "แบบทดสอบ : บทที่ 3",
+          "notes": "",
+          "questions": [
+            {
+              "question": "ข้อใดต่อไปนี้คือความหมายของอาหารเสริม",
+              "answer_type": "choice",
+              "correct_answer": "ผลิตภัณฑ์ที่ต้องทานเสริมจากอาหารหลักเพื่อบำรุงสุขภาพ ดูแลร่างกาย",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "สารต้านอนุมูลอิสระชนิดใดที่มีบทบาทสำคัญในการพัฒนาสารอาหารเสริมที่มีสมบัติชะลอวัย",
+              "answer_type": "choice",
+              "correct_answer": "วิตามินซี",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "สารอาหารเสริมชนิดใดที่มีคุณสมบัติในการกระตุ้นการสร้างคอลลาเจนในผิวหนังซึ่งช่วยลดเลือนริ้วรอยและทำให้ผิวดูอ่อนเยาว์",
+              "answer_type": "choice",
+              "correct_answer": "ไฮยาลูรอนิก แอซิด",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "อาหารเสริมที่บำรุงประสาท และสมอง เหมาะกับวัยใด",
+              "answer_type": "choice",
+              "correct_answer": "ทารก",
+              "known_wrong_answers": [
+                "ถูกทุกข้อ",
+                "บุคคลทั่วไป",
+                "ผู้สูงอายุ",
+                "สตรีมีครรภ์"
+              ],
+              "status": "confirmed",
+              "notes": "Post-Test ข้อ 12 ยืนยันตัวเลือกที่เหลือจากผลตรวจ"
+            },
+            {
+              "question": "หญิงตั้งครรภ์ควรรับประทานอาหารเสริมเพื่อช่วยเสริมในเรื่องใด",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [
+                "เสริมสร้างพัฒนาการให้ลูกในครรภ์"
+              ],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ในกระบวนการพัฒนาผลิตภัณฑ์เพื่อสุขภาพขั้นตอนใดที่สำคัญที่สุดในการประเมินความปลอดภัยและประสิทธิภาพของผลิตภัณฑ์ก่อนวางจำหน่าย",
+              "answer_type": "choice",
+              "correct_answer": "การทดลองทางคลินิกในมนุษย์ (Humanclinical trials)",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดเป็นการเลือกรับประทานอาหารเสริมอย่างถูกวิธี",
+              "answer_type": "choice",
+              "correct_answer": "ศึกษาข้อมูลผลข้างเคียงและวิธีป้องกันผลข้างเคียงก่อนรับประทาน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "อาหารเสริมประเภทใดเหมาะกับผู้สูงอายุ",
+              "answer_type": "choice",
+              "correct_answer": "บำรุงสมอง และประสาท",
+              "known_wrong_answers": [
+                "บำรุงสมองและประสาท และ ป้องกันการขาดสารอาหาร"
+              ],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "อาหารเสริมเพิ่มความสูงจัดอยู่ในอาหารเสริมประเภทใด",
+              "answer_type": "choice",
+              "correct_answer": "อาหารเสริมบำรุงสุขภาพ",
+              "known_wrong_answers": [
+                "อาหารเสริมบำรุงสุขภาพ และ อาหารเสริมทางการแพทย์ ถูกต้อง"
+              ],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใด ไม่ใช่ อาหารเสริมเพื่อความงาม",
+              "answer_type": "choice",
+              "correct_answer": "อาหารเสริมบำรุงเลือด",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "อาหารที่มีองค์ประกอบของ เมลาโทนินจะช่วยในเรื่องใด",
+              "answer_type": "choice",
+              "correct_answer": "การนอนหลับ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "รูปแบบสารอาหารชนิดใดที่ร่างกายนำไปใช้ได้ง่ายที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "สารอาหารแบบสกัด",
+              "known_wrong_answers": [
+                "สารอาหารแบบธรรมชาติ"
+              ],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใด ไม่ใช่คือหลักการที่ถูกต้องในการเลือกอาหารเสริม",
+              "answer_type": "choice",
+              "correct_answer": "ควรรับประทานให้เกินพอต่อความจำเป็น",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดไม่จัดอยู่ในกลุ่ม อาหารเสริมชะลอวัย",
+              "answer_type": "choice",
+              "correct_answer": "ไฟเบอร์",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใด คือประโยชน์ของการรับประทานซีลีเนียม",
+              "answer_type": "choice",
+              "correct_answer": "ป้องกันอนุมูลอิสระ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ในการพัฒนาผลิตภัณฑ์เสริมอาหารที่มีประสิทธิภาพในการรักษาสุขภาพปัจจัยใดต่อไปนี้มีความสำคัญมากที่สุดในการเพิ่มชีวปริมาณออกฤทธิ์ (bioavailability) ของสาระสำคัญ",
+              "answer_type": "choice",
+              "correct_answer": "การใช้เทคโนโลยีนาโนเอนแคปซูเลชัน(Nanoencapsulation)",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            }
+          ]
+        },
+        {
+          "section": "แบบทดสอบ : บทที่ 4",
+          "notes": "",
+          "questions": [
+            {
+              "question": "ข้อใดไม่ใช่ความหมายของ NCDs",
+              "answer_type": "choice",
+              "correct_answer": "โรคติดต่อเรื้อรัง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดไม่ใช่โรค NCDs",
+              "answer_type": "choice",
+              "correct_answer": "โรคความดันโลหิตสูง",
+              "known_wrong_answers": [
+                "โรคหวัด",
+                "โรคถุงลมโป่งพอง",
+                "โรคมะเร็ง"
+              ],
+              "status": "confirmed",
+              "notes": "นำเข้าตามตัวเลือกที่ระบบตรวจข้อสอบให้ถูกในบันทึก"
+            },
+            {
+              "question": "ข้อใดให้ความหมายของสมุนไพรได้ถูกต้อง",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดต่อไปนี้ให้ความหมายของยาสมุนไพรได้ถูกต้อง",
+              "answer_type": "choice",
+              "correct_answer": "กินแคปซูลฟ้าทะลายโจรแก้เจ็บคอ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "สมุนไพรสามารถนำมาใช้อย่างไรได้บ้าง",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ตรีผลาเป็นสมุนไพรเสริมภูมิคุ้มกันประกอบด้วยอะไรบ้าง",
+              "answer_type": "choice",
+              "correct_answer": "มะขามป้อม สมอภิเภก สมอไทย",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดกล่าวไม่ถูกต้องเกี่ยวกับอาการป่วย",
+              "answer_type": "choice",
+              "correct_answer": "วาตะ การกินอาหารมากเกินไปทำให้ลมกองละเอียดไปเลี้ยงกระเพาะไม่พอ",
+              "known_wrong_answers": [
+                "ปิตตะเกิดจากการโดนฝนตัวร้อน",
+                "เสมหะเกิดจากการมีน้ำมูกมาก"
+              ],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดไม่ใช่สิ่งที่ส่งผลกระทบต่อการลดระบบภูมิคุ้มกัน",
+              "answer_type": "choice",
+              "correct_answer": "ขับถ่ายโดยไม่มีอุจจาระตกค้าง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "อาหารประเภทใดที่ช่วยเพิ่มภูมิคุ้มกัน",
+              "answer_type": "choice",
+              "correct_answer": "อาหารที่มีกากใยมากเป็นอาหารของจุลินทรีย์ตัวดีในลำไส้",
+              "known_wrong_answers": [
+                "อาหารสีสันหลากหลาย"
+              ],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ผลของหัวเราะบำบัด",
+              "answer_type": "choice",
+              "correct_answer": "เพิ่มเอ็นดอร์ฟินลดคอร์ติซอล",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การฝึกผ่อนคลายกล้ามเนื้อแบบเกร็งและคลายช่วยจัดการปัญหาใดเป็นพิเศษ",
+              "answer_type": "choice",
+              "correct_answer": "การนอนไม่หลับ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การฝึกผ่อนคลายกล้ามเนื้อโดยเกร็งและคลายเป็นประโยชน์อย่างไร",
+              "answer_type": "choice",
+              "correct_answer": "ลดความตึงเครียดและความวิตกกังวล",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            }
+          ]
+        },
+        {
+          "section": "แบบทดสอบ : บทที่ 5",
+          "notes": "",
+          "questions": [
+            {
+              "question": "Food หมายถึงสิ่งใด",
+              "answer_type": "choice",
+              "correct_answer": "สิ่งที่บริโภคเข้าไปแล้วให้ประโยชน์แก่ร่างกาย เช่น ทำให้ร่างกายเจริญเติบโต ซ่อมแซมส่วนที่สึกหรอ ให้พลังงาน โดยไม่มีพิษภัย...",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "สารอาหาร (nutrients) คือสิ่งใด",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "สารอาหารใดไม่ให้พลังงานแก่ร่างกาย",
+              "answer_type": "choice",
+              "correct_answer": "แร่ธาตุ กับ วิตามิน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "พืชอาหารมีประโยชน์ทางด้านใดบ้าง",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ลุงแดงปลูกดอกไม้ไว้ในสวนหน้าบ้านเพื่อไว้ดูเล่น มีประโยชน์ทางด้านใด",
+              "answer_type": "choice",
+              "correct_answer": "ทางด้านอารมณ์และจิตใจ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "สารสำคัญที่มีประโยชน์ในพืช โดยทั่วไปมีสีหลักกี่สี",
+              "answer_type": "choice",
+              "correct_answer": "5",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "พืชกลุ่มที่มีคลอโรฟิลล์สูง",
+              "answer_type": "choice",
+              "correct_answer": "ผักโขม คะน้า",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "พืชกลุ่มที่มีสารไลโคปีนสูง",
+              "answer_type": "choice",
+              "correct_answer": "มะเขือเทศ แตงโม",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "พืชกลุ่มที่มีสารเบต้าแคโรทีนสูง",
+              "answer_type": "choice",
+              "correct_answer": "ฟักทอง ข้าวโพด",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "พืชกลุ่มที่มีสารแอนโทไซยานินสูง",
+              "answer_type": "choice",
+              "correct_answer": "บลูเบอร์รี่ กะหล่ำปลีม่วง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "พืชชนิดใดนิยมใช้ส่วนลำต้นบริโภคเป็นหลัก",
+              "answer_type": "choice",
+              "correct_answer": "มันฝรั่ง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "นิสิตบริโภคส่วนใดของข้าวโพด",
+              "answer_type": "choice",
+              "correct_answer": "ส่วนผล",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ส่วนที่รับประทานหลักของบร็อคโคลี่",
+              "answer_type": "choice",
+              "correct_answer": "ส่วนดอก",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            }
+          ]
+        },
+        {
+          "section": "แบบทดสอบ : บทที่ 6",
+          "notes": "",
+          "questions": [
+            {
+              "question": "การเริ่มดูแลผิวพรรณตั้งแต่อายุน้อยสามารถป้องกันปัญหา",
+              "answer_type": "choice",
+              "correct_answer": "ป้องกันการเกิดริ้วรอยก่อนวัย",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การเรียนรู้เกี่ยวกับการชะลอวัยตั้งแต่อายุน้อยมีประโยชน์อย่างไรต่อการดูแลสุขภาพในระยะยาว",
+              "answer_type": "choice",
+              "correct_answer": "ช่วยป้องกันการเกิดโรคและปัญหาสุขภาพในอนาคต",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "วัยรุ่นสามารถป้องกันการเสื่อมของวัยและเตรียมตัวสำหรับอนาคตได้โดยวิธีใดบ้าง",
+              "answer_type": "choice",
+              "correct_answer": "รับประทานอาหารที่มีประโยชน์และหลากหลาย",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "สัญญาณใดที่อาจบ่งบอกถึงการเริ่มเสื่อมของวัยหรือการดูแลสุขภาพไม่เพียงพอ",
+              "answer_type": "choice",
+              "correct_answer": "เพิ่มน้ำหนักอย่างรวดเร็วหรือมวลกล้ามเนื้อลดลง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ได้รับคำแนะนำให้ใช้แอปพลิเคชันค้นคว้าข้อมูลอาหารเสริมสุขภาพหัวใจ ควรทำอย่างไรให้มั่นใจว่าข้อมูลถูกต้องน่าเชื่อถือ",
+              "answer_type": "choice",
+              "correct_answer": "ตรวจสอบแหล่งที่มาและเปรียบเทียบกับแหล่งอื่นที่น่าเชื่อถือ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ใช้แอปติดตามการนอน แอปแนะนำลดคาเฟอีนช่วงเย็น ควรทำอย่างไรต่อให้มั่นใจว่าเหมาะสมกับตนเอง",
+              "answer_type": "choice",
+              "correct_answer": "ค้นคว้าข้อมูลเพิ่มเติมเกี่ยวกับผลของคาเฟอีนต่อการนอนจากแหล่งวิทยาศาสตร์ที่น่าเชื่อถือ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การจัดการความเครียดตั้งแต่อายุน้อยมีความสำคัญอย่างไรในการชะลอวัย",
+              "answer_type": "choice",
+              "correct_answer": "ป้องกันการเกิดปัญหาทางจิตใจและร่างกายในระยะยาว",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "นิสิตชั้นปีที่ 1 เครียดจากการเรียน ควรพิจารณาเพิ่มฮอร์โมนใดเป็นอันดับแรกเพื่อจัดการความเครียดและมีสมาธิ",
+              "answer_type": "choice",
+              "correct_answer": "เซโรโทนิน",
+              "known_wrong_answers": [
+                "เอนดอร์ฟิน"
+              ],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดจะมีแนวโน้มทำให้ทุกข์ในชีวิตลดลงอย่างเป็นระบบที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "พูดคุยกับนักจิตวิทยาหรือนักบำบัด",
+              "known_wrong_answers": [
+                "หาเวลาทำกิจกรรมที่ชอบและรู้สึกดี",
+                "สร้างความสัมพันธ์ที่ดีกับคนรอบข้าง",
+                "ฝึกสติและสมาธิทุกวัน"
+              ],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "คนรู้สึกว่า \"ทุกวันนี้ทำอะไรก็ทุกข์\" ในฐานะนักจิตวิทยาควรพิจารณาปัจจัยใดเป็นอันดับแรก",
+              "answer_type": "choice",
+              "correct_answer": "ความเครียดจากการทำงานที่ไม่สามารถจัดการได้ (untried",
+              "known_wrong_answers": [
+                "ขาดการสนับสนุนจากครอบครัวและเพื่อน",
+                "ความเชื่อที่ว่าชีวิตไม่มีความหมาย",
+                "ปัญหาทางการเงินที่กดดัน",
+                "ไม่มีเวลาให้กับกิจกรรมที่ชอบ"
+              ],
+              "status": "inferred",
+              "notes": "ผลตรวจระบุว่าตัวเลือกอื่นทั้งสี่ผิด ตัวเลือกนี้ยังไม่ได้ทดสอบ"
+            },
+            {
+              "question": "ต้องการพลังงานและแรงจูงใจ รักษาความสุขและสมดุลทางอารมณ์ ควรเพิ่มฮอร์โมนใดเป็นลำดับแรก",
+              "answer_type": "choice",
+              "correct_answer": "โดพามีน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ทฤษฎีเทโลเมียร์และ Cellular Senescence แผนดูแลสุขภาพที่มีประสิทธิภาพสูงสุดในการชะลอวัย",
+              "answer_type": "choice",
+              "correct_answer": "ออกกำลังกายเป็นประจำควบคู่อาหารต้านอนุมูลอิสระสูง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "กิจกรรมส่งเสริมสุขภาพชะลอวัยจากงานวิจัยรางวัลโนเบล",
+              "answer_type": "choice",
+              "correct_answer": "เข้าร่วมโปรแกรมอดอาหารเป็นระยะ (IF) ที่ออกแบบโดยผู้เชี่ยวชาญ",
+              "known_wrong_answers": [
+                "เพิ่มเวลาพักผ่อนและลดความเครียดโดยเข้าคอร์สนั่งสมาธิ"
+              ],
+              "status": "confirmed",
+              "notes": ""
+            }
+          ]
+        },
+        {
+          "section": "แบบทดสอบหลังเรียน (Post-Test)",
+          "notes": "ตัวเลือกและข้อความโจทย์อ้างอิงจากข้อเดียวกันในแบบทดสอบบทเรียนตามไฟล์ต้นฉบับ",
+          "questions": [
+            {
+              "question": "ในระบบย่อยอาหารอวัยวะใดมีหน้าที่สร้างน้ำย่อย",
+              "answer_type": "choice",
+              "correct_answer": "ตับอ่อน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "Post-Test ข้อ 1 ให้คำตอบตรงกับบทที่ 1 ข้อ 2 ตามบันทึกผลตรวจ"
+            },
+            {
+              "question": "ข้อใดเป็นสัญญาณที่บอกถึงความผิดปกติของอวัยวะสืบพันธุ์ในเพศหญิง",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "Post-Test ข้อ 2 ให้คำตอบตรงกับบทที่ 1 ข้อ 3 ตามบันทึกผลตรวจ"
+            },
+            {
+              "question": "เมื่อหายใจเข้า ทำให้เกิดการเปลี่ยนแปลงของปริมาตรและความดันอากาศในปอดอย่างไร",
+              "answer_type": "choice",
+              "correct_answer": "เพิ่มปริมาตรอากาศในปอดและลดความดันอากาศในปอด",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "Post-Test ข้อ 3 ให้คำตอบตรงกับบทที่ 1 ข้อ 6 ตามบันทึกผลตรวจ"
+            },
+            {
+              "question": "หากมีการนำเสนอข่าวว่าการดื่มน้ำมะนาวผสมน้ำผึ้งทุกเช้าสามารถล้างไขมันในเส้นเลือดและป้องกันโรคหัวใจได้ 100%คุณควรมีท่าทีอย่างไรต่อข้อมูลนี้",
+              "answer_type": "choice",
+              "correct_answer": "ตรวจสอบแหล่งที่มาของข้อมูลและค้นคว้าจากแหล่งที่น่าเชื่อถือเพิ่มเติม",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "Post-Test ข้อ 4 ให้คำตอบตรงกับบทที่ 1 ข้อ 7 ตามบันทึกผลตรวจ"
+            },
+            {
+              "question": "นายแดงอายุ 45 ปีเพิ่งได้รับการวินิจฉัยว่ามีความหนาแน่นของมวลกระดูก(Bone Mineral Density) ต่ำกว่าเกณฑ์ปกติเล็กน้อยซึ่งอาจนำไปสู่ภาวะกระดูกพรุนในอนาคตหากนายแดงต้องการวางแผนดูแลสุขภาพตนเองเพื่อป้องกันการเกิดโรคกระดูกพรุน ข้อใดเป็นแนวทางที่เหมาะสมที่สุด?",
+              "answer_type": "choice",
+              "correct_answer": "รับประทานอาหารที่มีแคลเซียมสูงออกกำลังกายแบบมีแรงกระแทกและรับแสงแดดอย่างเหมาะสม",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "Post-Test ข้อ 5 ให้คำตอบตรงกับบทที่ 1 ข้อ 10 ตามบันทึกผลตรวจ"
+            },
+            {
+              "question": "ปัจจัยใดต่อไปนี้ไม่ใช่สาเหตุของความอ้วน",
+              "answer_type": "choice",
+              "correct_answer": "การออกกำลังกายอย่างหนัก",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "Post-Test ข้อ 6 ให้คำตอบตรงกับบทที่ 2 ข้อ 1 ตามบันทึกผลตรวจ"
+            },
+            {
+              "question": "โรคใดต่อปนี้มีความสัมพันธ์กับความอ้วนมากที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "โรคเบาหวาน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "Post-Test ข้อ 7 ให้คำตอบตรงกับบทที่ 2 ข้อ 2 ตามบันทึกผลตรวจ"
+            },
+            {
+              "question": "พฤติกรรมใดที่สามารถลดความเสี่ยงจากความอ้วนได้",
+              "answer_type": "choice",
+              "correct_answer": "การออกกำลังกายสม่ำเสมอ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "Post-Test ข้อ 8 ให้คำตอบตรงกับบทที่ 2 ข้อ 3 ตามบันทึกผลตรวจ"
+            },
+            {
+              "question": "ข้อใดไม่ใช่ประเภทของเชื้อโรค",
+              "answer_type": "choice",
+              "correct_answer": "เซลล์",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "Post-Test ข้อ 9 ให้คำตอบตรงกับบทที่ 2 ข้อ 6 ตามบันทึกผลตรวจ"
+            },
+            {
+              "question": "พฤติกรรมใดไม่ก่อให้เกิดการแพร่กระจายของเชื้อโรค",
+              "answer_type": "choice",
+              "correct_answer": "กานต์รับประทานอาหารปรุงสุก",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "Post-Test ข้อ 10 ให้คำตอบตรงกับบทที่ 2 ข้อ 8 ตามบันทึกผลตรวจ"
+            },
+            {
+              "question": "ข้อใดต่อไปนี้คือความหมายของอาหารเสริม",
+              "answer_type": "choice",
+              "correct_answer": "ผลิตภัณฑ์ที่ต้องทานเสริมจากอาหารหลักเพื่อบำรุงสุขภาพ ดูแลร่างกาย",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "Post-Test ข้อ 11 ให้คำตอบตรงกับบทที่ 3 ข้อ 1 ตามบันทึกผลตรวจ"
+            },
+            {
+              "question": "อาหารเสริมที่บำรุงประสาท และสมอง เหมาะกับวัยใด",
+              "answer_type": "choice",
+              "correct_answer": "ทารก",
+              "known_wrong_answers": [
+                "ถูกทุกข้อ",
+                "บุคคลทั่วไป",
+                "ผู้สูงอายุ",
+                "สตรีมีครรภ์"
+              ],
+              "status": "confirmed",
+              "notes": "Post-Test ข้อ 12 ให้คำตอบตรงกับบทที่ 3 ข้อ 4 ตามบันทึกผลตรวจ"
+            },
+            {
+              "question": "ข้อใดเป็นการเลือกรับประทานอาหารเสริมอย่างถูกวิธี",
+              "answer_type": "choice",
+              "correct_answer": "ศึกษาข้อมูลผลข้างเคียงและวิธีป้องกันผลข้างเคียงก่อนรับประทาน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "Post-Test ข้อ 13 ให้คำตอบตรงกับบทที่ 3 ข้อ 7 ตามบันทึกผลตรวจ"
+            },
+            {
+              "question": "ข้อใดไม่ใช่ความหมายของ NCDs",
+              "answer_type": "choice",
+              "correct_answer": "โรคติดต่อเรื้อรัง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "Post-Test ข้อ 14 ให้คำตอบตรงกับบทที่ 4 ข้อ 1 ตามบันทึกผลตรวจ"
+            },
+            {
+              "question": "ข้อใดกล่าวไม่ถูกต้องเกี่ยวกับอาการป่วย",
+              "answer_type": "choice",
+              "correct_answer": "วาตะ การกินอาหารมากเกินไปทำให้ลมกองละเอียดไปเลี้ยงกระเพาะไม่พอ",
+              "known_wrong_answers": [
+                "ปิตตะเกิดจากการโดนฝนตัวร้อน",
+                "เสมหะเกิดจากการมีน้ำมูกมาก"
+              ],
+              "status": "confirmed",
+              "notes": "Post-Test ข้อ 15 ให้คำตอบตรงกับบทที่ 4 ข้อ 7 ตามบันทึกผลตรวจ"
+            },
+            {
+              "question": "ข้อใดไม่ใช่สิ่งที่ส่งผลกระทบต่อการลดระบบภูมิคุ้มกัน",
+              "answer_type": "choice",
+              "correct_answer": "ขับถ่ายโดยไม่มีอุจจาระตกค้าง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "Post-Test ข้อ 16 ให้คำตอบตรงกับบทที่ 4 ข้อ 8 ตามบันทึกผลตรวจ"
+            },
+            {
+              "question": "หญิงตั้งครรภ์ควรรับประทานอาหารเสริมเพื่อช่วยเสริมในเรื่องใด",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [
+                "เสริมสร้างพัฒนาการให้ลูกในครรภ์"
+              ],
+              "status": "confirmed",
+              "notes": "Post-Test ข้อ 17 ให้คำตอบตรงกับบทที่ 3 ข้อ 5 ตามบันทึกผลตรวจ"
+            },
+            {
+              "question": "Food หมายถึงสิ่งใด",
+              "answer_type": "choice",
+              "correct_answer": "สิ่งที่บริโภคเข้าไปแล้วให้ประโยชน์แก่ร่างกาย เช่น ทำให้ร่างกายเจริญเติบโต ซ่อมแซมส่วนที่สึกหรอ ให้พลังงาน โดยไม่มีพิษภัย...",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "Post-Test ข้อ 18 ให้คำตอบตรงกับบทที่ 5 ข้อ 1 ตามบันทึกผลตรวจ"
+            },
+            {
+              "question": "สารสำคัญที่มีประโยชน์ในพืช โดยทั่วไปมีสีหลักกี่สี",
+              "answer_type": "choice",
+              "correct_answer": "5",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "Post-Test ข้อ 19 ให้คำตอบตรงกับบทที่ 5 ข้อ 6 ตามบันทึกผลตรวจ"
+            },
+            {
+              "question": "พืชกลุ่มที่มีคลอโรฟิลล์สูง",
+              "answer_type": "choice",
+              "correct_answer": "ผักโขม คะน้า",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "Post-Test ข้อ 20 ให้คำตอบตรงกับบทที่ 5 ข้อ 7 ตามบันทึกผลตรวจ"
+            },
+            {
+              "question": "การเรียนรู้เกี่ยวกับการชะลอวัยตั้งแต่อายุน้อยมีประโยชน์อย่างไรต่อการดูแลสุขภาพในระยะยาว",
+              "answer_type": "choice",
+              "correct_answer": "ช่วยป้องกันการเกิดโรคและปัญหาสุขภาพในอนาคต",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "Post-Test ข้อ 21 ให้คำตอบตรงกับบทที่ 6 ข้อ 2 ตามบันทึกผลตรวจ"
+            },
+            {
+              "question": "สัญญาณใดที่อาจบ่งบอกถึงการเริ่มเสื่อมของวัยหรือการดูแลสุขภาพไม่เพียงพอ",
+              "answer_type": "choice",
+              "correct_answer": "เพิ่มน้ำหนักอย่างรวดเร็วหรือมวลกล้ามเนื้อลดลง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "Post-Test ข้อ 22 ให้คำตอบตรงกับบทที่ 6 ข้อ 4 ตามบันทึกผลตรวจ"
+            },
+            {
+              "question": "นิสิตชั้นปีที่ 1 เครียดจากการเรียน ควรพิจารณาเพิ่มฮอร์โมนใดเป็นอันดับแรกเพื่อจัดการความเครียดและมีสมาธิ",
+              "answer_type": "choice",
+              "correct_answer": "เซโรโทนิน",
+              "known_wrong_answers": [
+                "เอนดอร์ฟิน"
+              ],
+              "status": "confirmed",
+              "notes": "Post-Test ข้อ 23 ให้คำตอบตรงกับบทที่ 6 ข้อ 8 ตามบันทึกผลตรวจ"
+            },
+            {
+              "question": "กิจกรรมส่งเสริมสุขภาพชะลอวัยจากงานวิจัยรางวัลโนเบล",
+              "answer_type": "choice",
+              "correct_answer": "เข้าร่วมโปรแกรมอดอาหารเป็นระยะ (IF) ที่ออกแบบโดยผู้เชี่ยวชาญ",
+              "known_wrong_answers": [
+                "เพิ่มเวลาพักผ่อนและลดความเครียดโดยเข้าคอร์สนั่งสมาธิ"
+              ],
+              "status": "confirmed",
+              "notes": "Post-Test ข้อ 24 ให้คำตอบตรงกับบทที่ 6 ข้อ 13 ตามบันทึกผลตรวจ"
             }
           ]
         }
