@@ -305,10 +305,13 @@ function sequencePosition() {
   const units = list
     ? Array.from(list.querySelectorAll('button, a')).filter(b => !skip(b))
     : (nav ? Array.from(nav.querySelectorAll('ol button, ol a, li button')).filter(b => !skip(b)) : []);
+  const activeUnit = active && (active.closest('button, a, [role="tab"]') || active);
+  const unitIndex = units.indexOf(activeUnit);
   const prev = document.querySelector('.sequence-navigation .previous-btn, .sequence-navigation button.previous-button, .sequence-nav-button.button-previous, button.previous-btn, button.previous-button');
   return {
     known: units.length > 0,
-    isLast: !!(active && units.length && units[units.length - 1] === active),
+    isLast: unitIndex >= 0 && unitIndex === units.length - 1,
+    unitIndex,
     atCourseStart: prev ? (prev.disabled || prev.getAttribute('aria-disabled') === 'true') : null
   };
 }
@@ -811,7 +814,7 @@ class AutomationWorker {
     await scrollAll(1);
     await this.sleep(2500);
 
-    this.log(`✅ เอกสาร/ชีทอ่านครบ 5 วินาทีเรียบร้อยตามเกณฑ์ TSU พร้อมกด Next ทันที.`);
+    this.log(`✅ เอกสาร/ชีทอ่านครบ 5 วินาทีเรียบร้อยตามเกณฑ์ TSU.`);
   }
 
   async closeAccidentalYoutubeTabs() {
@@ -1593,61 +1596,98 @@ class AutomationWorker {
   }
 
   async advanceNextUnit() {
-    const nextSelectors = [
-      'button[aria-label="Next"]',
-      'button[aria-label="ถัดไป"]',
-      'button.sequence-nav-button.button-next',
-      'nav[aria-label="Unit"] button:has-text("Next")',
-      'nav[aria-label="Unit"] button:has-text("ถัดไป")',
-      'button:has-text("Next")',
-      'button:has-text("ถัดไป")',
-      'button:has-text("Next Unit")',
-      'button:has-text("Next Section")',
-      'button:has-text("บทถัดไป")',
-      'a:has-text("Next")',
-      'a:has-text("ถัดไป")',
-      'a.next-btn',
-      'a.btn-next',
-      '.next-btn'
-    ];
+    const unitFrameSelector = 'iframe#unit-iframe, iframe[name="unit-iframe"], main iframe[src*="/xblock/"]';
+    const readUnit = async () => {
+      const frameElement = await this.page.$(unitFrameSelector).catch(() => null);
+      const unitFrame = frameElement && await frameElement.contentFrame().catch(() => null);
+      return {
+        url: this.page.url().split('#')[0],
+        frameUrl: unitFrame ? unitFrame.url().split('#')[0] : '',
+        position: await this.page.evaluate(sequencePosition).catch(() => null)
+      };
+    };
+    const before = await readUnit();
+    const hasChangedUnit = async () => {
+      const current = await readUnit();
+      // An MFE can change its address and selected tab before swapping the actual unit.
+      // When a unit iframe is loaded, wait for its content URL to change.
+      if (/^https?:/.test(before.frameUrl)) {
+        return /^https?:/.test(current.frameUrl) && current.frameUrl !== before.frameUrl;
+      }
+      return current.url !== before.url ||
+        (before.position?.unitIndex >= 0 && current.position?.unitIndex >= 0 &&
+          current.position.unitIndex !== before.position.unitIndex);
+    };
+    const nextName = /^(?:next(?: unit| section)?|ถัดไป|บทถัดไป|หน่วยถัดไป)$/i;
+    const nextButtons = this.page.locator(
+      '.sequence-navigation .next-btn, .sequence-navigation .next-button, ' +
+      '.sequence-navigation-tabs .next-btn, .sequence-navigation-tabs .next-button, ' +
+      '.unit-navigation .next-btn, .unit-navigation .next-button, .sequence-nav-button.button-next, ' +
+      'main a.next-btn, main a.btn-next'
+    );
+    const namedNext = this.page.getByRole('button', { name: nextName })
+      .or(this.page.getByRole('link', { name: nextName }));
 
-    for (const sel of nextSelectors) {
+    const clickAndVerify = async control => {
+      if (this.shouldStop) return false;
+      if (await hasChangedUnit()) return true;
+      if (!(await control.isVisible().catch(() => false)) ||
+          !(await control.isEnabled().catch(() => false))) return false;
+      const isCourseControl = await control.evaluate(el => {
+        const href = el.getAttribute('href');
+        if (!href || href.startsWith('#')) return true;
+        const target = new URL(href, location.href);
+        return target.origin === location.origin &&
+          (!/\/(?:learning\/course|courses)\//.test(location.pathname) ||
+            /\/(?:learning\/course|courses|courseware|jump_to(?:_id)?)\//.test(target.pathname));
+      }).catch(() => false);
+      if (!isCourseControl) return false;
       try {
-        const btn = await this.page.$(sel);
-        if (btn) {
-          const isVisible = await btn.isVisible().catch(() => false);
-          const isEnabled = await btn.isEnabled().catch(() => false);
-          if (isVisible && isEnabled) {
-            this.log(`⏭️ กำลังไปหน่วยถัดไป (${sel})...`);
-            await btn.click().catch(() => {});
-            await this.page.waitForLoadState('domcontentloaded', { timeout: 10000 }).catch(() => {});
-            await this.sleep(2000);
-            return true;
-          }
-        }
-      } catch (e) {}
-    }
+        await control.click({ timeout: 1500 });
+      } catch (e) {
+        return false;
+      }
+      for (let attempt = 0; attempt < 15 && !this.shouldStop; attempt++) {
+        if (this.page.isClosed()) return false;
+        if (await hasChangedUnit()) return true;
+        await this.sleep(200);
+      }
+      return false;
+    };
 
-    // Secondary approach: Click the next unit bubble in the top sequence nav
-    try {
-      const activeNavTab = await this.page.$('nav[aria-label*="unit" i] ol li button[aria-current], nav[aria-label*="sequence" i] ol li button[aria-current], nav[aria-label*="unit" i] ol li.active button, .tab-item.active, button.seq_video.active, button[aria-current="step"], button[aria-current="true"]');
-      if (activeNavTab) {
-        const nextNavTab = await this.page.evaluateHandle(el => {
-          const li = el.closest('li');
-          const nextLi = li ? li.nextElementSibling : null;
-          return nextLi ? nextLi.querySelector('button, a') : null;
-        }, activeNavTab);
-
-        if (nextNavTab && (await nextNavTab.asElement())) {
-          this.log(`⏭️ เปลี่ยนหน่วยผ่าน Sequence Bar ด้านบน...`);
-          await nextNavTab.asElement().click().catch(() => {});
-          await this.page.waitForLoadState('domcontentloaded', { timeout: 10000 }).catch(() => {});
-          await this.sleep(2000);
+    const tried = [];
+    const tryCandidates = async candidates => {
+      for (const control of await candidates) {
+        const seen = await control.evaluate((el, previous) => previous.includes(el), tried).catch(() => false);
+        if (seen) continue;
+        tried.push(control);
+        if (await clickAndVerify(control)) {
+          this.log('⏭️ เปลี่ยนไปหน่วยถัดไปแล้ว');
           return true;
         }
       }
-    } catch (e) {}
+      return false;
+    };
 
+    // Keep the original next tab in case a failed click changes only the selected tab.
+    const active = await this.page.$(
+      '.sequence-navigation ol li button[aria-current], .sequence-navigation ol li a[aria-current], ' +
+      '.sequence-navigation-tabs li [aria-current], nav[aria-label*="unit" i] ol li button[aria-current], ' +
+      'nav[aria-label*="sequence" i] ol li button[aria-current], .sequence-navigation li.active button'
+    ).catch(() => null);
+    const sibling = active && await active.evaluateHandle(el => el.closest('li')?.nextElementSibling?.querySelector('button, a') || null).catch(() => null);
+    const nextTab = sibling && sibling.asElement();
+    // Prefer controls owned by the course over links that happen to say Next.
+    if (await tryCandidates(nextButtons.elementHandles().catch(() => []))) return true;
+    if (nextTab && await clickAndVerify(nextTab)) {
+      this.log('⏭️ เปลี่ยนไปหน่วยถัดไปผ่านแถบลำดับด้านบนแล้ว');
+      return true;
+    }
+
+    if (await tryCandidates(namedNext.elementHandles().catch(() => []))) return true;
+    if (!this.shouldStop && tried.length) {
+      this.log('⚠️ ยังยืนยันการเปลี่ยนหน่วยหลังลองปุ่มถัดไปไม่ได้', 'warn');
+    }
     return false;
   }
 
@@ -1866,7 +1906,10 @@ class AutomationWorker {
       }
       if (this.shouldStop) break;
       const pos = await this.page.evaluate(sequencePosition).catch(() => ({ known: false }));
-      if (pos.known && pos.isLast) break;
+      if (pos.known && pos.isLast) {
+        if (this.lastUnitOutcome === 'doc') this.log('ℹ️ เอกสารนี้อยู่ท้ายลำดับย่อย — กลับไปเปิดรายการถัดไปจาก Course หรือ Progress');
+        break;
+      }
       if (!(await this.advanceNextUnit())) break;
       const afterSeq = this.sequentialIdFromUrl(this.page.url());
       if (startSeq && afterSeq && afterSeq !== startSeq) {
