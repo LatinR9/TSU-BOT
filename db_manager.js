@@ -458,6 +458,19 @@ class DBManager {
     const loose = labels.map((l, i) => (usable(l) && l.loose === targetLoose ? i : -1)).filter(i => i >= 0);
     if (loose.length) return { index: loose[0], method: 'exact-loose', score: 0.99, duplicates: loose };
 
+    // Merged choices separated by "( )" (e.g. "ชุมชนทะเลสาบสงขลา ( ) ชุมชนบ่อยาง"):
+    // match when one sub-option equals the target and no sub-option is in knownWrong.
+    const mergedHits = [];
+    choiceTexts.forEach((raw, i) => {
+      if (!/\(\s*\)/.test(raw || '') || !usable(labels[i])) return;
+      const parts = String(raw).split(/\(\s*\)/).map(stripMarker).filter(Boolean);
+      if (parts.length < 2) return;
+      const partKeys = parts.map(looseKey).filter(Boolean);
+      if (partKeys.some(k => wrongLoose.has(k)) || parts.some(p => wrong.includes(p))) return;
+      if (partKeys.includes(targetLoose)) mergedHits.push(i);
+    });
+    if (mergedHits.length === 1) return { index: mergedHits[0], method: 'merged-choice', score: 0.98, duplicates: mergedHits };
+
     const pickUnique = (scored, minScore, margin) => {
       scored.sort((a, b) => b.score - a.score);
       if (!scored.length || scored[0].score < minScore) return null;

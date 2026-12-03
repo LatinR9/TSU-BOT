@@ -7849,6 +7849,1014 @@
           ]
         }
       ]
+    },
+    {
+      "course_code": "TSUGE000112",
+      "course_name": "สงขลาศึกษา",
+      "org": "Society_and_Politics",
+      "course_id_url_if_known": "https://apps.course.tsu.ac.th/learning/course/course-v1:Society_and_Politics+TSUGE000112+2024_T2/home",
+      "terms_seen": [
+        "2024_T2"
+      ],
+      "pretest_policy": "random",
+      "notes": "บันทึกจากบัญชี Mynameisphakamat วันที่ 27 พ.ย. 2026 (คำตอบที่ถูกยืนยันจากผลตรวจ + ปุ่ม Show answer). เกณฑ์: Pre-Test 0% (40 ข้อ ตอบได้ครั้งเดียว) | บทที่ 1-6 บทละ 10% (ตอบได้ข้อละ 2 ครั้ง, 5 ตัวเลือก) | Post-Test 40% (40 ข้อ ตอบได้ข้อละ 1 ครั้ง) | ผ่าน 70%. เนื้อหาทุกบทเป็นคลิป ต้องเล่นจนจบจริง (seek ไปท้ายแล้วรอจนจบ) ถึงจะขึ้นเครื่องหมายถูก. Post-Test ข้อ 20, 31-38 ตัวเลือกบางอันถูกรวมกันด้วย '( )'; ข้อ 35 ยังไม่ยืนยัน ('ทะเลสาบสงขลา ( ) นกน้ำคูขุด' ผิด); ข้อ 40 Post-Test เฉลย 'ชุมชนบ่อยาง' ต่างจากบทที่ 6 ข้อ 12 ที่ตอบ 'ชุมชนบ้านสวนตูน'.",
+      "sections": [
+        {
+          "section": "บทที่ 1 สงขลาในบริบททางประวัติศาสตร์",
+          "notes": "15 ข้อ (10%)",
+          "questions": [
+            {
+              "question": "หลักฐานที่ค้นพบในยุคก่อนประวัติศาสตร์",
+              "answer_type": "choice",
+              "correct_answer": "ขวานหิน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "คนในท้องถิ่นดั้งเดิม เรียกเมืองสงขลาว่าอะไร",
+              "answer_type": "choice",
+              "correct_answer": "เมืองสทิง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "สิงหลา มีความหมายว่าอะไร",
+              "answer_type": "choice",
+              "correct_answer": "เกาะหนูเกาะแมว ที่นอนหมอบเฝ้าปากทางเมืองสงขลา",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ชุมชนสงขลา ช่วงแรกตั้งถิ่นฐาน ณ ตำบลใด",
+              "answer_type": "choice",
+              "correct_answer": "ต.หัวเขา อ.สิงหนคร",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ประชากรในชุมชนหัวเขาแดง นับถือศาสนาใด",
+              "answer_type": "choice",
+              "correct_answer": "อิสลาม",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "เพราะเหตุใดเมืองสงขลาระยะแรกเสื่อมลง",
+              "answer_type": "choice",
+              "correct_answer": "เพราะเจ้าเมืองก่อตัวเป็นกบฏ ไม่ส่งเครื่องราชบรรณาการ ทำให้สมเด็จพระนารายณ์ลงมาปราบจนราบคาบ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ชุมชนสงขลา ระยะที่ 2 ตั้งถิ่นฐาน ณ ตำบลใด",
+              "answer_type": "choice",
+              "correct_answer": "ต.แหลมสน อ.สิงหนคร",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "เหตุใดจึงย้ายไปตั้งฝั่งบ่อยาง",
+              "answer_type": "choice",
+              "correct_answer": "เพราะขาดแคลนน้ำจืด และประชาชนหนาแน่นขึ้น",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "สงขลาเปลี่ยนเป็นจังหวัดสมัยรัชกาลใด",
+              "answer_type": "choice",
+              "correct_answer": "รัชกาลที่ 6",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "\"เมืองใหญ่สองทะเล\" หมายถึง",
+              "answer_type": "choice",
+              "correct_answer": "ทะเลอ่าวไทย และทะเลสาบสงขลา",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "รูปปั้นสัญลักษณ์เมืองสงขลา",
+              "answer_type": "choice",
+              "correct_answer": "นางเงือกทอง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "แหล่งท่องเที่ยวเชิงธรรมชาติ",
+              "answer_type": "choice",
+              "correct_answer": "น้ำตกโตนงาช้าง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ตราสัญลักษณ์ประจำจังหวัดสงขลา",
+              "answer_type": "choice",
+              "correct_answer": "รูปหอยสังข์วางบนพาน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "จังหวัดสงขลามีกี่อำเภอ",
+              "answer_type": "choice",
+              "correct_answer": "16 อำเภอ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ฤดูใดสงขลาทำรายได้ท่องเที่ยวมากที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "ฤดูร้อน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            }
+          ]
+        },
+        {
+          "section": "บทที่ 2 สงขลาในบริบทด้านสังคม",
+          "notes": "13 ข้อ (10%)",
+          "questions": [
+            {
+              "question": "วิธีรักษาเอกลักษณ์ของสังคมไทยได้ดีที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดกล่าวไม่ถูกต้องเกี่ยวกับเอกลักษณ์",
+              "answer_type": "choice",
+              "correct_answer": "เอกลักษณ์ของสังคมเปลี่ยนแปลงในเวลาที่รวดเร็วเสมอตามค่านิยมของสังคม",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การเปลี่ยนแปลงของสิ่งที่มนุษย์สร้างขึ้นทั้งรูปธรรมและนามธรรม",
+              "answer_type": "choice",
+              "correct_answer": "การเปลี่ยนแปลงวัฒนธรรม",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ปี พ.ศ.2566 สงขลามีประชากรกี่คน",
+              "answer_type": "choice",
+              "correct_answer": "1,431,130 คน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "วิถีชีวิตคนสงขลา ดำรงชีวิตบริเวณใดมากที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "ทะเลสาบสงขลา",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "วิถีชีวิตบริเวณทะเลสาบสงขลา เป็นบ่อเกิดอาชีพใด",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "อาชีพปั้นหม้อ",
+              "answer_type": "choice",
+              "correct_answer": "ชุมชนสทิงหม้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "อาชีพทอผ้า",
+              "answer_type": "choice",
+              "correct_answer": "ชุมชนเกาะยอ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "พืชสร้างอาชีพ ระโนด–สิงหนคร",
+              "answer_type": "choice",
+              "correct_answer": "ต้นตาลโตนด",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ระบบการศึกษาของจังหวัดสงขลามีกี่ระดับ",
+              "answer_type": "choice",
+              "correct_answer": "5 ระดับ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "มหาวิทยาลัยทักษิณ เป็นการศึกษาระดับใด",
+              "answer_type": "choice",
+              "correct_answer": "ระดับอุดมศึกษา",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "โรงเรียนมัธยมแห่งแรกของสงขลา",
+              "answer_type": "choice",
+              "correct_answer": "โรงเรียนมหาวชิราวุธ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "สาเหตุที่ประชากรมาตั้งถิ่นฐานในสงขลา",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            }
+          ]
+        },
+        {
+          "section": "บทที่ 3 สงขลาในบริบทด้านวัฒนธรรม",
+          "notes": "13 ข้อ (10%)",
+          "questions": [
+            {
+              "question": "ความหมายของวัฒนธรรมชัดเจนที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "ทุกสิ่งที่มนุษย์สร้างขึ้นเพื่อนำไปใช้ในชีวิตประจำวันและถ่ายทอดจากบรรพบุรุษมายังคนรุ่นหลัง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "วัฒนธรรมแต่ละภูมิภาคต่างกันเพราะ",
+              "answer_type": "choice",
+              "correct_answer": "สภาพแวดล้อมทางภูมิศาสตร์",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "เทศกาลของชาวไทยมุสลิม",
+              "answer_type": "choice",
+              "correct_answer": "เทศกาลรอมฎอน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "หลังรอมฎอนเป็นเทศกาลใด",
+              "answer_type": "choice",
+              "correct_answer": "เทศกาลฮารีรายอ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "เทศกาลขึ้นชื่อที่สุดของสงขลา",
+              "answer_type": "choice",
+              "correct_answer": "เทศกาลลากพระ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ศิลปะการแสดงที่กำเนิดบริเวณทะเลสาบสงขลา",
+              "answer_type": "choice",
+              "correct_answer": "โนรา",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "กิจกรรมเกี่ยวกับชาวไทยจีนในสงขลา",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "อาหารขึ้นชื่อของสงขลา",
+              "answer_type": "choice",
+              "correct_answer": "ไข่ครอบ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ยำหัวโหนด เป็นอาหารพื้นเมืองชุมชนใด",
+              "answer_type": "choice",
+              "correct_answer": "ชุมชนทะเลสาบสงขลา",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ยำสาหร่าย (ยำสาย)",
+              "answer_type": "choice",
+              "correct_answer": "ชุมชนเกาะยอ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "แหล่งท่องเที่ยวทางวัฒนธรรม",
+              "answer_type": "choice",
+              "correct_answer": "วัดสุวรรณคีรี",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "สถานที่ท่องเที่ยวสำคัญของสงขลา",
+              "answer_type": "choice",
+              "correct_answer": "ข้อ ข และ ง ถูกต้อง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ศิลปินแห่งชาติ พ.ศ.2564 ของสงขลา",
+              "answer_type": "choice",
+              "correct_answer": "ผศ.อ.ธรรมนิตย์ นิคมรัตน์",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            }
+          ]
+        },
+        {
+          "section": "บทที่ 4 สงขลาในบริบทด้านเศรษฐกิจ",
+          "notes": "12 ข้อ (10%)",
+          "questions": [
+            {
+              "question": "ทำไมสงขลาเป็นแหล่งเศรษฐกิจสำคัญของภาคใต้",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ทำไมชาวต่างชาติมาเที่ยวสงขลามาก",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ช่วงใดนักท่องเที่ยวมากที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "ฤดูร้อน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "พืชเศรษฐกิจของสงขลา",
+              "answer_type": "choice",
+              "correct_answer": "ยางพารา",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "พืชเศรษฐกิจ ระโนด–สิงหนคร",
+              "answer_type": "choice",
+              "correct_answer": "ต้นตาลโตนด",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "แหล่งศูนย์การค้าของสงขลา",
+              "answer_type": "choice",
+              "correct_answer": "ต้นปอเทือง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "ระบบเฉลยแบบนี้ แม้ดูไม่ตรงคำถาม"
+            },
+            {
+              "question": "แหล่งท่องเที่ยวทางธรรมชาติ",
+              "answer_type": "choice",
+              "correct_answer": "น้ำตกโตนงาช้าง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "แหล่งท่องเที่ยวโบราณ",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "เศรษฐกิจภาคอุตสาหกรรม",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "เศรษฐกิจภาคการท่องเที่ยว",
+              "answer_type": "choice",
+              "correct_answer": "ข้อ ก ข และ ง ถูกต้อง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ศตวรรษที่ 21 พัฒนาเศรษฐกิจควบคู่กับ",
+              "answer_type": "choice",
+              "correct_answer": "เศรษฐกิจพอเพียง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "พันธกิจพัฒนาเศรษฐกิจ",
+              "answer_type": "choice",
+              "correct_answer": "การลงทุน การบริหารทรัพยากร เศรษฐกิจพอเพียงและความมั่นคง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            }
+          ]
+        },
+        {
+          "section": "บทที่ 5 สงขลาในบริบทด้านสิ่งแวดล้อม",
+          "notes": "12 ข้อ (10%)",
+          "questions": [
+            {
+              "question": "ความสำคัญของทรัพยากรธรรมชาติ",
+              "answer_type": "choice",
+              "correct_answer": "เป็นปัจจัยพื้นฐานในการดำรงชีวิตของมนุษย์",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ทรัพยากรที่สร้างสมดุลธรรมชาติมากที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "ป่าไม้",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "นโยบายสงวนและคุ้มครองสัตว์ป่า",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "สงขลามีแหล่งทรัพยากรกี่ชนิด",
+              "answer_type": "choice",
+              "correct_answer": "4 ชนิด",
+              "known_wrong_answers": [
+                "5 ชนิด"
+              ],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ทรัพยากรป่าไม้ในสงขลา",
+              "answer_type": "choice",
+              "correct_answer": "ป่าเขาน้ำค้าง",
+              "known_wrong_answers": [
+                "อุทยานแห่งชาติแหลมสน"
+              ],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ทะเลสาบสงขลาเป็นทรัพยากรน้ำแบบใด",
+              "answer_type": "choice",
+              "correct_answer": "น้ำกร่อย",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "สัตว์น้ำที่เลี้ยงมากที่สุดในทะเลสาบสงขลา",
+              "answer_type": "choice",
+              "correct_answer": "ปลากะพง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "แร่สำคัญที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "แร่ดีบุก",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "พบแร่ดีบุกมากที่สุดที่",
+              "answer_type": "choice",
+              "correct_answer": "อำเภอจะนะ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "เขตห้ามล่าสัตว์",
+              "answer_type": "choice",
+              "correct_answer": "นกน้ำคูขุด",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "แหล่งเรียนรู้ระบบนิเวศมากที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "วิธีอนุรักษ์ทรัพยากรธรรมชาติ",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            }
+          ]
+        },
+        {
+          "section": "บทที่ 6 สงขลาในบริบทด้านสันติภาพ สถาบัน และด้านหุ้นส่วน",
+          "notes": "12 ข้อ (10%)",
+          "questions": [
+            {
+              "question": "สถานการณ์ความมั่นคง คดีใดมากที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "ยาเสพติด การค้ามนุษย์ การลักลอบเข้าเมือง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ปัญหายาเสพติดที่พบมากที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "การครอบครอง",
+              "known_wrong_answers": [
+                "การจำหน่าย"
+              ],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ยาเสพติดที่พบมากที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "ยาบ้า",
+              "known_wrong_answers": [
+                "ยาไอซ์"
+              ],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การค้ามนุษย์ที่พบมากที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [
+                "การใช้แรงงาน"
+              ],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ลักลอบเข้าเมือง ส่วนมากเป็นกลุ่มใด",
+              "answer_type": "choice",
+              "correct_answer": "ชาวเมียนมา",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "ตัวเลือกเป็นสัญชาติ"
+            },
+            {
+              "question": "ลักลอบเข้าเมือง ส่วนมากเป็นกลุ่มใด",
+              "answer_type": "choice",
+              "correct_answer": "เส้นทางธรรมชาติ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "โจทย์ซ้ำ แต่ตัวเลือกเป็นเส้นทาง"
+            },
+            {
+              "question": "ผลกระทบความไม่สงบ ด้านครอบครัว",
+              "answer_type": "choice",
+              "correct_answer": "มีการเอาใจใส่มากขึ้น",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ด้านสังคมและวัฒนธรรม",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ด้านเศรษฐกิจ",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ด้านสุขภาพกายและสุขภาพจิต",
+              "answer_type": "choice",
+              "correct_answer": "ทุกคนต้องคอยระแวดระวังอยู่ตลอดเวลา",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "สังคมพหุวัฒนธรรม",
+              "answer_type": "choice",
+              "correct_answer": "สังคมที่มีความหลากหลายทั้งศาสนา วิถีชีวิต ความเชื่อ วัฒนธรรม ประเพณี และอยู่ร่วมกันอย่างมีความสุข",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ชุมชนพหุวัฒนธรรมชัดเจนที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "ชุมชนบ้านสวนตูน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "ในบทที่ 6 ตอบ ชุมชนบ้านสวนตูน (ต่างจาก Post-Test ข้อ 40)"
+            }
+          ]
+        },
+        {
+          "section": "แบบทดสอบหลังเรียน (Post-Test)",
+          "notes": "40 ข้อ (40%, ตอบได้ครั้งเดียว) — คำถามเหมือนในบท ข้อ 20, 31-38 ตัวเลือกบางอันรวมกันด้วย '( )'",
+          "questions": [
+            {
+              "question": "คนในท้องถิ่นดั้งเดิม เรียกเมืองสงขลาว่าอะไร",
+              "answer_type": "choice",
+              "correct_answer": "เมืองสทิง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "สิงหลา มีความหมายว่าอะไร",
+              "answer_type": "choice",
+              "correct_answer": "เกาะหนูเกาะแมว ที่นอนหมอบเฝ้าปากทางเมืองสงขลา",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ชุมชนสงขลา ช่วงแรกตั้งถิ่นฐาน ณ ตำบลใด",
+              "answer_type": "choice",
+              "correct_answer": "ต.หัวเขา อ.สิงหนคร",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "เพราะเหตุใดเมืองสงขลาระยะแรกเสื่อมลง",
+              "answer_type": "choice",
+              "correct_answer": "เพราะเจ้าเมืองก่อตัวเป็นกบฏ ไม่ส่งเครื่องราชบรรณาการ ทำให้สมเด็จพระนารายณ์ลงมาปราบจนราบคาบ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ตราสัญลักษณ์ประจำจังหวัดสงขลา",
+              "answer_type": "choice",
+              "correct_answer": "รูปหอยสังข์วางบนพาน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "แหล่งท่องเที่ยวเชิงธรรมชาติ",
+              "answer_type": "choice",
+              "correct_answer": "น้ำตกโตนงาช้าง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ฤดูใดสงขลาทำรายได้ท่องเที่ยวมากที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "ฤดูร้อน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดกล่าวไม่ถูกต้องเกี่ยวกับเอกลักษณ์",
+              "answer_type": "choice",
+              "correct_answer": "เอกลักษณ์ของสังคมเปลี่ยนแปลงในเวลาที่รวดเร็วเสมอตามค่านิยมของสังคม",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การเปลี่ยนแปลงของสิ่งที่มนุษย์สร้างขึ้นทั้งรูปธรรมและนามธรรม",
+              "answer_type": "choice",
+              "correct_answer": "การเปลี่ยนแปลงวัฒนธรรม",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "วิถีชีวิตคนสงขลา ดำรงชีวิตบริเวณใดมากที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "ทะเลสาบสงขลา",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "วิถีชีวิตบริเวณทะเลสาบสงขลา เป็นบ่อเกิดอาชีพใด",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "สาเหตุที่ประชากรมาตั้งถิ่นฐานในสงขลา",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "อาชีพปั้นหม้อ",
+              "answer_type": "choice",
+              "correct_answer": "ชุมชนสทิงหม้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "พืชสร้างอาชีพ ระโนด–สิงหนคร",
+              "answer_type": "choice",
+              "correct_answer": "ต้นตาลโตนด",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ความหมายของวัฒนธรรมชัดเจนที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "ทุกสิ่งที่มนุษย์สร้างขึ้นเพื่อนำไปใช้ในชีวิตประจำวันและถ่ายทอดจากบรรพบุรุษมายังคนรุ่นหลัง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "วัฒนธรรมแต่ละภูมิภาคต่างกันเพราะ",
+              "answer_type": "choice",
+              "correct_answer": "สภาพแวดล้อมทางภูมิศาสตร์",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "เทศกาลของชาวไทยมุสลิม",
+              "answer_type": "choice",
+              "correct_answer": "เทศกาลรอมฎอน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ศิลปะการแสดงที่กำเนิดบริเวณทะเลสาบสงขลา",
+              "answer_type": "choice",
+              "correct_answer": "โนรา",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "อาหารขึ้นชื่อของสงขลา",
+              "answer_type": "choice",
+              "correct_answer": "ไข่ครอบ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ยำหัวโหนด เป็นอาหารพื้นเมืองชุมชนใด",
+              "answer_type": "choice",
+              "correct_answer": "ชุมชนทะเลสาบสงขลา",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "ใน Post-Test อาจรวมตัวเลือกเป็น 'ชุมชนทะเลสาบสงขลา ( ) ชุมชนบ่อยาง'"
+            },
+            {
+              "question": "ศิลปินแห่งชาติ พ.ศ.2564 ของสงขลา",
+              "answer_type": "choice",
+              "correct_answer": "ผศ.อ.ธรรมนิตย์ นิคมรัตน์",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "ใน Post-Test อาจรวมตัวเลือกเป็น 'ผศ.อ.ธรรมนิตย์ นิคมรัตน์ ( ) นายสมชาย ทับพร'"
+            },
+            {
+              "question": "ทำไมสงขลาเป็นแหล่งเศรษฐกิจสำคัญของภาคใต้",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ทำไมชาวต่างชาติมาเที่ยวสงขลามาก",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "พืชเศรษฐกิจของสงขลา",
+              "answer_type": "choice",
+              "correct_answer": "ยางพารา",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "แหล่งท่องเที่ยวทางธรรมชาติ",
+              "answer_type": "choice",
+              "correct_answer": "น้ำตกโตนงาช้าง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ศตวรรษที่ 21 พัฒนาเศรษฐกิจควบคู่กับ",
+              "answer_type": "choice",
+              "correct_answer": "เศรษฐกิจพอเพียง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "พันธกิจพัฒนาเศรษฐกิจ",
+              "answer_type": "choice",
+              "correct_answer": "การลงทุน การบริหารทรัพยากร เศรษฐกิจพอเพียงและความมั่นคง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "เศรษฐกิจภาคอุตสาหกรรม",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ความสำคัญของทรัพยากรธรรมชาติ",
+              "answer_type": "choice",
+              "correct_answer": "เป็นปัจจัยพื้นฐานในการดำรงชีวิตของมนุษย์",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ทรัพยากรที่สร้างสมดุลธรรมชาติมากที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "ป่าไม้",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "สงขลามีแหล่งทรัพยากรกี่ชนิด",
+              "answer_type": "choice",
+              "correct_answer": "4 ชนิด",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ทะเลสาบสงขลาเป็นทรัพยากรน้ำแบบใด",
+              "answer_type": "choice",
+              "correct_answer": "น้ำกร่อย",
+              "known_wrong_answers": [
+                "น้ำเค็ม"
+              ],
+              "status": "confirmed",
+              "notes": "ใน Post-Test อาจรวมตัวเลือกเป็น 'น้ำกร่อย ( ) น้ำเสีย'; ห้ามตอบ น้ำเค็ม"
+            },
+            {
+              "question": "สัตว์น้ำที่เลี้ยงมากที่สุดในทะเลสาบสงขลา",
+              "answer_type": "choice",
+              "correct_answer": "ปลากะพง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "แร่สำคัญที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "แร่ดีบุก",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "เขตห้ามล่าสัตว์",
+              "answer_type": "choice",
+              "correct_answer": null,
+              "known_wrong_answers": [
+                "ทะเลสาบสงขลา ( ) นกน้ำคูขุด",
+                "นกน้ำคูขุด"
+              ],
+              "status": "unconfirmed",
+              "notes": "ตัวเลือก 'ทะเลสาบสงขลา ( ) นกน้ำคูขุด' ถูกตรวจว่าผิด ตัวเลือกที่เหลือคือ หาดแก้ว, หาดชลาทัศน์, อุทยานเขาน้ำค้าง (ครั้งหน้าลอง 'อุทยานเขาน้ำค้าง')"
+            },
+            {
+              "question": "สถานการณ์ความมั่นคง คดีใดมากที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "ยาเสพติด การค้ามนุษย์ การลักลอบเข้าเมือง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ยาเสพติดที่พบมากที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "ยาบ้า",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "สังคมพหุวัฒนธรรม",
+              "answer_type": "choice",
+              "correct_answer": "สังคมที่มีความหลากหลายทั้งศาสนา วิถีชีวิต ความเชื่อ วัฒนธรรม ประเพณี และอยู่ร่วมกันอย่างมีความสุข",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ด้านสุขภาพกายและสุขภาพจิต",
+              "answer_type": "choice",
+              "correct_answer": "ทุกคนต้องคอยระแวดระวังอยู่ตลอดเวลา",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ชุมชนพหุวัฒนธรรมชัดเจนที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "ชุมชนบ่อยาง",
+              "known_wrong_answers": [
+                "ชุมชนบ้านสวนตูน"
+              ],
+              "status": "confirmed",
+              "notes": "Post-Test ข้อ 40 เฉลย ชุมชนบ่อยาง ต่างจากบทที่ 6 ข้อ 12"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

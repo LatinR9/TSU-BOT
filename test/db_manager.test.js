@@ -275,3 +275,82 @@ test('punctuation-only article options match exactly without selecting an empty 
   assert.strictEqual(postTest.action, 'fill');
   assert.strictEqual(postTest.fills[0].index, 3);
 });
+
+test('TSUGE000112 (สงขลาศึกษา): all 6 chapters (77 Qs), Post-Test (40 Qs), merged choices, duplicate Ch6 stems, and Post-Test overrides', () => {
+  const course = db.courses.find(c => c.course_code === 'TSUGE000112');
+  assert.ok(course, 'TSUGE000112 must exist in tsu_answers.json');
+  assert.strictEqual(course.course_name, 'สงขลาศึกษา');
+  assert.ok(db.courseUrl('TSUGE000112').includes('Society_and_Politics+TSUGE000112+2024_T2'));
+
+  const expectedCounts = [15, 13, 13, 12, 12, 12];
+  for (let b = 1; b <= 6; b++) {
+    const secName = db.resolveSection('TSUGE000112', `บทที่ ${b} | แบบทดสอบ`);
+    assert.ok(secName.startsWith(`บทที่ ${b}`), `resolved ${secName}`);
+    const sec = course.sections.find(s => s.section === secName);
+    assert.strictEqual(sec.questions.length, expectedCounts[b - 1], `${secName} count`);
+    assert.strictEqual(db.resolveSection('TSUGE000112', `Chapter ${b} | Quiz`), secName);
+  }
+  const postSec = db.resolveSection('TSUGE000112', 'Post-test');
+  assert.strictEqual(postSec, 'แบบทดสอบหลังเรียน (Post-Test)');
+  assert.strictEqual(course.sections.find(s => s.section === postSec).questions.length, 40);
+
+  // Ch6 #5 vs #6 duplicate stem with different choice pools
+  const ch6Sec = db.resolveSection('TSUGE000112', 'บทที่ 6');
+  const natPick = db.decideResponse({
+    courseCode: 'TSUGE000112',
+    section: ch6Sec,
+    texts: ['5. ลักลอบเข้าเมือง ส่วนมากเป็นกลุ่มใด'],
+    choices: ['ชาวกัมพูชา', 'ชาวเมียนมา', 'ชาวลาว']
+  });
+  assert.strictEqual(natPick.choiceText, 'ชาวเมียนมา');
+  const routePick = db.decideResponse({
+    courseCode: 'TSUGE000112',
+    section: ch6Sec,
+    texts: ['6. ลักลอบเข้าเมือง ส่วนมากเป็นกลุ่มใด'],
+    choices: ['ด่านศุลกากร', 'เส้นทางธรรมชาติ', 'ทางเรือ']
+  });
+  assert.strictEqual(routePick.choiceText, 'เส้นทางธรรมชาติ');
+
+  // Post-Test merged "( )" options (#20, #21, #32)
+  const pt20 = db.decideResponse({
+    courseCode: 'TSUGE000112',
+    section: postSec,
+    texts: ['ยำหัวโหนด เป็นอาหารพื้นเมืองชุมชนใด'],
+    choices: ['ชุมชนสทิงหม้อ', 'ชุมชนทะเลสาบสงขลา ( ) ชุมชนบ่อยาง', 'ชุมชนเกาะยอ']
+  });
+  assert.strictEqual(pt20.choiceText, 'ชุมชนทะเลสาบสงขลา ( ) ชุมชนบ่อยาง');
+
+  const pt32 = db.decideResponse({
+    courseCode: 'TSUGE000112',
+    section: postSec,
+    texts: ['ทะเลสาบสงขลาเป็นทรัพยากรน้ำแบบใด'],
+    choices: ['น้ำจืด', 'น้ำเค็ม', 'น้ำกร่อย ( ) น้ำเสีย', 'น้ำบาดาล']
+  });
+  assert.strictEqual(pt32.choiceText, 'น้ำกร่อย ( ) น้ำเสีย');
+
+  // Post-Test #35 is unconfirmed and must NEVER borrow นกน้ำคูขุด from Chapter 5
+  const pt35 = db.decideResponse({
+    courseCode: 'TSUGE000112',
+    section: postSec,
+    texts: ['เขตห้ามล่าสัตว์'],
+    choices: ['ทะเลสาบสงขลา ( ) นกน้ำคูขุด', 'หาดแก้ว', 'หาดชลาทัศน์', 'อุทยานเขาน้ำค้าง']
+  });
+  assert.strictEqual(pt35.action, 'skip');
+
+  // Ch6 #12 vs Post-Test #40: different graded answer for same stem
+  const ch6Multi = db.decideResponse({
+    courseCode: 'TSUGE000112',
+    section: ch6Sec,
+    texts: ['ชุมชนพหุวัฒนธรรมชัดเจนที่สุด'],
+    choices: ['ชุมชนบ้านสวนตูน', 'ชุมชนบ่อยาง', 'ชุมชนเกาะยอ']
+  });
+  assert.strictEqual(ch6Multi.choiceText, 'ชุมชนบ้านสวนตูน');
+
+  const pt40Multi = db.decideResponse({
+    courseCode: 'TSUGE000112',
+    section: postSec,
+    texts: ['ชุมชนพหุวัฒนธรรมชัดเจนที่สุด'],
+    choices: ['ชุมชนบ้านสวนตูน', 'ชุมชนบ่อยาง', 'ชุมชนเกาะยอ']
+  });
+  assert.strictEqual(pt40Multi.choiceText, 'ชุมชนบ่อยาง');
+});
