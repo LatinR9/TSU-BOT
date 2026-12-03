@@ -293,25 +293,98 @@ function parseCourseOutline() {
   return { items, rendered: true, waiting };
 }
 
-// Runs in the courseware page: where the active unit sits inside the current sequence nav.
+// Runs in the courseware page: where the active unit sits inside the current sequence nav
+// and which tabs in that sequence bar are already green / completed.
 function sequencePosition() {
-  const nav = document.querySelector('.sequence-navigation, .sequence-navigation-tabs, nav[aria-label*="unit" i], nav[aria-label*="sequence" i]');
+  const inBreadcrumb = el => !!el.closest('[aria-label*="breadcrumb" i], .breadcrumbs, .breadcrumb');
+  const nav = Array.from(document.querySelectorAll('.sequence-navigation, .sequence-navigation-tabs, nav[aria-label*="unit" i], nav[aria-label*="sequence" i]'))
+    .find(el => !inBreadcrumb(el));
   const root = nav || document;
-  const active = root.querySelector(
-    '.sequence-navigation [aria-current="page"], .sequence-navigation [aria-current="step"], .sequence-navigation [aria-current="true"], .sequence-navigation button.active, .sequence-navigation .nav-link.active, .sequence-navigation-tabs button.active, .sequence-navigation-tabs-nav-item.active, nav[aria-label*="unit" i] [aria-current="page"], [aria-current="page"]'
-  );
+  const ACTIVE_SEL = '.sequence-navigation [aria-current="page"], .sequence-navigation [aria-current="step"], .sequence-navigation [aria-current="true"], .sequence-navigation button.active, .sequence-navigation .nav-link.active, .sequence-navigation-tabs button.active, .sequence-navigation-tabs-nav-item.active, nav[aria-label*="unit" i] [aria-current="page"], nav[aria-label*="sequence" i] [aria-current="page"], [aria-current="page"], [aria-current="step"]';
+  const active = Array.from(root.querySelectorAll(ACTIVE_SEL)).find(el => !inBreadcrumb(el)) || null;
   const list = active && (active.closest('ol, ul, .sequence-navigation-tabs') || (nav && nav.querySelector('ol, ul')));
   const skip = el => /previous|next|ก่อนหน้า|ถัดไป/i.test((el.className || '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.textContent || ''));
-  const units = list
+  const rawUnits = list
     ? Array.from(list.querySelectorAll('button, a')).filter(b => !skip(b))
-    : (nav ? Array.from(nav.querySelectorAll('ol button, ol a, li button')).filter(b => !skip(b)) : []);
+    : (nav ? Array.from(nav.querySelectorAll('ol button, ol a, li button, .sequence-navigation-tabs button, .sequence-navigation-tabs a, button, a')).filter(b => !skip(b) && !inBreadcrumb(b)) : []);
+  const units = rawUnits.filter((el, i, all) => !all.some(o => o !== el && el.contains(o)));
   const activeUnit = active && (active.closest('button, a, [role="tab"]') || active);
-  const unitIndex = units.indexOf(activeUnit);
+  let unitIndex = units.indexOf(activeUnit);
+
+  const parseRgb = str => {
+    const m = String(str || '').match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+    if (!m) return null;
+    const a = m[4] === undefined ? 1 : parseFloat(m[4]);
+    return { r: Number(m[1]), g: Number(m[2]), b: Number(m[3]), a };
+  };
+  const isGreenTone = c => c && c.a > 0.05 && c.g >= 70 && c.g > c.r + 18 && c.g > c.b + 10;
+  const isGreenBg = c => c && c.a > 0.05 && ((c.g >= 180 && c.g > c.r + 6 && c.g > c.b + 6) || isGreenTone(c));
+
+  const tabDoneReason = el => {
+    if (!el) return '';
+    const li = el.closest('li');
+    const containers = li ? [el, li] : [el];
+    const label = containers.map(c => [
+      c.getAttribute('aria-label') || '',
+      c.getAttribute('title') || '',
+      Array.from(c.querySelectorAll('.sr-only, .sr, .visually-hidden')).map(s => s.textContent || '').join(' ')
+    ].join(' ')).join(' ').toLowerCase();
+    if (/(?:^|[\s,(])completed?(?:$|[\s,)])|เสร็จสิ้น|ผ่านแล้ว/i.test(label) && !/incomplete|not completed|ยังไม่/i.test(label)) {
+      return 'aria-label/ข้อความระบุว่าเสร็จสิ้น';
+    }
+    const txt = el.innerText || el.textContent || '';
+    if (txt.includes('✓') || txt.includes('✔')) return 'มีเครื่องหมาย ✓ บนแท็บ';
+    const cls = containers.map(c => c.className || '').join(' ').toLowerCase();
+    if (/(?:^|\s)(?:is-complete|completed?|done|nav-complete|unit-complete)(?:\s|$)/.test(cls) && !/incomplete/.test(cls)) {
+      return 'แท็บมีคลาส complete';
+    }
+    if (el.querySelector('.complete-checkmark, [class*="complete-check"], [class*="checkmark"]') ||
+        (li && li.querySelector('.complete-checkmark, [class*="complete-check"], [class*="checkmark"]'))) {
+      return 'ตรวจพบไอคอนติ๊กถูกสีเขียวบนแท็บ';
+    }
+    for (const c of containers) {
+      if (isGreenBg(parseRgb(getComputedStyle(c).backgroundColor))) return 'แท็บเป็นพื้นหลังสีเขียว';
+    }
+    const icons = Array.from((li || el).querySelectorAll('svg, path, .fa, i, [data-icon], [class*="fa-"], [class*="pgn__icon"]'));
+    for (const icon of icons) {
+      const prefix = (icon.getAttribute('data-prefix') || '').toLowerCase();
+      const name = (icon.getAttribute('data-icon') || '').toLowerCase();
+      const iCls = `${icon.getAttribute('class') || ''} ${icon.parentElement ? icon.parentElement.getAttribute('class') || '' : ''}`.toLowerCase();
+      if (prefix === 'far') continue;
+      if (/incomplete|not completed|outline|-o\b|text-gray|text-muted|text-light/.test(`${name} ${iCls}`)) continue;
+      const cs = getComputedStyle(icon);
+      if (isGreenTone(parseRgb(cs.color)) || isGreenTone(parseRgb(cs.fill)) || isGreenTone(parseRgb(cs.stroke))) {
+        return 'ตรวจพบไอคอน/ติ๊กถูกสีเขียวบนแท็บ';
+      }
+      if (/check/.test(name) || /complete-checkmark|fa-check/.test(iCls)) {
+        const c = parseRgb(cs.color);
+        if (!c || !(Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b) < 24 && c.r > 120)) {
+          return 'ตรวจพบไอคอนติ๊กถูกบนแท็บ';
+        }
+      }
+    }
+    return '';
+  };
+
+  const tabs = units.map((u, idx) => {
+    u.setAttribute('data-tsubot-seq-tab', String(idx));
+    const li = u.closest('li');
+    const isAct = idx === unitIndex || u === active || (li && li === active) ||
+      u.matches('[aria-current="page"], [aria-current="step"], [aria-current="true"], .active') ||
+      !!(li && li.classList.contains('active'));
+    if (isAct && unitIndex < 0) unitIndex = idx;
+    const reason = tabDoneReason(u);
+    return { index: idx, active: isAct, done: !!reason, reason };
+  });
+
   const prev = document.querySelector('.sequence-navigation .previous-btn, .sequence-navigation button.previous-button, .sequence-nav-button.button-previous, button.previous-btn, button.previous-button');
   return {
     known: units.length > 0,
-    isLast: unitIndex >= 0 && unitIndex === units.length - 1,
+    total: units.length,
+    activeIndex: unitIndex,
     unitIndex,
+    tabs,
+    isLast: unitIndex >= 0 && unitIndex === units.length - 1,
     atCourseStart: prev ? (prev.disabled || prev.getAttribute('aria-disabled') === 'true') : null
   };
 }
@@ -319,24 +392,33 @@ function sequencePosition() {
 // Runs inside each frame (serialized by Playwright): must not reference anything outside itself.
 function unitCompletionProbe(problemDoneReason) {
   const out = { navDone: '', hasNav: false, problems: 0, problemsDone: 0 };
-  // Filled completion only. Hollow far check-circle is NOT done. TSUGE000111 sequence tabs keep
-  // the video/file type icon and add a fas check-circle beside it (often without .text-success).
+  const parseRgb = str => {
+    const m = String(str || '').match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+    if (!m) return null;
+    const a = m[4] === undefined ? 1 : parseFloat(m[4]);
+    return { r: Number(m[1]), g: Number(m[2]), b: Number(m[3]), a };
+  };
+  const isGreenTone = c => c && c.a > 0.05 && c.g >= 70 && c.g > c.r + 18 && c.g > c.b + 10;
+  const isGreenBg = c => c && c.a > 0.05 && ((c.g >= 180 && c.g > c.r + 6 && c.g > c.b + 6) || isGreenTone(c));
+
+  // Filled completion only. Hollow far check-circle is NOT done. TSUGE000111 / TSUGE000271 sequence tabs
+  // may keep the type icon and show a green checkmark SVG, text-success, or pale green background.
   const filledCheck = root => {
     if (!root) return false;
-    if (root.querySelector('.complete-checkmark')) return true;
-    const icons = Array.from(root.querySelectorAll('svg, .fa, i, [data-icon], [class*="fa-"], [class*="pgn__icon"]'));
+    if (root.querySelector('.complete-checkmark, [class*="complete-check"], [class*="checkmark"]')) return true;
+    if (isGreenBg(parseRgb(getComputedStyle(root).backgroundColor))) return true;
+    const icons = Array.from(root.querySelectorAll('svg, path, .fa, i, [data-icon], [class*="fa-"], [class*="pgn__icon"]'));
     for (const icon of icons) {
       const prefix = (icon.getAttribute('data-prefix') || '').toLowerCase();
       const name = (icon.getAttribute('data-icon') || '').toLowerCase();
       const cls = `${icon.getAttribute('class') || ''} ${icon.parentElement ? icon.parentElement.getAttribute('class') : ''}`.toLowerCase();
       if (prefix === 'far') continue;
       if (/incomplete|not completed|outline|-o\b|text-gray|text-muted|text-light/.test(`${name} ${cls}`)) continue;
+      const cs = getComputedStyle(icon);
+      if (isGreenTone(parseRgb(cs.color)) || isGreenTone(parseRgb(cs.fill)) || isGreenTone(parseRgb(cs.stroke))) return true;
       if (/check/.test(name) || /complete-checkmark|fa-check/.test(cls)) {
-        const m = getComputedStyle(icon).color.match(/(\d+),\s*(\d+),\s*(\d+)/);
-        if (m) {
-          const [r, g, b] = m.slice(1).map(Number);
-          if (Math.max(r, g, b) - Math.min(r, g, b) < 24 && r > 120) continue;
-        }
+        const c = parseRgb(cs.color);
+        if (c && Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b) < 24 && c.r > 120) continue;
         return true;
       }
     }
@@ -365,8 +447,8 @@ function unitCompletionProbe(problemDoneReason) {
     const cls = `${active.className || ''} ${li ? li.className : ''}`.toLowerCase();
     if (filledCheck(active) || filledCheck(li)) out.navDone = 'ตรวจพบไอคอนติ๊กถูกสีเขียวบนปุ่มบทเรียนปัจจุบัน';
     else if (txt.includes('✓') || txt.includes('✔')) out.navDone = 'พบสัญลักษณ์ติ๊กถูก (✓) บนปุ่มบทเรียนปัจจุบัน';
-    else if (/\bcompleted?\b|ผ่านแล้ว|เสร็จสิ้น/.test(label) && !/incomplete|not completed/.test(label)) out.navDone = `aria-label ระบุว่าเสร็จสิ้น (${label.trim()})`;
-    else if (/\bcomplete\b/.test(cls) && !/incomplete/.test(cls)) out.navDone = 'ปุ่มบทเรียนปัจจุบันมีคลาส complete';
+    else if (/(?:^|[\s,(])completed?(?:$|[\s,)])|ผ่านแล้ว|เสร็จสิ้น/.test(label) && !/incomplete|not completed|ยังไม่/.test(label)) out.navDone = `aria-label ระบุว่าเสร็จสิ้น (${label.trim()})`;
+    else if (/(?:^|\s)(?:is-complete|completed?|done|nav-complete|unit-complete)(?:\s|$)/.test(cls) && !/incomplete/.test(cls)) out.navDone = 'ปุ่มบทเรียนปัจจุบันมีคลาส complete';
   }
 
   const all = Array.from(document.querySelectorAll('.problems-wrapper, .xblock-student_view[data-block-type="problem"], div[data-block-type="problem"], .problem'));
@@ -1876,7 +1958,41 @@ class AutomationWorker {
     await this.workSequence({ expectQuiz, href: row.href });
   }
 
-  // Works the units of the subsection that is open, stopping after its last unit.
+  async getSequencePosition() {
+    if (!this.page || this.page.isClosed()) return { known: false, total: 0, activeIndex: -1, unitIndex: -1, tabs: [], isLast: false, atCourseStart: null };
+    return await this.page.evaluate(sequencePosition).catch(() => ({
+      known: false, total: 0, activeIndex: -1, unitIndex: -1, tabs: [], isLast: false, atCourseStart: null
+    }));
+  }
+
+  async clickSequenceTab(targetIndex, labelMsg = '') {
+    const readFrameUrl = async () => {
+      const fe = await this.page.$('iframe#unit-iframe, iframe[name="unit-iframe"], main iframe[src*="/xblock/"]').catch(() => null);
+      const uf = fe && await fe.contentFrame().catch(() => null);
+      return uf ? uf.url().split('#')[0] : '';
+    };
+    const beforeFrame = await readFrameUrl();
+    await this.getSequencePosition();
+    const tab = await this.page.$(`[data-tsubot-seq-tab="${targetIndex}"]`).catch(() => null);
+    if (!tab) return false;
+    if (labelMsg) this.log(labelMsg);
+    await tab.scrollIntoViewIfNeeded().catch(() => {});
+    await tab.click({ force: true }).catch(() => {});
+    await this.page.waitForLoadState('domcontentloaded', { timeout: 10000 }).catch(() => {});
+    for (let i = 0; i < 10 && !this.shouldStop; i++) {
+      await this.sleep(250);
+      const pos = await this.getSequencePosition();
+      const nowFrame = await readFrameUrl();
+      if (/^https?:/.test(beforeFrame)) {
+        if (/^https?:/.test(nowFrame) && nowFrame !== beforeFrame) return true;
+      } else if (pos.known && pos.activeIndex === targetIndex) {
+        return true;
+      }
+    }
+    return true;
+  }
+
+  // Works the units of the subsection that is open, skipping tabs already marked green/completed.
   // Returns the outcome of each unit (processCurrentUnit's lastUnitOutcome) and the unit URLs.
   async workSequence(opts = {}) {
     const expectQuiz = !!opts.expectQuiz;
@@ -1884,12 +2000,48 @@ class AutomationWorker {
     const outcomes = [];
     const urls = new Set();
     let foundQuiz = false;
+    const jumpedFromTab = new Set();
+
+    let pos = await this.getSequencePosition();
+    if (!pos.known) {
+      await this.sleep(800);
+      pos = await this.getSequencePosition();
+    }
+
     for (let n = 0; n < 40 && !this.shouldStop; n++) {
       const hereSeq = this.sequentialIdFromUrl(this.page.url());
       if (startSeq && hereSeq && hereSeq !== startSeq) {
         this.log(`ℹ️ ออกจากลำดับย่อยนี้แล้ว — กลับไปเปิดรายการถัดไปในแท็บ Course`);
         break;
       }
+
+      // If landing on an already-green tab, jump directly to the next incomplete tab.
+      pos = await this.getSequencePosition();
+      if (pos.known && pos.activeIndex >= 0 && pos.tabs[pos.activeIndex] && pos.tabs[pos.activeIndex].done && !jumpedFromTab.has(pos.activeIndex)) {
+        const probe = expectQuiz && !foundQuiz ? await this.probeUnitCompletion() : null;
+        const mustSolveQuizHere = !!(probe && probe.hasOpenProblems);
+        if (!mustSolveQuizHere) {
+          const nextTodo = pos.tabs.slice(pos.activeIndex + 1).find(t => !t.done)
+            || pos.tabs.find(t => !t.done);
+          if (!nextTodo) {
+            if (!(expectQuiz && !foundQuiz)) {
+              this.log(`⏭️ [ข้ามทันที] หน่วยย่อยทั้งหมด ${pos.total} รายการในบทนี้ขึ้นติ๊กสีเขียวครบแล้ว — กลับไปแท็บ Course`);
+              if (!outcomes.length) outcomes.push('complete');
+              break;
+            }
+          } else if (nextTodo.index !== pos.activeIndex) {
+            jumpedFromTab.add(pos.activeIndex);
+            const skippedRange = pos.tabs
+              .filter(t => t.done && t.index >= Math.min(pos.activeIndex, nextTodo.index) && t.index < Math.max(pos.activeIndex, nextTodo.index))
+              .map(t => t.index + 1);
+            const msg = skippedRange.length
+              ? `⏭️ [ข้ามหน่วยสีเขียว] หน่วยที่ ${skippedRange.join(', ')} ขึ้นติ๊กสีเขียวแล้ว → กดข้ามไปหน่วยที่ ${nextTodo.index + 1}/${pos.total} ทันที`
+              : `⏭️ [ข้ามหน่วยสีเขียว] หน่วยที่ ${pos.activeIndex + 1} ขึ้นติ๊กสีเขียวแล้ว → กดข้ามไปหน่วยที่ ${nextTodo.index + 1}/${pos.total} ทันที`;
+            if (await this.clickSequenceTab(nextTodo.index, msg)) continue;
+          }
+        }
+      }
+
       await this.processCurrentUnit({ expectQuiz: expectQuiz && !foundQuiz });
       outcomes.push(this.lastUnitOutcome);
       urls.add(this.page.url().split('#')[0]);
@@ -1905,10 +2057,36 @@ class AutomationWorker {
         if (outcomes.length >= 2 && outcomes.every(o => o && o.startsWith('skip:'))) break;
       }
       if (this.shouldStop) break;
-      const pos = await this.page.evaluate(sequencePosition).catch(() => ({ known: false }));
+      pos = await this.getSequencePosition();
       if (pos.known && pos.isLast) {
         if (this.lastUnitOutcome === 'doc') this.log('ℹ️ เอกสารนี้อยู่ท้ายลำดับย่อย — กลับไปเปิดรายการถัดไปจาก Course หรือ Progress');
         break;
+      }
+      if (pos.known && pos.activeIndex >= 0) {
+        const after = pos.tabs.slice(pos.activeIndex + 1);
+        const nextTodo = after.find(t => !t.done);
+        if (!nextTodo) {
+          if (!(expectQuiz && !foundQuiz)) {
+            if (after.length) {
+              this.log(`⏭️ [ข้ามหน่วยสีเขียว] หน่วยที่เหลือ (${after.map(t => t.index + 1).join(', ')}) ขึ้นติ๊กสีเขียวครบแล้ว — กลับไปแท็บ Course`);
+            }
+            break;
+          }
+        } else if (nextTodo.index > pos.activeIndex + 1) {
+          const skipped = after.filter(t => t.index < nextTodo.index).map(t => t.index + 1);
+          const jumped = await this.clickSequenceTab(
+            nextTodo.index,
+            `⏭️ [ข้ามหน่วยสีเขียว] ข้ามหน่วยที่ ${skipped.join(', ')} (ขึ้นติ๊กสีเขียวแล้ว) → กดไปหน่วยที่ ${nextTodo.index + 1}/${pos.total} ทันที`
+          );
+          if (jumped) {
+            const afterSeq = this.sequentialIdFromUrl(this.page.url());
+            if (startSeq && afterSeq && afterSeq !== startSeq) {
+              this.log(`ℹ️ ออกนอกลำดับย่อยแล้ว — กลับไปเปิดรายการถัดไปในแท็บ Course`);
+              break;
+            }
+            continue;
+          }
+        }
       }
       if (!(await this.advanceNextUnit())) break;
       const afterSeq = this.sequentialIdFromUrl(this.page.url());
@@ -2342,8 +2520,36 @@ class AutomationWorker {
       await this.enterCourseFromOutline();
     }
     for (let n = 0; n < 500 && !this.shouldStop; n++) {
+      const pos = await this.getSequencePosition();
+      if (pos.known && pos.activeIndex >= 0 && pos.tabs[pos.activeIndex] && pos.tabs[pos.activeIndex].done) {
+        const after = pos.tabs.slice(pos.activeIndex + 1);
+        const nextTodo = after.find(t => !t.done);
+        if (nextTodo) {
+          const skipped = after.filter(t => t.index < nextTodo.index).map(t => t.index + 1);
+          this.log(`⏭️ [ข้ามหน่วยสีเขียว] ข้ามหน่วยที่ ${[pos.activeIndex + 1, ...skipped].join(', ')} → ไปหน่วยที่ ${nextTodo.index + 1}/${pos.total}`);
+          if (await this.clickSequenceTab(nextTodo.index)) continue;
+        } else if (pos.activeIndex < pos.total - 1) {
+          this.log(`⏭️ [ข้ามหน่วยสีเขียว] หน่วยที่เหลือในบทนี้ขึ้นติ๊กสีเขียวครบแล้ว → ข้ามไปท้ายบทเพื่อกด Next`);
+          await this.clickSequenceTab(pos.total - 1);
+          if (this.shouldStop || !(await this.advanceNextUnit())) return;
+          continue;
+        }
+      }
       await this.processCurrentUnit();
-      if (this.shouldStop || !(await this.advanceNextUnit())) return;
+      if (this.shouldStop) return;
+      const afterPos = await this.getSequencePosition();
+      if (afterPos.known && afterPos.activeIndex >= 0 && !afterPos.isLast) {
+        const after = afterPos.tabs.slice(afterPos.activeIndex + 1);
+        const nextTodo = after.find(t => !t.done);
+        if (nextTodo && nextTodo.index > afterPos.activeIndex + 1) {
+          const skipped = after.filter(t => t.index < nextTodo.index).map(t => t.index + 1);
+          if (await this.clickSequenceTab(nextTodo.index, `⏭️ [ข้ามหน่วยสีเขียว] ข้ามหน่วยที่ ${skipped.join(', ')} → ไปหน่วยที่ ${nextTodo.index + 1}/${afterPos.total}`)) continue;
+        } else if (!nextTodo && after.length) {
+          this.log(`⏭️ [ข้ามหน่วยสีเขียว] หน่วยที่เหลือ (${after.map(t => t.index + 1).join(', ')}) ขึ้นติ๊กสีเขียวครบแล้ว → ข้ามไปท้ายบทเพื่อกด Next`);
+          await this.clickSequenceTab(afterPos.total - 1);
+        }
+      }
+      if (!(await this.advanceNextUnit())) return;
     }
   }
 
@@ -2385,3 +2591,4 @@ module.exports.parseCourseOutline = parseCourseOutline;
 module.exports.parseProgressPage = parseProgressPage;
 module.exports.unitCompletionProbe = unitCompletionProbe;
 module.exports.problemDoneReason = problemDoneReason;
+module.exports.sequencePosition = sequencePosition;
