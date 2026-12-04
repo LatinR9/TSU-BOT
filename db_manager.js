@@ -314,6 +314,7 @@ class DBManager {
 
     for (const entry of this.entries) {
       if (allowed && !allowed.has(entry.course)) continue;
+      if (entry.q.section_only && entry.section !== section) continue;
       let best = null;
       for (const cand of cands) {
         const s = this.scoreEntry(entry, cand);

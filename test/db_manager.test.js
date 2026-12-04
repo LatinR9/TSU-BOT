@@ -328,14 +328,30 @@ test('TSUGE000112 (สงขลาศึกษา): all 6 chapters (77 Qs), Post
   });
   assert.strictEqual(pt32.choiceText, 'น้ำกร่อย ( ) น้ำเสีย');
 
-  // Post-Test #35 is unconfirmed and must NEVER borrow นกน้ำคูขุด from Chapter 5
+  // The remaining Post-Test item uses an inferred answer specific to this section.
+  const wildlifeQuestion = ['สถานที่ท่องเที่ยวใด ที่มีการประกาศให้เป็นเขตห้ามล่าสัตว์ ในจังหวัดสงขลา'];
+  const wildlifeOptions = ['หาดแก้ว', 'หาดชลาทัศน์', 'ทะเลสาบสงขลา (x) นกน้ำคูขุด', 'อุทยานเขาน้ำค้าง'];
   const pt35 = db.decideResponse({
     courseCode: 'TSUGE000112',
     section: postSec,
-    texts: ['เขตห้ามล่าสัตว์'],
-    choices: ['ทะเลสาบสงขลา ( ) นกน้ำคูขุด', 'หาดแก้ว', 'หาดชลาทัศน์', 'อุทยานเขาน้ำค้าง']
+    texts: wildlifeQuestion,
+    choices: [...wildlifeOptions].reverse()
   });
-  assert.strictEqual(pt35.action, 'skip');
+  assert.strictEqual(pt35.action, 'choice');
+  assert.strictEqual(pt35.choiceText, 'อุทยานเขาน้ำค้าง');
+  assert.strictEqual(pt35.inferred, true);
+  assert.strictEqual(db.decideResponse({
+    courseCode: 'TSUGE000112',
+    section: postSec,
+    texts: wildlifeQuestion,
+    choices: [...wildlifeOptions.slice(0, 3), 'นกน้ำคูขุด']
+  }).action, 'skip');
+  assert.strictEqual(db.decideResponse({
+    courseCode: 'TSUGE000112',
+    section: db.resolveSection('TSUGE000112', 'บทที่ 5'),
+    texts: wildlifeQuestion,
+    choices: ['นกน้ำคูขุด', 'อุทยานเขาน้ำค้าง']
+  }).choiceText, 'นกน้ำคูขุด');
 
   // Ch6 #12 vs Post-Test #40: different graded answer for same stem
   const ch6Multi = db.decideResponse({
