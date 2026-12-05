@@ -9772,7 +9772,7 @@
     {
       "course_code": "TSUGE000261",
       "course_name": "การเป็นนวัตกรสังคมและการพัฒนานวัตกรรมสังคม",
-      "course_id_url_if_known": "",
+      "course_id_url_if_known": "https://apps.course.tsu.ac.th/learning/course/course-v1:Life_skills_and_Personal_development+TSUGE000261+2024_T2/home",
       "pretest_policy": "random",
       "randomized_question_order": true,
       "notes": "ที่มา: TSUGE000261-answer-key.md แบบทดสอบก่อนเรียน 20 ข้อไม่มีเฉลยบันทึกไว้ บางโจทย์และตัวเลือกในไฟล์เป็นข้อความย่อ",
@@ -10056,12 +10056,15 @@
               "notes": ""
             },
             {
-              "question": "การประกอบการเชิงธุรกิจและเพื่อสังคม ข้อใดกล่าวผิด",
+              "question": "การประกอบการเชิงธุรกิจและการประกอบการเพื่อสังคม ข้อใดกล่าวผิด",
               "answer_type": "choice",
-              "correct_answer": "มีแรงจูงใจและการนำเสนอคุณค่าเหมือนกัน",
+              "correct_answer": "การประกอบการเชิงธุรกิจและการประกอบการเพื่อสังคม มีแรงจูงใจและการนำเสนอคุณค่าเหมือนกัน",
               "known_wrong_answers": [],
               "status": "confirmed",
-              "notes": ""
+              "notes": "",
+              "answer_aliases": [
+                "มีแรงจูงใจและการนำเสนอคุณค่าเหมือนกัน"
+              ]
             },
             {
               "question": "ข้อใดไม่ใช่ลักษณะของผู้ประกอบการเพื่อสังคม",
@@ -10088,15 +10091,18 @@
               "notes": ""
             },
             {
-              "question": "ประเภทไม่แสวงหากำไรแต่มีการหารายได้ ข้อไม่ถูกต้อง",
+              "question": "ข้อใดกล่าวไม่ถูกต้องเกี่ยวกับ ประเภทของกิจการเพื่อสังคมที่ไม่แสวงหากำไรแต่มีการหารายได้",
               "answer_type": "choice",
-              "correct_answer": "มักเกิดขึ้นจากความต้องการของกลุ่มผู้ประกอบการรายใหญ่",
+              "correct_answer": "กิจการเพื่อสังคม ประเภทนี้ มักเกิดขึ้นจากความต้องการของกลุ่มผู้ประกอบการรายใหญ่",
               "known_wrong_answers": [],
               "status": "confirmed",
               "notes": "",
               "question_keywords": [
                 "ไม่แสวงหากำไร",
                 "หารายได้"
+              ],
+              "answer_aliases": [
+                "มักเกิดขึ้นจากความต้องการของกลุ่มผู้ประกอบการรายใหญ่"
               ]
             },
             {
@@ -10112,7 +10118,7 @@
               ]
             },
             {
-              "question": "กิจการเพื่อสังคมที่พัฒนาจากธุรกิจ CSR ไม่ถูกต้อง",
+              "question": "ข้อใดกล่าวไม่ถูกต้องเกี่ยวกับ กิจการเพื่อสังคมที่พัฒนาจากธุรกิจที่มีความรับผิดชอบต่อสังคม",
               "answer_type": "choice",
               "correct_answer": "มีการเก็บภาษีเพิ่มเติม",
               "known_wrong_answers": [],
@@ -10241,7 +10247,7 @@
               ]
             },
             {
-              "question": "ขั้นตอนนำไอเดียมาสร้างต้นแบบ",
+              "question": "ขั้นตอนใดในกระบวนการคิดเชิงออกแบบที่นำไอเดียมาสร้างโมเดลหรือต้นแบบ",
               "answer_type": "choice",
               "correct_answer": "Prototype",
               "known_wrong_answers": [],
@@ -10321,7 +10327,7 @@
               "notes": ""
             },
             {
-              "question": "แนวโน้มใดเสี่ยงไม่ประสบผลสำเร็จมากที่สุด",
+              "question": "แนวโน้มในการขยายผผลนวัตกรรมเพื่อสังคมใด มีความเสี่ยงที่จะไม่ประสบผลสำเร็จมากที่สุด",
               "answer_type": "choice",
               "correct_answer": "หนึ่งนวัตกรรมในหลากหลายสังคมหรือพื้นที่เป้าหมาย (One to Many)",
               "known_wrong_answers": [],
@@ -10345,15 +10351,18 @@
               "notes": ""
             },
             {
-              "question": "SIA กล่าวไม่ถูกต้อง",
+              "question": "ข้อใดกล่าวไม่ถูกต้องเกี่ยวกับ Social Impact Assessment (SIA)",
               "answer_type": "choice",
-              "correct_answer": "SIA เป็นเครื่องมือประเมินศักยภาพชุมชน",
+              "correct_answer": "Social Impact Assessment (SIA) เป็นเครื่องมือประเมินศักยภาพชุมชน",
               "known_wrong_answers": [],
               "status": "confirmed",
               "notes": "",
               "question_keywords": [
                 "SIA",
                 "ไม่ถูกต้อง"
+              ],
+              "answer_aliases": [
+                "SIA เป็นเครื่องมือประเมินศักยภาพชุมชน"
               ]
             },
             {
@@ -10371,15 +10380,18 @@
           "notes": "",
           "questions": [
             {
-              "question": "SDGs กี่เป้าหมาย",
+              "question": "แนวคิดนวัตกรรมเพื่อสังคมมีเป้าหมายที่สอดคล้องกับการจัดทำเป้าหมายการพัฒนาที่ยั่งยืน (Sus",
               "answer_type": "choice",
-              "correct_answer": "17",
+              "correct_answer": "17 เป้าหมาย",
               "known_wrong_answers": [],
               "status": "confirmed",
-              "notes": "",
+              "notes": "ขึ้นต้นตามข้อความโจทย์ที่ปรากฏใน log ของ TSU",
               "question_keywords": [
                 "SDGs",
                 "เป้าหมาย"
+              ],
+              "answer_aliases": [
+                "17"
               ]
             },
             {
@@ -10409,26 +10421,30 @@
               "notes": ""
             },
             {
-              "question": "ทฤษฎีวิวัฒนาการอธิบายการเปลี่ยนแปลงอย่างไร",
+              "question": "ทฤษฎีวิวัฒนาการ (Evolutionary Theory) อธิบายเปรากฏการณ์ของการเปลี่ยนแปลงทางสังคมไว้อย่า",
               "answer_type": "choice",
-              "correct_answer": "มีลำดับขั้นตอน เปลี่ยนจากขั้นหนึ่งไปสู่อีกขั้นหนึ่งเสมอ",
+              "correct_answer": "การเปลี่ยนแปลงของสังคมมีลำดับขั้นตอน เปลี่ยนจากขั้นหนึ่งไปสู่อีกขั้นหนึ่งเสมอ",
               "known_wrong_answers": [],
               "status": "confirmed",
-              "notes": "",
+              "notes": "ขึ้นต้นตามข้อความโจทย์ที่ปรากฏใน log ของ TSU",
               "question_keywords": [
                 "ทฤษฎีวิวัฒนาการ",
                 "การเปลี่ยนแปลง"
+              ],
+              "answer_aliases": [
+                "มีลำดับขั้นตอน เปลี่ยนจากขั้นหนึ่งไปสู่อีกขั้นหนึ่งเสมอ"
               ]
             },
             {
-              "question": "ทฤษฎีใดอธิบายทิศทางการเปลี่ยนแปลงของสังคม",
+              "question": "ทฤษฎีใดคือทฤษฎีที่สามารถอธิบายทิศทางการเปลี่ยนแปลงของสังคมได้",
               "answer_type": "choice",
-              "correct_answer": "ทฤษฎีเส้นตรง (Linear)",
+              "correct_answer": "ทฤษฎีเส้นตรง (Linear Theory of Social Change)",
               "known_wrong_answers": [],
               "status": "confirmed",
               "notes": "",
               "answer_aliases": [
-                "ทฤษฏีการเปลี่ยนแปลงทางสังคมแบบเส้นตรง (Linear Model)"
+                "ทฤษฏีการเปลี่ยนแปลงทางสังคมแบบเส้นตรง (Linear Model)",
+                "ทฤษฎีเส้นตรง (Linear)"
               ]
             },
             {
@@ -10458,7 +10474,7 @@
               ]
             },
             {
-              "question": "ไม่ใช่หลักวิเคราะห์ผู้มีส่วนได้ส่วนเสีย",
+              "question": "ข้อใดไม่ใช่หลักการวิเคราะห์ผู้มีส่วนได้ส่วนเสีย",
               "answer_type": "choice",
               "correct_answer": "การระบุรายได้หรือผลประโยชน์ทางด้านการเงิน",
               "known_wrong_answers": [],
@@ -10468,6 +10484,9 @@
                 "ผู้มีส่วนได้ส่วนเสีย",
                 "หลัก",
                 "ไม่ใช่"
+              ],
+              "answer_aliases": [
+                "การระบุรายได้หรือผลประโยชน์ทางด้านการเงิน8/div>"
               ]
             },
             {
@@ -10621,6 +10640,10 @@
             }
           ]
         }
+      ],
+      "org": "Life_skills_and_Personal_development",
+      "terms_seen": [
+        "2024_T2"
       ]
     }
   ]
