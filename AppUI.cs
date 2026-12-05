@@ -237,6 +237,7 @@ namespace TSUBotDesktop
         private Button btnSettings;
         private Button btnCheckUpdate;
         private Button btnResetBrowser;
+        private Panel navResetAllBrowsers;
         private Label lblUpdateStatus;
         private ProgressBar progUpdate;
         private Panel pnlHeader;
@@ -279,7 +280,8 @@ namespace TSUBotDesktop
         private bool updateInProgress = false;
         private Process loginProcess;
         private volatile bool resetInProgress = false;
-        private const string APP_VERSION = "1.3.19";
+        private int browserResetGeneration;
+        private const string APP_VERSION = "1.3.20";
         // Must match USER_DATA_DIR in worker.js / cli_worker.js / server.js (Playwright persistent profile).
         private const string PROFILE_DIR = "user_profile";
         private const string PROFILES_ROOT_DIR = "user_profiles";
@@ -810,6 +812,7 @@ namespace TSUBotDesktop
             };
 
             Panel navReset = CreateSidebarMenuButton("🧹", "ล้างแคชโปรไฟล์", false, (s, e) => BtnResetBrowser_Click(s, e));
+            navResetAllBrowsers = CreateSidebarMenuButton("🧹", "ล้างแคชทุกโปรไฟล์", false, (s, e) => ResetBrowserProfiles(true));
             Panel navUpdate = CreateSidebarMenuButton("🔄", "ซิงค์ / อัปเดต", false, (s, e) => CheckUpdateAsync(true));
             Panel navLogs = CreateSidebarMenuButton("📋", "ดู Log & Error", false, (s, e) => { if (tabLogs != null && tabErrorPage != null) tabLogs.SelectedTab = tabErrorPage; });
             Panel navCourses = CreateSidebarMenuButton("📚", "ตั้งค่าวิชา & URL", false, (s, e) => BtnSettings_Click(s, e));
@@ -817,6 +820,7 @@ namespace TSUBotDesktop
             Panel navDash = CreateSidebarMenuButton("⊞", "Dashboard", true, (s, e) => { if (tabLogs != null && tabLogs.TabPages.Count > 0) tabLogs.SelectedIndex = 0; });
 
             // Dock.Top stacks bottom-to-top, so add in reverse visual order
+            pnlSideMenu.Controls.Add(navResetAllBrowsers);
             pnlSideMenu.Controls.Add(navReset);
             pnlSideMenu.Controls.Add(navUpdate);
             pnlSideMenu.Controls.Add(lblGenHdr);
@@ -2150,6 +2154,7 @@ namespace TSUBotDesktop
         {
             if (resetInProgress || prof == null) return;
             string profileDir = GetProfileDataDir(prof);
+            int launchGeneration = browserResetGeneration;
             AppendLog(string.Format("กำลังเปิดหน้าต่าง Chrome สำหรับล็อกอิน [{0}] (โฟลเดอร์แยก: {1})...", prof.Name, Path.GetFileName(profileDir)), UiTheme.Success);
             Thread t = new Thread(() =>
             {
@@ -2171,9 +2176,15 @@ namespace TSUBotDesktop
                 };
                 try
                 {
-                    Process p = Process.Start(psi);
-                    loginProcess = p;
-                    lock (loginProcesses) { loginProcesses.Add(p); }
+                    Process p = (Process)Invoke(new Func<Process>(() =>
+                    {
+                        if (resetInProgress || launchGeneration != browserResetGeneration) return null;
+                        Process started = Process.Start(psi);
+                        loginProcess = started;
+                        lock (loginProcesses) { loginProcesses.Add(started); }
+                        return started;
+                    }));
+                    if (p == null) return;
                     p.OutputDataReceived += (s, ev) =>
                     {
                         if (!string.IsNullOrEmpty(ev.Data))
@@ -2308,6 +2319,7 @@ namespace TSUBotDesktop
             }
 
             string profileDir = GetProfileDataDir(prof);
+            int launchGeneration = browserResetGeneration;
             string profId = prof.Id;
             string profName = prof.Name;
             string workerId = string.Format("Worker-{0} ({1})", workerCounter++, profName);
@@ -2353,8 +2365,14 @@ namespace TSUBotDesktop
 
                 try
                 {
-                    Process p = Process.Start(psi);
-                    runningWorkers[workerId] = p;
+                    Process p = (Process)Invoke(new Func<Process>(() =>
+                    {
+                        if (resetInProgress || launchGeneration != browserResetGeneration) return null;
+                        Process started = Process.Start(psi);
+                        runningWorkers[workerId] = started;
+                        return started;
+                    }));
+                    if (p == null) return;
 
                     p.OutputDataReceived += (s, ev) =>
                     {
@@ -2410,17 +2428,23 @@ namespace TSUBotDesktop
                     p.WaitForExit();
 
                     AppendProfileLog(profId, profName, courseCode, "เสร็จสิ้นการทำงานและปิดหน้าต่างเรียบร้อยแล้ว", UiTheme.Success);
-                    runningWorkers.Remove(workerId);
-                    workerProfiles.Remove(workerId);
-                    if (workerPausedStates.ContainsKey(workerId)) workerPausedStates.Remove(workerId);
-                    RemoveWorkerRow(workerId);
                 }
                 catch (Exception ex)
                 {
                     AppendProfileLog(profId, profName, courseCode, "Error: " + ex.Message, UiTheme.Danger);
-                    runningWorkers.Remove(workerId);
-                    workerProfiles.Remove(workerId);
-                    RemoveWorkerRow(workerId);
+                }
+                finally
+                {
+                    if (!IsDisposed && IsHandleCreated)
+                    {
+                        BeginInvoke(new Action(() =>
+                        {
+                            runningWorkers.Remove(workerId);
+                            workerProfiles.Remove(workerId);
+                            workerPausedStates.Remove(workerId);
+                            RemoveWorkerRow(workerId);
+                        }));
+                    }
                 }
             });
             t.IsBackground = true;
@@ -2666,105 +2690,93 @@ namespace TSUBotDesktop
 
         private void BtnResetBrowser_Click(object sender, EventArgs e)
         {
+            ResetBrowserProfiles(false);
+        }
+
+        private void ResetBrowserProfiles(bool allProfiles)
+        {
             if (resetInProgress) return;
 
-            ProfileItem selectedProf = (comboProfile != null ? comboProfile.SelectedItem as ProfileItem : null)
+            ProfileItem selected = (comboProfile != null ? comboProfile.SelectedItem as ProfileItem : null)
                 ?? (profiles.Count > 0 ? profiles[0] : new ProfileItem { Id = "profile_1", Name = "Profile 1" });
-            string profileDir = GetProfileDataDir(selectedProf);
-            List<string> workerIds = new List<string>(runningWorkers.Keys);
-            int activeLogins = 0;
-            lock (loginProcesses)
-            {
-                foreach (var lp in loginProcesses)
-                {
-                    try { if (lp != null && !lp.HasExited) activeLogins++; } catch { }
-                }
-            }
-            int activeCount = workerIds.Count + activeLogins;
-
-            string msg =
-                string.Format("ล้างแคชเบราว์เซอร์ของโปรไฟล์ \"{0}\"?\n\n", selectedProf.Name) +
-                "จะลบ: แคช คุกกี้ ข้อมูลเว็บ และการล็อกอิน TSU ที่บันทึกไว้ของโปรไฟล์นี้\n(" + profileDir + ")\n\n" +
-                "ไม่ลบ: โปรไฟล์อื่น ฐานเฉลย การตั้งค่า และบันทึกการทำงาน\n\n" +
-                "หลังล้างแล้วต้องกด \"ล็อกอินโปรไฟล์นี้\" เพื่อล็อกอินใหม่";
-            if (activeCount > 0)
-            {
-                msg = string.Format("ขณะนี้มีบอทหรือหน้าต่างล็อกอินทำงานอยู่ {0} หน้าต่าง\nโปรแกรมจะหยุดและปิด Chrome ที่เกี่ยวข้องก่อนล้าง\n\n", activeCount) + msg;
-            }
-            if (MessageBox.Show(msg, "ยืนยันล้างแคชโปรไฟล์ " + selectedProf.Name, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+            var targets = (allProfiles && profiles.Count > 0 ? profiles : new List<ProfileItem> { selected }).ToList();
+            var paths = targets.GroupBy(GetProfileDataDir, StringComparer.OrdinalIgnoreCase).ToList();
+            string title = allProfiles ? "ล้างแคชทุกโปรไฟล์" : "ล้างแคชโปรไฟล์ " + selected.Name;
+            string scope = allProfiles ? string.Format("ทั้ง {0} โปรไฟล์", targets.Count) : "โปรไฟล์ " + selected.Name;
+            string message = "ล้างข้อมูลเบราว์เซอร์ของ " + scope + "?\n\n" +
+                "โปรแกรมจะหยุดบอทและปิดหน้าต่าง Chrome ของบอทก่อนล้างแคช คุกกี้ ข้อมูลเว็บไซต์ และสถานะล็อกอิน TSU\n\n" +
+                "รายชื่อโปรไฟล์ การตั้งค่าวิชา ฐานเฉลย และบันทึกการทำงานจะยังอยู่ หลังล้างให้ล็อกอินโปรไฟล์ที่ต้องการใช้งานอีกครั้ง";
+            if (MessageBox.Show(this, message, title, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
                 return;
 
             resetInProgress = true;
+            browserResetGeneration++;
             SetResetBusy(true);
 
-            List<Process> toStop = new List<Process>();
-            foreach (string id in workerIds)
-            {
-                Process p;
-                if (!runningWorkers.TryGetValue(id, out p)) continue;
-                try { p.StandardInput.WriteLine("stop"); } catch { }
-                toStop.Add(p);
-                runningWorkers.Remove(id);
-                workerProfiles.Remove(id);
-                if (workerPausedStates.ContainsKey(id)) workerPausedStates.Remove(id);
-                RemoveWorkerRow(id);
-            }
+            var toStop = runningWorkers.Values.ToList();
+            foreach (string id in workerProfiles.Keys.ToList()) RemoveWorkerRow(id);
+            runningWorkers.Clear();
+            workerProfiles.Clear();
+            workerPausedStates.Clear();
             lock (loginProcesses)
             {
-                foreach (var lp in loginProcesses)
-                {
-                    try { if (lp != null && !lp.HasExited) toStop.Add(lp); } catch { }
-                }
+                toStop.AddRange(loginProcesses);
                 loginProcesses.Clear();
+                loginProcess = null;
+            }
+            foreach (Process process in toStop)
+            {
+                try { if (!process.HasExited) process.StandardInput.WriteLine("stop"); } catch { }
             }
             UpdatePauseButtons(false);
-            AppendLog(activeCount > 0 ? "กำลังหยุดบอท/ปิด Chrome และล้างแคชโปรไฟล์ " + selectedProf.Name + "..." : "กำลังล้างแคชโปรไฟล์ " + selectedProf.Name + "...", UiTheme.Warning);
+            AppendLog("กำลัง" + title + "...", UiTheme.Warning);
 
-            Thread t = new Thread(() =>
+            Thread thread = new Thread(() =>
             {
-                bool removed = false;
-                string error = null;
-                try
+                int removed = 0;
+                int empty = 0;
+                var failed = new List<string>();
+                StopProcessesForReset(toStop);
+                foreach (var target in paths)
                 {
-                    StopProcessesForReset(toStop);
-                    if (Directory.Exists(profileDir)) KillChromeUsingProfile(profileDir);
-                    removed = DeleteProfileDir(profileDir);
-                }
-                catch (Exception ex)
-                {
-                    error = ex.Message;
+                    string names = string.Join(", ", target.Select(profile => profile.Name).ToArray());
+                    try
+                    {
+                        if (Directory.Exists(ValidateProfileDir(target.Key))) KillChromeUsingProfile(target.Key);
+                        if (DeleteProfileDir(target.Key)) removed += target.Count();
+                        else empty += target.Count();
+                    }
+                    catch (Exception ex)
+                    {
+                        string error = names + ": " + ex.Message;
+                        failed.Add(error);
+                        AppendLog(error, UiTheme.Danger);
+                    }
                 }
 
-                this.BeginInvoke(new Action(() =>
+                if (IsDisposed || !IsHandleCreated) return;
+                BeginInvoke(new Action(() =>
                 {
                     resetInProgress = false;
                     SetResetBusy(false);
-                    if (error == null)
-                    {
-                        string done = removed
-                            ? string.Format("ล้างแคชของ [{0}] เรียบร้อยแล้ว กรุณากด \"ล็อกอินโปรไฟล์นี้\" เพื่อล็อกอิน TSU ใหม่ก่อนเริ่มบอท", selectedProf.Name)
-                            : string.Format("โปรไฟล์ [{0}] ยังไม่มีแคชให้ล้าง (ยังไม่เคยเปิดเบราว์เซอร์ หรือถูกล้างไปแล้ว)", selectedProf.Name);
-                        AppendLog(done, UiTheme.Success);
-                        MessageBox.Show(done, "สำเร็จ", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    }
-                    else
-                    {
-                        AppendLog("ล้างแคชเบราว์เซอร์ไม่สำเร็จ: " + error, UiTheme.Danger);
-                        MessageBox.Show(
-                            "ล้างแคชเบราว์เซอร์ไม่สำเร็จ\n\n" + error +
-                            "\n\nกรุณาปิดหน้าต่าง Chrome ของบอททั้งหมดแล้วลองใหม่อีกครั้ง",
-                            "ล้มเหลว", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
+                    RefreshDashboardMetrics();
+                    string summary = string.Format("ล้างแล้ว {0} โปรไฟล์ • ไม่มีข้อมูลให้ล้าง {1} โปรไฟล์ • ล้างไม่สำเร็จ {2} โฟลเดอร์",
+                        removed, empty, failed.Count);
+                    if (removed > 0) summary += "\nกรุณาล็อกอิน TSU อีกครั้งในโปรไฟล์ที่ล้างแล้ว";
+                    if (failed.Count > 0) summary += "\n\n" + string.Join("\n", failed.ToArray());
+                    AppendLog(summary, failed.Count > 0 ? UiTheme.Warning : UiTheme.Success);
+                    MessageBox.Show(this, summary, title, MessageBoxButtons.OK, failed.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
                 }));
             });
-            t.IsBackground = true;
-            t.Start();
+            thread.IsBackground = true;
+            thread.Start();
         }
 
         private void SetResetBusy(bool busy)
         {
             btnResetBrowser.Enabled = !busy;
             btnResetBrowser.Text = busy ? "กำลังล้าง..." : "ล้างแคช";
+            if (navResetAllBrowsers != null) navResetAllBrowsers.Enabled = !busy;
             btnStart.Enabled = !busy;
             if (btnStartAll != null) btnStartAll.Enabled = !busy;
             btnLogin.Enabled = !busy;
@@ -2798,10 +2810,12 @@ namespace TSUBotDesktop
         // Chrome children can outlive a killed node.exe; find them by their --user-data-dir.
         private static void KillChromeUsingProfile(string profileDir)
         {
+            string pathPattern = Regex.Escape(profileDir.TrimEnd('\\'));
+            string pattern = "(?:^|[\\s\"])--user-data-dir=(?:\"" + pathPattern + "\"|" + pathPattern + ")(?=[\\s\"]|$)";
             string script =
-                "$d = '--user-data-dir=" + profileDir.TrimEnd(new char[] { '\\' }).Replace("'", "''") + "'.ToLowerInvariant();" +
+                "$d = '" + pattern.Replace("'", "''") + "';" +
                 "Get-WmiObject Win32_Process -Filter \"Name='chrome.exe' OR Name='chrome-headless-shell.exe'\" | " +
-                "Where-Object { $_.CommandLine -and $_.CommandLine.ToLowerInvariant().Contains($d) } | " +
+                "Where-Object { $_.CommandLine -and $_.CommandLine -match $d } | " +
                 "ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }";
             string encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
             try { RunHidden("powershell.exe", "-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand " + encoded, 20000); } catch { }
@@ -2827,8 +2841,7 @@ namespace TSUBotDesktop
             }
         }
 
-        // Returns false when there was no profile to delete; throws if it could not be fully removed.
-        private bool DeleteProfileDir(string profileDir)
+        private string ValidateProfileDir(string profileDir)
         {
             string full = Path.GetFullPath(profileDir).TrimEnd(new char[] { '\\', '/' });
             string parent = Path.GetDirectoryName(full);
@@ -2841,6 +2854,20 @@ namespace TSUBotDesktop
             {
                 throw new InvalidOperationException("ไม่ลบโฟลเดอร์ที่ไม่ใช่โปรไฟล์เบราว์เซอร์ของบอท: " + full);
             }
+            if ((isMultiProfile && IsDirectoryLink(expectedProfilesRoot)) || IsDirectoryLink(full))
+                throw new InvalidOperationException("โฟลเดอร์โปรไฟล์เป็นลิงก์ไปยังตำแหน่งอื่น: " + full);
+            return full;
+        }
+
+        private static bool IsDirectoryLink(string path)
+        {
+            return Directory.Exists(path) && (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0;
+        }
+
+        // Returns false when there was no profile to delete; throws if it could not be fully removed.
+        private bool DeleteProfileDir(string profileDir)
+        {
+            string full = ValidateProfileDir(profileDir);
             if (!Directory.Exists(full)) return false;
 
             Exception last = null;
@@ -2848,9 +2875,19 @@ namespace TSUBotDesktop
             {
                 try
                 {
-                    foreach (string f in Directory.GetFiles(full, "*", SearchOption.AllDirectories))
+                    var folders = new Stack<string>();
+                    folders.Push(ValidateProfileDir(full));
+                    while (folders.Count > 0)
                     {
-                        try { File.SetAttributes(f, FileAttributes.Normal); } catch { }
+                        string folder = folders.Pop();
+                        foreach (string file in Directory.GetFiles(folder))
+                        {
+                            FileAttributes attr = File.GetAttributes(file);
+                            if ((attr & (FileAttributes.ReparsePoint | FileAttributes.ReadOnly)) == FileAttributes.ReadOnly)
+                                File.SetAttributes(file, attr & ~FileAttributes.ReadOnly);
+                        }
+                        foreach (string child in Directory.GetDirectories(folder))
+                            if (!IsDirectoryLink(child)) folders.Push(child);
                     }
                     Directory.Delete(full, true);
                 }
