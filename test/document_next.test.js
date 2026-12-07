@@ -112,3 +112,36 @@ test('TSUGE00138 opens the next outline link directly after a document at the en
   assert.equal(fixture.state.complete.sheet1, true);
   assert.equal(fixture.state.complete.sheet2, true);
 });
+
+test('Next confirms when a new unit renders inside the same iframe URL', async t => {
+  const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH });
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.route('http://tsu-course.test/**', route => {
+    if (new URL(route.request().url()).pathname === '/xblock/unit') {
+      return route.fulfill({ contentType: 'text/html', body: '<main><h2>Sheet 1</h2></main>' });
+    }
+    return route.fulfill({ contentType: 'text/html', body: `
+      <nav class="sequence-navigation">
+        <ol><li><button aria-current="page">Sheet 1</button></li>
+        <li><button id="next-tab" onclick="go()">Sheet 2</button></li></ol>
+        <button class="next-btn" onclick="go()">Next</button>
+      </nav>
+      <iframe id="unit-iframe" src="/xblock/unit"></iframe>
+      <script>
+        function go() {
+          document.querySelector('[aria-current]').removeAttribute('aria-current');
+          document.querySelector('#next-tab').setAttribute('aria-current', 'page');
+          setTimeout(() => document.querySelector('iframe').contentDocument.querySelector('h2').textContent = 'Sheet 2', 200);
+        }
+      </script>` });
+  });
+  await page.goto('http://tsu-course.test/learning/course/fixture/home');
+  const worker = new AutomationWorker('reused-frame', { speedMode: 'turbo' }, () => {}, () => {});
+  worker.page = page;
+  assert.equal(await worker.advanceNextUnit(), true);
+  assert.equal(await page.frameLocator('iframe').locator('h2').innerText(), 'Sheet 2');
+  assert.ok(page.frame({ name: 'unit-iframe' }).url().endsWith('/xblock/unit'));
+  worker.sleep = async () => {};
+  assert.equal(await worker.clickSequenceTab(0), false, 'clicking a tab with no handler leaves the content unchanged');
+});

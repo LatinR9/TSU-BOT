@@ -172,3 +172,27 @@ test('waitForVideoCompletion recovers from snap-back via progress bar and reache
   assert.ok(barClicks >= 1, `expected recovery click on progress bar, got ${barClicks}`);
   assert.ok(res && res.cur >= 300 * 0.97, `expected >= 97% completion, got ${JSON.stringify(res)}`);
 });
+
+test('a video that never starts stays pending without seeking or advancing', async t => {
+  const browser = await playwright.chromium.launch(launchOpts);
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.setContent('<video width="320" height="180"></video>');
+  await page.locator('video').evaluate(video => {
+    Object.defineProperties(video, {
+      currentTime: {get: () => 0},
+      duration: {get: () => 120}
+    });
+    video.play = async () => {};
+  });
+  const Worker = AutomationWorker;
+  const worker = new Worker('stalled-start', { speedMode: 'turbo', modes: ['video'] }, () => {}, () => {});
+  worker.page = page;
+  worker.sleep = async () => {};
+  const seek = t.mock.method(worker, 'seekHtml5Video');
+  const next = t.mock.method(worker, 'advanceNextUnit', async () => false);
+  const result = await worker.workSequence();
+  assert.deepStrictEqual(result.outcomes, ['video-incomplete']);
+  assert.strictEqual(seek.mock.callCount(), 0);
+  assert.strictEqual(next.mock.callCount(), 0);
+});

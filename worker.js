@@ -509,12 +509,12 @@ class AutomationWorker {
 
   resolveDelays(mode) {
     if (mode === 'turbo') {
-      return { videoSeekMargin: 10, docDelay: 2000, clickDelay: 300, randomJitter: 0 };
+      return { clickDelay: 300, randomJitter: 0 };
     } else if (mode === 'safe') {
-      return { videoSeekMargin: 15, docDelay: 8000, clickDelay: 1500, randomJitter: 800 };
+      return { clickDelay: 1500, randomJitter: 800 };
     }
     // Normal / balanced
-    return { videoSeekMargin: 10, docDelay: 5000, clickDelay: 800, randomJitter: 400 };
+    return { clickDelay: 800, randomJitter: 400 };
   }
 
   log(msg, level = 'info') {
@@ -634,6 +634,10 @@ class AutomationWorker {
 
         await this.processCurrentUnit();
         if (this.shouldStop) break;
+        if (this.lastUnitOutcome === 'video-incomplete') {
+          this.setStatus('error', 'Video incomplete');
+          break;
+        }
         await this.noteIfLeftIncomplete();
 
         const moved = await this.advanceNextUnit();
@@ -807,8 +811,8 @@ class AutomationWorker {
         this.log(`⏭️ [ข้ามตามที่เลือก] หน่วยนี้เป็นวิดีโอ แต่ไม่ได้เลือกให้ทำวิดีโอ — ไปหน่วยถัดไป`);
         return;
       }
-      this.lastHandledType = this.lastUnitOutcome = 'video';
-      await this.handleVideo(videoFrame);
+      this.lastHandledType = 'video';
+      this.lastUnitOutcome = await this.handleVideo(videoFrame) ? 'video' : 'video-incomplete';
       return;
     }
 
@@ -1017,7 +1021,7 @@ class AutomationWorker {
   }
 
   async clickVideoProgressBar(allFrames, playerBox, targetRatio) {
-    const ratio = Math.min(0.96, Math.max(0.85, targetRatio || 0.94));
+    const ratio = Math.min(1, Math.max(0, targetRatio));
     if (playerBox) {
       // Hover near bottom of player so auto-hiding progress bars become visible
       await this.page.mouse.move(
@@ -1140,10 +1144,7 @@ class AutomationWorker {
 
     // 1. Check if video has already been watched/completed
     const preRead = await this.readVideoTime(allFrames);
-    if (preRead && preRead.dur > 0 && preRead.cur >= preRead.dur - 3) {
-      this.log(`⏭️ [ข้ามวิดีโอ] วิดีโอนี้ดูจบแล้ว (Completed) ข้ามไปหน่วยถัดไปทันที...`);
-      return;
-    }
+    if (preRead && preRead.ended) return true;
 
     // Wait briefly if a YouTube/video iframe is still booting before clicking
     if (!preRead) {
@@ -1247,23 +1248,22 @@ class AutomationWorker {
 
     allFrames = this.getFrames();
 
+    if (this.shouldStop) return false;
     if (!videoConfirmedPlaying) {
-      // Last resort: the video may be cross-origin YouTube iframe — no readable <video>.
-      // Just wait a moment and proceed; seek via progress bar click will follow.
-      this.log(`⚠️ ไม่สามารถยืนยันว่าวิดีโอเล่นจริง — จะลองข้ามไปท้ายคลิปต่อ...`, 'warn');
+      this.log('⚠️ ยังยืนยันไม่ได้ว่าวิดีโอเริ่มเล่น ระบบจะเก็บหน่วยนี้ไว้ตรวจอีกครั้ง', 'warn');
+      return false;
     }
-    if (this.shouldStop) return;
 
     // ===== STEP 2: SEEK TO LAST 10 SECONDS =====
-    const seekMargin = this.delays.videoSeekMargin || 10;
+    const seekMargin = 10;
     this.log(`⏩ [ขั้นตอนที่ 2] ข้ามไปยังช่วง ${seekMargin} วินาทีสุดท้ายของคลิป...`);
 
     const totalDur = await this.resolveVideoDuration(allFrames);
-    let seekVerified = false;
+    let seekVerified = totalDur > 0 && totalDur <= seekMargin;
 
-    if (totalDur > 15) {
+    if (totalDur > seekMargin) {
       const seekTarget = Math.max(0, totalDur - seekMargin);
-      const targetRatio = Math.min(0.96, seekTarget / totalDur);
+      const targetRatio = seekTarget / totalDur;
 
       // Try seeking up to 3 times: HTML5 set + verify → progress bar click + verify
       for (let seekAttempt = 0; seekAttempt < 3 && !seekVerified && !this.shouldStop; seekAttempt++) {
@@ -1282,46 +1282,35 @@ class AutomationWorker {
 
         // Verify seek: read currentTime, must be near target
         const afterSeek = await this.readVideoTime(allFrames);
-        if (afterSeek && afterSeek.cur >= seekTarget - 15) {
+        if (afterSeek && afterSeek.cur >= seekTarget - 1) {
           this.log(`⏩ เลื่อนคลิปไปที่ ${Math.round(afterSeek.cur)}s / ${Math.round(totalDur)}s เรียบร้อย`);
           seekVerified = true;
         }
       }
     }
 
+    if (this.shouldStop) return false;
     if (!seekVerified) {
-      // No duration known or all seek attempts failed: click progress bar at 94% as best effort
-      const barClicked = await this.clickVideoProgressBar(allFrames, playerBox, 0.94);
-      if (barClicked) {
-        this.log(`⏩ คลิกแถบเวลาไปยังช่วงท้ายคลิปเรียบร้อย`);
-      } else {
-        // Last resort: YouTube keyboard shortcut
-        await this.page.keyboard.press('9').catch(() => {});
-        this.log(`⏩ กดปุ่ม 9 เพื่อข้ามไป 90% ของคลิป`);
-      }
-      await this.sleep(500);
+      this.log('⚠️ ยืนยันการเลื่อนไปช่วงท้ายวิดีโอไม่ได้ ระบบจะเก็บหน่วยนี้ไว้ตรวจอีกครั้ง', 'warn');
+      return false;
     }
 
-    // ===== STEP 3: WAIT FOR VIDEO COMPLETION =====
-    this.log(`⏳ [ขั้นตอนที่ 3] กำลังเล่นช่วง ${seekMargin} วินาทีสุดท้ายเพื่อบันทึกผลการเรียนลงระบบ TSU...`);
-    const result = await this.waitForVideoCompletion(allFrames, { playerBox, seekMargin });
-    if (!result) {
-      // No readable <video> (cross-origin YouTube embed): just wait
-      const waitMs = Math.max(8000, this.delays.docDelay + 3000);
-      await this.sleep(waitMs);
-      this.log(`✅ เล่นช่วงท้ายคลิปครบ ${Math.round(waitMs / 1000)} วินาที (YouTube/Iframe) เตรียมกด Next.`);
-    } else if (result.ended || result.cur >= result.dur * 0.97) {
-      this.log(`✅ วิดีโอเล่นถึง ${Math.round((result.cur / result.dur) * 100)}%${result.ended ? ' (จบคลิป)' : ''} ผ่านเกณฑ์บันทึกผลแล้ว เตรียมกด Next ทันที.`);
-    } else {
-      this.log(`⚠️ วิดีโอเล่นได้ ${Math.round((result.cur / result.dur) * 100)}% ภายในเวลาที่กำหนด อาจยังไม่ขึ้นติ๊กถูก — ไปหน่วยถัดไปเพื่อไม่ให้ค้าง`, 'warn');
+    this.log(`⏳ กำลังรอให้วิดีโอเล่นจบ...`);
+    const result = await this.waitForVideoCompletion(allFrames, { playerBox, seekMargin, requireEnded: true });
+    if (this.shouldStop) return false;
+    if (!result || !result.ended) {
+      this.log('⚠️ วิดีโอยังเล่นไม่จบ ระบบจะเก็บหน่วยนี้ไว้ตรวจอีกครั้ง', 'warn');
+      return false;
     }
+    this.log('✅ วิดีโอเล่นจบแล้ว เตรียมไปหน่วยถัดไป');
+    return true;
   }
 
   // Keeps the clip playing until it passes ~97% or ends.
   // Automatically recovers if the player resets currentTime back toward the start.
   async waitForVideoCompletion(frames, opts = {}) {
     const playerBox = opts.playerBox || null;
-    const seekMargin = opts.seekMargin || this.delays.videoSeekMargin || 10;
+    const seekMargin = opts.seekMargin || 10;
     const started = Date.now();
     let tailStarted = started;
     let lastSeekAt = started;
@@ -1346,17 +1335,17 @@ class AutomationWorker {
       if (!info) return last;
       last = info;
 
-      if (info.ended || (Date.now() - tailStarted >= 3500 && info.cur >= info.dur * 0.97)) {
+      if (info.ended || (!opts.requireEnded && Date.now() - tailStarted >= 3500 && info.cur >= info.dur * 0.97)) {
         return info;
       }
 
       // If the player reverted playback before 85%, re-seek to the last N seconds
-      if (info.dur > 20 && info.cur < info.dur * 0.85 && reseekCount < 4 && Date.now() - lastSeekAt >= 2000) {
+      if (info.dur > seekMargin && info.cur < info.dur - seekMargin - 1 && reseekCount < 4 && Date.now() - lastSeekAt >= 2000) {
         reseekCount++;
         lastSeekAt = Date.now();
         tailStarted = Date.now();
         const seekTarget = Math.max(0, info.dur - seekMargin);
-        const ratio = Math.min(0.96, seekTarget / info.dur);
+        const ratio = seekTarget / info.dur;
         await this.clickVideoProgressBar(frames, playerBox, ratio);
         await this.seekHtml5Video(frames, seekTarget);
       }
@@ -1682,29 +1671,55 @@ class AutomationWorker {
     this.log(`   🛑 ข้ามข้อนี้ ไม่สุ่มตอบและไม่ส่ง เพื่อป้องกันการตอบผิด/เสียคะแนน`, 'warn');
   }
 
-  async advanceNextUnit() {
-    const unitFrameSelector = 'iframe#unit-iframe, iframe[name="unit-iframe"], main iframe[src*="/xblock/"]';
-    const readUnit = async () => {
-      const frameElement = await this.page.$(unitFrameSelector).catch(() => null);
-      const unitFrame = frameElement && await frameElement.contentFrame().catch(() => null);
-      return {
-        url: this.page.url().split('#')[0],
-        frameUrl: unitFrame ? unitFrame.url().split('#')[0] : '',
-        position: await this.page.evaluate(sequencePosition).catch(() => null)
-      };
-    };
-    const before = await readUnit();
-    const hasChangedUnit = async () => {
-      const current = await readUnit();
-      // An MFE can change its address and selected tab before swapping the actual unit.
-      // When a unit iframe is loaded, wait for its content URL to change.
-      if (/^https?:/.test(before.frameUrl)) {
-        return /^https?:/.test(current.frameUrl) && current.frameUrl !== before.frameUrl;
+  async readUnitState() {
+    const frameElement = await this.page.$('iframe#unit-iframe, iframe[name="unit-iframe"], main iframe[src*="/xblock/"]').catch(() => null);
+    const frame = frameElement && await frameElement.contentFrame().catch(() => null);
+    const frameUrl = frame ? frame.url().split('#')[0] : '';
+    const content = /^https?:/.test(frameUrl) ? await frame.evaluate(() => {
+      const unit = document.querySelector('main, .xblock') || document.body;
+      if (!unit || document.readyState === 'loading') return '';
+      const parts = Array.from(unit.querySelectorAll('[data-usage-id], [data-block-id], h1, h2, h3'))
+        .map(el => el.getAttribute('data-usage-id') || el.getAttribute('data-block-id') || el.textContent.trim())
+        .filter(Boolean).slice(0, 12);
+      if (!parts.length) {
+        const text = unit.innerText.trim();
+        if (!/^(?:loading|กำลังโหลด)[.…]*$/i.test(text)) parts.push(text.slice(0, 500));
       }
-      return current.url !== before.url ||
-        (before.position?.unitIndex >= 0 && current.position?.unitIndex >= 0 &&
-          current.position.unitIndex !== before.position.unitIndex);
+      return parts.join('|');
+    }).catch(() => '') : '';
+    return {
+      url: this.page.url().split('#')[0],
+      frameUrl,
+      content,
+      position: await this.getSequencePosition()
     };
+  }
+
+  async hasChangedUnit(before, targetIndex) {
+    const current = await this.readUnitState();
+    const beforeIndex = before.position.unitIndex;
+    const currentIndex = current.position.unitIndex;
+    if (targetIndex !== undefined && currentIndex !== targetIndex) return false;
+    const shellChanged = current.url !== before.url ||
+      (beforeIndex >= 0 && currentIndex >= 0 && currentIndex !== beforeIndex);
+    if (/^https?:/.test(before.frameUrl)) {
+      if (!/^https?:/.test(current.frameUrl)) return false;
+      if (current.frameUrl !== before.frameUrl) return true;
+      return !!(shellChanged && before.content && current.content && current.content !== before.content);
+    }
+    return shellChanged;
+  }
+
+  async waitForUnitChange(before, targetIndex) {
+    for (let i = 0; i < 20 && !this.shouldStop && !this.page.isClosed(); i++) {
+      if (await this.hasChangedUnit(before, targetIndex)) return true;
+      await this.sleep(250, { jitter: false });
+    }
+    return false;
+  }
+
+  async advanceNextUnit() {
+    const before = await this.readUnitState();
     const nextName = /^(?:next(?: unit| section)?|ถัดไป|บทถัดไป|หน่วยถัดไป)$/i;
     const nextButtons = this.page.locator(
       '.sequence-navigation .next-btn, .sequence-navigation .next-button, ' +
@@ -1717,7 +1732,7 @@ class AutomationWorker {
 
     const clickAndVerify = async control => {
       if (this.shouldStop) return false;
-      if (await hasChangedUnit()) return true;
+      if (await this.hasChangedUnit(before)) return true;
       if (!(await control.isVisible().catch(() => false)) ||
           !(await control.isEnabled().catch(() => false))) return false;
       const isCourseControl = await control.evaluate(el => {
@@ -1734,12 +1749,7 @@ class AutomationWorker {
       } catch (e) {
         return false;
       }
-      for (let attempt = 0; attempt < 15 && !this.shouldStop; attempt++) {
-        if (this.page.isClosed()) return false;
-        if (await hasChangedUnit()) return true;
-        await this.sleep(200);
-      }
-      return false;
+      return this.waitForUnitChange(before);
     };
 
     const tried = [];
@@ -1756,14 +1766,10 @@ class AutomationWorker {
       return false;
     };
 
-    // Keep the original next tab in case a failed click changes only the selected tab.
-    const active = await this.page.$(
-      '.sequence-navigation ol li button[aria-current], .sequence-navigation ol li a[aria-current], ' +
-      '.sequence-navigation-tabs li [aria-current], nav[aria-label*="unit" i] ol li button[aria-current], ' +
-      'nav[aria-label*="sequence" i] ol li button[aria-current], .sequence-navigation li.active button'
-    ).catch(() => null);
-    const sibling = active && await active.evaluateHandle(el => el.closest('li')?.nextElementSibling?.querySelector('button, a') || null).catch(() => null);
-    const nextTab = sibling && sibling.asElement();
+    const nextIndex = before.position.unitIndex + 1;
+    const nextTab = before.position.unitIndex >= 0
+      ? await this.page.$(`[data-tsubot-seq-tab="${nextIndex}"]`).catch(() => null)
+      : null;
     // Prefer controls owned by the course over links that happen to say Next.
     if (await tryCandidates(nextButtons.elementHandles().catch(() => []))) return true;
     if (nextTab && await clickAndVerify(nextTab)) {
@@ -1971,29 +1977,12 @@ class AutomationWorker {
   }
 
   async clickSequenceTab(targetIndex, labelMsg = '') {
-    const readFrameUrl = async () => {
-      const fe = await this.page.$('iframe#unit-iframe, iframe[name="unit-iframe"], main iframe[src*="/xblock/"]').catch(() => null);
-      const uf = fe && await fe.contentFrame().catch(() => null);
-      return uf ? uf.url().split('#')[0] : '';
-    };
-    const beforeFrame = await readFrameUrl();
-    await this.getSequencePosition();
+    const before = await this.readUnitState();
     const tab = await this.page.$(`[data-tsubot-seq-tab="${targetIndex}"]`).catch(() => null);
-    if (!tab) return false;
+    if (!tab || this.shouldStop) return false;
+    const clicked = await tab.click({ timeout: 1500 }).then(() => true, () => false);
+    if (!clicked || !(await this.waitForUnitChange(before, targetIndex))) return false;
     if (labelMsg) this.log(labelMsg);
-    await tab.scrollIntoViewIfNeeded().catch(() => {});
-    await tab.click({ force: true }).catch(() => {});
-    await this.page.waitForLoadState('domcontentloaded', { timeout: 10000 }).catch(() => {});
-    for (let i = 0; i < 10 && !this.shouldStop; i++) {
-      await this.sleep(250);
-      const pos = await this.getSequencePosition();
-      const nowFrame = await readFrameUrl();
-      if (/^https?:/.test(beforeFrame)) {
-        if (/^https?:/.test(nowFrame) && nowFrame !== beforeFrame) return true;
-      } else if (pos.known && pos.activeIndex === targetIndex) {
-        return true;
-      }
-    }
     return true;
   }
 
@@ -2051,6 +2040,7 @@ class AutomationWorker {
       await this.processCurrentUnit({ expectQuiz: expectQuiz && !foundQuiz });
       outcomes.push(this.lastUnitOutcome);
       urls.add(this.page.url().split('#')[0]);
+      if (this.lastUnitOutcome === 'video-incomplete') break;
       if (this.lastUnitOutcome === 'quiz') {
         foundQuiz = true;
         // Quiz outline/Progress item is done; do not Next into the next chapter's videos.
@@ -2463,6 +2453,8 @@ class AutomationWorker {
           givenUp.set(key, `ไม่ได้เลือกให้ทำ${skipped.join('/')}`);
         } else if (!didQuiz && !worked.length && (res.outcomes || []).length && kind !== 'quiz') {
           givenUp.set(key, `ทุกหน่วยในนี้ขึ้นติ๊กแล้ว แต่ Course tab ยังไม่ติ๊ก (อาจมีหน่วยที่ยังไม่เปิดให้เรียน/ซ่อนอยู่)`);
+        } else if ((res.outcomes || []).includes('video-incomplete')) {
+          notes.set(key, 'วิดีโอยังเล่นไม่ครบ — จะเปิดตรวจอีกครั้ง');
         } else if (!(res.outcomes || []).length) {
           notes.set(key, 'เปิดแล้วไม่พบหน่วยเรียน');
         } else {
@@ -2551,7 +2543,7 @@ class AutomationWorker {
         }
       }
       await this.processCurrentUnit();
-      if (this.shouldStop) return;
+      if (this.shouldStop || this.lastUnitOutcome === 'video-incomplete') return;
       const afterPos = await this.getSequencePosition();
       if (afterPos.known && afterPos.activeIndex >= 0 && !afterPos.isLast) {
         const after = afterPos.tabs.slice(afterPos.activeIndex + 1);
