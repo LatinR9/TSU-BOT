@@ -415,3 +415,14 @@ test('TSUGE03131 keeps section-specific answers and resolves identical labels us
   assert.equal(db.decideResponse({ ...distance, section: chapter4 }).choiceText, '500 เมตร');
   assert.equal(db.decideResponse({ ...distance, section: post }).choiceText, '5 กิโลเมตร');
 });
+
+test('TSUGE03211 resolves individual decimal quiz topics and Final Exam', () => {
+  const course = db.courses.find(c => c.course_code === 'TSUGE03211');
+  const post = 'แบบทดสอบหลังเรียน (Post-Test)';
+  assert.equal(course.sections.length, 22);
+  assert.equal(course.sections.flatMap(s => s.questions).length, 148);
+  assert.equal(db.resolveSection(course.course_code, 'บทที่ 2 | แบบทดสอบท้ายเรื่อง 2.4 กฎหมายดิจิทัล'), 'แบบทดสอบท้ายเรื่อง 2.4');
+  assert.equal(db.resolveSection(course.course_code, 'Quiz 5.1 | ADDIE Model'), 'แบบทดสอบท้ายเรื่อง 5.1');
+  assert.equal(db.resolveSection(course.course_code, 'Final Exam : วัดผลประมวลความรู้'), post);
+  assert.equal(db.resolveSection(course.course_code, 'แบบทดสอบก่อนเรียน (Pre-Test)'), '');
+});

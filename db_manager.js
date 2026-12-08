@@ -91,7 +91,7 @@ function diceCoefficient(a, b) {
 function sectionTokens(s) {
   const n = normalizeText(s);
   const tokens = new Set();
-  const re = /unit\s*(\d+)|chapter\s*(\d+(?:\.\d+)?)|#\s*(\d+)|บทที่\s*(\d+)|(post-?\s*test|หลังเรียน)|(pre-?\s*test|ก่อนเรียน)|(practice|แบบฝึกหัด)/g;
+  const re = /unit\s*(\d+)|chapter\s*(\d+(?:\.\d+)?)|#\s*(\d+)|บทที่\s*(\d+)|(post-?\s*test|final\s+exam|หลังเรียน)|(pre-?\s*test|ก่อนเรียน)|(practice|แบบฝึกหัด)/g;
   let m;
   while ((m = re.exec(n)) !== null) {
     if (m[1]) tokens.add('u' + m[1]);
@@ -102,6 +102,8 @@ function sectionTokens(s) {
     else if (m[6]) tokens.add('pre');
     else if (m[7]) tokens.add('practice');
   }
+  const topicRe = /(?:แบบทดสอบ(?:ท้ายเรื่อง)?|(?:หัวข้อ|เรื่อง)ที่|quiz)\s*[:：]?\s*(\d+\.\d+)(?![\d.])/g;
+  while ((m = topicRe.exec(n)) !== null) tokens.add('topic' + m[1]);
   return tokens;
 }
 
