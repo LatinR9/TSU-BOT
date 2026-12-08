@@ -372,6 +372,7 @@ class DBManager {
       question: q.question,
       correct_answer: q.correct_answer,
       answer_aliases: q.answer_aliases || [],
+      choice_value: q.choice_value,
       status: q.status,
       answer_type: q.answer_type,
       known_wrong_answers: q.known_wrong_answers || [],
@@ -530,7 +531,7 @@ class DBManager {
     let failure = '';
 
     const exactChoice = method => method === 'exact' || method === 'exact-loose';
-    const fillSlot = (slot, part, wrong, aliases = [], requireExact = false) => {
+    const fillSlot = (slot, part, wrong, aliases = [], requireExact = false, choiceValue) => {
       if (slot.kind === 'text') return { kind: 'text', value: part };
       const choices = slot.choices || [];
       if (slot.kind === 'checkbox') {
@@ -548,6 +549,12 @@ class DBManager {
       }
       if (!m || (requireExact && !exactChoice(m.method))) return null;
       let idx = m.index;
+      if (choiceValue) {
+        const values = slot.values || [];
+        idx = values.indexOf(choiceValue);
+        if (idx < 0 || idx !== values.lastIndexOf(choiceValue) ||
+            !(m.duplicates || [m.index]).includes(idx)) return null;
+      }
       // TSUGE07272: "นาง มานี" item lists "5 ปี" twice; the second one is graded correct.
       if (m.duplicates && m.duplicates.length > 1 && courseCode === 'TSUGE07272' &&
           texts.some(t => normalizeText(t).includes('มานี'))) {
@@ -572,7 +579,7 @@ class DBManager {
       const fills = [];
       for (let i = 0; i < slots.length; i++) {
         const part = slots[i].kind === 'text' ? applyApostropheStyle(parts[i], style) : parts[i];
-        const f = fillSlot(slots[i], part, wrong, slots.length === 1 ? cand.answer_aliases : [], requireExact);
+        const f = fillSlot(slots[i], part, wrong, slots.length === 1 ? cand.answer_aliases : [], requireExact, cand.choice_value);
         if (!f) {
           failure = failure || (slots.length > 1
             ? `blank ${i + 1}: bank answer "${parts[i]}" not among its options`
@@ -663,8 +670,8 @@ class DBManager {
    * Returns { action: 'choice'|'text'|'skip', ... }.
    */
   decideResponse(info) {
-    const { choices = [], textInputCount = 0 } = info;
-    const slots = choices.length > 0 ? [{ kind: 'choice', choices }]
+    const { choices = [], choiceValues, textInputCount = 0 } = info;
+    const slots = choices.length > 0 ? [{ kind: 'choice', choices, values: choiceValues }]
       : Array.from({ length: textInputCount }, () => ({ kind: 'text' }));
     const d = this.decideProblem({ ...info, slots });
     if (d.action !== 'fill') return d;

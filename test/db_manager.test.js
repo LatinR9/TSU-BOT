@@ -393,3 +393,25 @@ test('TSUGE000261 uses section keywords and a matching choice for an expanded qu
   const noChoice = db.decideProblem({ ...info, slots: [{ kind: 'choice', choices: ['การนำร่อง', 'การประเมินผล'] }] });
   assert.equal(noChoice.action, 'skip');
 });
+
+test('TSUGE03131 keeps section-specific answers and resolves identical labels using the choice value', () => {
+  const course = db.courses.find(c => c.course_code === 'TSUGE03131');
+  assert.deepEqual(course.sections.map(s => s.questions.length), [10, 7, 8, 27, 10, 61]);
+  const chapter4 = db.resolveSection(course.course_code, 'บทที่ 4 แบบทดสอบ');
+  const post = db.resolveSection(course.course_code, 'Post-Test');
+  const q = course.sections[3].questions[11];
+  const info = {
+    courseCode: course.course_code, section: chapter4, texts: [q.question],
+    choices: [q.correct_answer, 'ตัวเลือกอื่น', q.correct_answer],
+    choiceValues: ['choice_4', 'choice_1', 'choice_3']
+  };
+  const identical = db.decideResponse(info);
+  assert.equal(identical.index, 2);
+  assert.equal(db.decideResponse({ ...info, choiceValues: ['choice_4', 'choice_1', 'choice_2'] }).action, 'skip');
+  const distance = {
+    courseCode: course.course_code, texts: ['ระยะทางที่เหมาะสมในการฝึกเดิน-วิ่งเท้าเปล่าที่เหมาะสมคือ'],
+    choices: ['500 เมตร', '5 กิโลเมตร']
+  };
+  assert.equal(db.decideResponse({ ...distance, section: chapter4 }).choiceText, '500 เมตร');
+  assert.equal(db.decideResponse({ ...distance, section: post }).choiceText, '5 กิโลเมตร');
+});

@@ -10645,6 +10645,1079 @@
       "terms_seen": [
         "2024_T2"
       ]
+    },
+    {
+      "course_code": "TSUGE03131",
+      "course_name": "กีฬาและนันทนาการเพื่อสุขภาพ",
+      "course_id_url_if_known": "",
+      "pretest_policy": "random",
+      "randomized_question_order": true,
+      "notes": "ที่มา: TSUGE03131-answer-key.md (2569) ไม่มีเฉลย Pre-Test ในไฟล์ บทที่ 4 และ Post-Test มีบางโจทย์ที่ใช้คนละเฉลย ให้เทียบตามตอน",
+      "sections": [
+        {
+          "section": "แบบทดสอบ : บทที่ 1",
+          "notes": "",
+          "questions": [
+            {
+              "question": "ข้อใดให้ความหมายของคำว่า \"สุขภาพ\"ได้ครอบคลุมมากที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "สุขภาวะที่สมบูรณ์แข็งแรงทั้งทางร่างกาย จิตสังคม และปัญญา เชื่อมโยงกันเป็นองค์รวม",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดให้ความหมายของการออกกำลังกายถูกต้องที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "การใช้กล้ามเนื้อกับอวัยวะอื่นๆของร่างกายทำงานมากกว่าอิริยาบถในชีวิตประจำวันทำให้เกิดการเปลี่ยนแปลงของระบบในร่างกายและเป็นผลดีต่อสุขภาพร่างกาย",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "บุคคลที่มีสุขภาวะควรเป็นผู้ที่มีความสมดุลมิติสุขภาพด้านใดบ้าง",
+              "answer_type": "choice",
+              "correct_answer": "ด้านร่างกาย จิตใจ สังคมและจิตวิญญาณ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "มิติทางสุขภาพด้านใดที่เกิดขึ้นแล้วจะก่อให้เกิดความยั่งยืนทางสุขภาพมากที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "มิติทางด้านจิตวิญญาณ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดกล่าวถึงความสัมพันธ์ของคุณภาพชีวิตกับสุขภาพได้ครอบคลุมที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "สุขภาพเป็นมิติรวมที่จะส่งผลต่อคุณภาพชีวิต",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดให้ความหมายของกีฬาได้ \"ถูกต้องที่สุด\"",
+              "answer_type": "choice",
+              "correct_answer": "กีฬาเป็นกิจกรรมหรือการเล่นเพื่อความสนุกเพลิดเพลินหรือเพื่อความแข็งแรงของร่างกายหรือเพื่อผ่อนคลายความเคร่งเครียดทางจิตรวมไปถึงกิจกรรมปกติหรือทักษะที่อยู่ภายใต้กติกา",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การพักผ่อน (Rest) หมายถึงกิจกรรมลักษณะใด",
+              "answer_type": "choice",
+              "correct_answer": "กิจกรรมที่ทำให้เกิดความบันเทิงผ่อนคลายร่างกาย",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "กีฬา (Sports) หมายถึงกิจกรรมลักษณะใด",
+              "answer_type": "choice",
+              "correct_answer": "กิจกรรมแข่งขัน มีกฎ กติกา และระเบียบการเล่นสลับซับซ้อน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "อาหารประเภทใดที่เหมาะสมกับการออกกำลังกายและเล่นกีฬาที่เหมาะสมที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "อาหารที่ครบ ๕ หมู่ และปริมาณพอดี",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "answer_aliases": [
+                "อาหารที่ครบ 5 หมู่ และปริมาณพอดี"
+              ]
+            },
+            {
+              "question": "ขณะออกกำลังกายควรมีหลักในการดื่มน้ำอย่างไร",
+              "answer_type": "choice",
+              "correct_answer": "จิบเล็กน้อย",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            }
+          ]
+        },
+        {
+          "section": "แบบทดสอบ : บทที่ 2",
+          "notes": "",
+          "questions": [
+            {
+              "question": "ข้อใดเป็นแนวโน้มของสาเหตุการสูญเสียชีวิตสูงสุดของคนไทยในอนาคต",
+              "answer_type": "choice",
+              "correct_answer": "โรคหัวใจและหลอดเลือด",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การส่งเสริมการดูแลสุขภาพของสสส.ด้วยหลัก 3.4.5.6 ตัวเลข 5หมายถึงสิ่งใด",
+              "answer_type": "choice",
+              "correct_answer": "เดินเร็วอย่างน้อย 30 นาที/วัน อย่างน้อย 5 วัน/สัปดาห์",
+              "known_wrong_answers": [
+                "กินน้ำตาลไม่ให้เกิน 5 ช้อนชา/ วัน"
+              ],
+              "status": "confirmed",
+              "notes": "เติมข้อความคำตอบส่วนที่ตัดท้ายจากคำตอบ Post-Test ข้อ 25 ซึ่งเป็นโจทย์เดียวกัน"
+            },
+            {
+              "question": "ข้อใดเป็นปัจจัยสำคัญที่เกี่ยวข้องที่สุดกับสุขภาวะทางกายและส่งผลต่อคุณภาพชีวิต",
+              "answer_type": "choice",
+              "correct_answer": "การมีกิจกรรมออกกำลังกายกีฬานันทนาการ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "แบบแผนการดำเนินชีวิตด้านสุขภาพของคนวัยทำงานส่วนใหญ่ในประเทศไทยตรงรูปแบบใดมากที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "ภาวะสุขภาพดีแต่ไม่เห็นคุณค่าชีวิต",
+              "known_wrong_answers": [
+                "ภาวะสุขภาพไม่ดีแต่เห็นคุณค่าชีวิต",
+                "ภาวะสุขภาพไม่ดีและไม่เห็นคุณค่าชีวิต",
+                "ทุกแบบแผนผสมผสานกัน"
+              ],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "อาหารประเภทใดที่เหมาะสมกับการออกกำลังกายและเล่นกีฬาที่เหมาะสมที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "อาหารที่ครบ ๕ หมู่ และปริมาณพอดี",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "answer_aliases": [
+                "อาหารที่ครบ 5 หมู่ และปริมาณพอดี"
+              ]
+            },
+            {
+              "question": "ขณะออกกำลังกายควรมีหลักในการดื่มน้ำอย่างไร",
+              "answer_type": "choice",
+              "correct_answer": "จิบเล็กน้อย",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดต่อไปนี้ที่ไม่ใช่แนวปฎิบัติที่องค์การอนามัยโลกได้ให้แนวปฎิบัติภาระสุขภาพของคนยุคใหม่คือ NEWSTART",
+              "answer_type": "choice",
+              "correct_answer": "worm",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            }
+          ]
+        },
+        {
+          "section": "แบบทดสอบ : บทที่ 3",
+          "notes": "",
+          "questions": [
+            {
+              "question": "เกม (Games) หมายถึงกิจกรรมลักษณะใด",
+              "answer_type": "choice",
+              "correct_answer": "การเล่นแข่งขันเพื่อชัยชนะ มีกฎระเบียบสั้น ๆ ง่าย ๆ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "นันทนาการมาจากคำในภาษาอังกฤษว่าอย่างไร?",
+              "answer_type": "choice",
+              "correct_answer": "Recreation",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "นันทนาการมีความหมายตรงกับข้อใด",
+              "answer_type": "choice",
+              "correct_answer": "กิจกรรมที่ทำด้วยความสมัครใจสร้างสรรค์",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดไม่เกี่ยวข้องกับกิจกรรมนันทนาการ",
+              "answer_type": "choice",
+              "correct_answer": "การทำงาน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ลักษณะใดต่อไปนี้ที่ ไม่ใช่ลักษณะรูปแบบของนันทนาการ",
+              "answer_type": "choice",
+              "correct_answer": "กิจกรรมนั้นต้องกระทำเป็นกิจวัตรประจำวัน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "บุคคลแต่ละคนมีสิทธิ์ที่จะใช้เวลาว่างของตนเข้าร่วมในกิจกรรมนันทนาการถือว่าเป็นความสำคัญของนันทนาการระดับใด",
+              "answer_type": "choice",
+              "correct_answer": "ความสำคัญสำหรับบุคคล",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การเป็นตัวอย่างให้เด็กทำตามเพื่อเป็นการฝึกให้เด็กมีนิสัยหรือทัศนคติที่ดีในการใช้เวลาถือว่าเป็นความสำคัญของนันทนาการระดับใด",
+              "answer_type": "choice",
+              "correct_answer": "ความสำคัญสำหรับครอบครัว",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การที่ประชาชน พลเมืองมีสุขภาพพลานามัยดีมีสมรรถภาพทางกายและจิตใจดีมีความแจ่มใสเพลิดเพลินในชีวิตถือว่าเป็นความสำคัญของนันทนาการระดับใด",
+              "answer_type": "choice",
+              "correct_answer": "ความสำคัญสำหรับประเทศชาติ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            }
+          ]
+        },
+        {
+          "section": "แบบทดสอบ : บทที่ 4",
+          "notes": "",
+          "questions": [
+            {
+              "question": "การออกกำลังกายหรือเล่นกีฬาเป็นประจำจะช่วยเสริมคุณลักษณะทางสังคมอย่างไร",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การออกกำลังกายที่ถูกต้องและเหมาะสมกับสภาพร่างกายจะช่วยพัฒนาคุณภาพชีวิตได้อย่างไร",
+              "answer_type": "choice",
+              "correct_answer": "ช่วยเสริมสร้างสุขภาพและสมรรถภาพทางกายที่บกพร่องให้ดีขึ้น",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดกล่าวถึงหลักในการออกกำลังกายได้ถูกต้อง",
+              "answer_type": "choice",
+              "correct_answer": "ออกกำลังกายโดยเริ่มจากเบาไปหนักจากช้าไปเร็ว จากน้อยไปมาก",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การออกกำลังกายควรมีหลักในการเลือกกิจกรรมอย่างไรถูกต้องที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "เลือกให้เหมาะสมกับสภาพร่างกายเพศและวัย",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การออกกำลังกายของคนในวัย 18-35 ปีเน้นให้ความสำคัญในเรื่องใดมากที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "พัฒนาสมรรถภาพทางกายทุกส่วนและควบคุมสัดส่วน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "section_only": true
+            },
+            {
+              "question": "ข้อใดกล่าวไม่ถูกต้องเกี่ยวกับหลักการยืดเหยียดกล้ามเนื้อก่อนและหลังการออกกำลังกาย",
+              "answer_type": "choice",
+              "correct_answer": "ยืดเหยียดกล้ามเนื้อต้องลำดับจากส่วนล่างไปสู่กล้ามเนื้อส่วนบนของร่างกายเท่านั้น",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ถ้าท่านต้องการการออกกำลังกายด้วยการทำ planking เพื่อช่วยสร้างความแข็งแรงจัดอยู่ในการออกกำลังกายประเภทใด",
+              "answer_type": "choice",
+              "correct_answer": "Isometric Exercise",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดไม่ใช่ผลต่อการเปลี่ยนแปลงทางด้านสรีรวิทยาหลังการออกกำลังกาย",
+              "answer_type": "choice",
+              "correct_answer": "เพิ่มไขมันชนิด LDL",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดกล่าวได้ถูกต้องเกี่ยวกับวิธีการฝึกเดิน – วิ่ง เท้าเปล่าที่ถูกวิธี",
+              "answer_type": "choice",
+              "correct_answer": "การออกตัวควรทิ้งน้ำหนักตัวไปด้านหน้าเพื่อให้ CG อยู่ตรงกึ่งกลางฝ่าเท้าปล่อยแขนตามสบาย",
+              "known_wrong_answers": [
+                "ถูกทุกข้อ"
+              ],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ผู้ออกกำลังกายที่ต้องการพัฒนาสมรรถภาพทางด้านความอ่อนตัวและพัฒนาระบบไหลเวียนโลหิต ควรทำตามข้อใด",
+              "answer_type": "choice",
+              "correct_answer": "ออกกำลังกายประเภทยืดเหยียด เช่น โยคะ กายบริหารยืดเหยียดกล้ามเนื้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ผู้ออกกำลังกายที่ต้องการพัฒนาความทนทานของระบบหายใจไหลเวียนเลือดและป้องกันโรคต่างๆ ควรตามข้อใด",
+              "answer_type": "choice",
+              "correct_answer": "ออกกำลังกายประเภทแอโรบิค เช่น เดิน วิ่ง เต้นแอโรบิคที่ความหนัก ๖0 %ของชีพจรสูงสุด",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "answer_aliases": [
+                "ออกกำลังกายประเภทแอโรบิค เช่น เดิน วิ่ง เต้นแอโรบิคที่ความหนัก 60 %ของชีพจรสูงสุด"
+              ]
+            },
+            {
+              "question": "ผู้ออกกำลังกายที่ต้องการพัฒนาความแข็งแรงของกล้ามเนื้อควรทำตามข้อใด",
+              "answer_type": "choice",
+              "correct_answer": "ออกกำลังกายประเภทใช้แรงต้าน เช่น ยกน้ำหนัก ดันพื้นใช้น้ำหนักมากแต่จำนวนครั้งน้อย",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "ตัวเลือกข้อความซ้ำ ใช้ value choice_3 ที่ผลตรวจยืนยัน ส่วน choice_4 ถูกตรวจว่าผิด",
+              "choice_value": "choice_3",
+              "section_only": true
+            },
+            {
+              "question": "ข้อใดกล่าวไม่ถูกต้องเกี่ยวกับหลักการยืดเหยียดกล้ามเนื้อก่อนและหลังการออกกำลังกาย",
+              "answer_type": "choice",
+              "correct_answer": "ยืดเหยียดกล้ามเนื้อต้องลำดับจากส่วนล่างไปสู่กล้ามเนื้อส่วนบนของร่างกายเท่านั้น",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "วิธีการออกกำลังกายอย่างถูกต้องในข้อใดเป็นวิธีที่ดีที่สุดสำหรับผู้ป่วยโรคหอบหืด",
+              "answer_type": "choice",
+              "correct_answer": "ว่ายน้ำ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "สมภพสามารถทำกิจกรรมที่ต้องออกแรงเคลื่อนย้ายของหนักๆได้อย่างมีประสิทธิภาพเกิดจากสมรรถภาพด้านใด",
+              "answer_type": "choice",
+              "correct_answer": "ความแข็งแรงของกล้ามเนื้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "จงคำนวณอัตราการเต้นชีพจรสูงสุด (HRmax ) ของนายปรีดี อายุ 20 ปี",
+              "answer_type": "choice",
+              "correct_answer": "200 ครั้ง/นาที",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การเดินวิ่งด้วยเท้าเปล่าก่อให้เกิดประโยชน์อย่างไร",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ปรีดา สามารถวิ่งต่อเนื่องนานกว่า 30นาทีได้โดยที่ไม่รู้สึกว่าเหนื่อยมากแสดงว่าปรีดามีสอดคล้องกับสมรรถภาพทางกายด้านใดมากสุด",
+              "answer_type": "choice",
+              "correct_answer": "ความทนทานของระบบหายใจและการไหลเวียนเลือด",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "สุดาสามารถเอื้อมหยิบจับสิ่งของโดยที่ไม่เกิดความตึง เคล็ดของกล้ามเนื้อ",
+              "answer_type": "choice",
+              "correct_answer": "ความอ่อนตัว",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดเกิดจากภยันอันตรายที่เป็นผลมาจากการออกกำลังกายและเล่นกีฬา",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดกล่าวถึงขั้นตอนการออกกำลังกายได้ถูกต้อง",
+              "answer_type": "choice",
+              "correct_answer": "อบอุ่นร่างกาย - ยืดเหยียดกล้ามเนื้อ - ออกกำลังกาย -คลายอุ่น - ยืดเหยียดกล้ามเนื้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การอบอุ่นร่างกายและการคลายอุ่นส่งผลดีอย่างไรต่อผู้ที่ออกกำลังกาย",
+              "answer_type": "choice",
+              "correct_answer": "ถูกตามหลักการทุกข้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดเกิดจากการบาดเจ็บของการใช้งานมากเกินไปของอวัยวะที่เป็นผลมาจากการออกกำลังกาย",
+              "answer_type": "choice",
+              "correct_answer": "การอักเสบของเอ็นและปลอกหุ้มเอ็น",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การวิ่งในลักษณะใดจัดเป็นการวิ่งที่เป็นกีฬา ไม่ใช่ การออกกำลังกาย",
+              "answer_type": "choice",
+              "correct_answer": "การวิ่งระยะ 800 เมตรร่วมกับผู้แข่งขันคนอื่นและปฎิบัติตามกฎ กติกา การแข่งขัน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "นาย ไก่ต้องการออกกำลังกายโดยการฝึกยกน้ำหนักเพื่อพัฒนากล้ามเนื้อแขนด้านหน้าให้แข็งแรงเมื่อหา 1 RM ได้ 10 กิโลกรัมจงคำนวณน้ำหนักสำหรับการฝึกครั้งแรกที่ความหนัก ๖๐ %",
+              "answer_type": "choice",
+              "correct_answer": "6 กิโลกรัม",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ระยะทางที่เหมาะสมในการฝึกเดิน-วิ่งเท้าเปล่าที่เหมาะสมคือ",
+              "answer_type": "choice",
+              "correct_answer": "500 เมตร",
+              "known_wrong_answers": [
+                "1 กิโลเมตร"
+              ],
+              "status": "confirmed",
+              "notes": "",
+              "section_only": true
+            },
+            {
+              "question": "ในการออกกำลังกายแบบเดิน-วิ่งเพื่อสุขภาพต่อเนื่อง30-60นาทีจัดอยู่ในการออกกำลังกายประเภทใด",
+              "answer_type": "choice",
+              "correct_answer": "aerobic Exercise",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            }
+          ]
+        },
+        {
+          "section": "แบบทดสอบ : บทที่ 5",
+          "notes": "",
+          "questions": [
+            {
+              "question": "การใช้ความเย็นประคบบริเวณข้อต่อหรือกล้ามเนื้อที่บาดเจ็บ ที่ได้ผลดีที่สุดควรทำเมื่อใด",
+              "answer_type": "choice",
+              "correct_answer": "ควรหยุดการเคลื่อนไหวและประคบทันทีและภายในระยะเวลา 48 ชม.แรก",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดคือหลักในการปฐมพยาบาลเบื้องต้นเมื่อเกิดอุบัติเหตุในการออกกำลังกายหรือเล่นกีฬา",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทั้งข้อ 1 และ 2",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดเรียงลำดับขั้นตอนของการปฐมพยาบาลเบื้องต้นตามหลักของ HAAM ได้ถูกต้องที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "ประคบร้อนเคลื่อนไหวตำแหน่งที่บาดเจ็บงดเครื่องดื่มแอลกอฮอล์ นวดเบาๆ",
+              "known_wrong_answers": [
+                "นวดเบาๆ งดเครื่องดื่มแอลกอฮอล์ประคบร้อน เคลื่อนไหว…",
+                "งดเครื่องดื่มแอลกอฮอล์เคลื่อนไหว…ประคบร้อน"
+              ],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดเกิดจากการบาดเจ็บของการใช้งานมากเกินไปของอวัยวะที่เป็นผลมาจากการออกกำลังกาย",
+              "answer_type": "choice",
+              "correct_answer": "การอักเสบของเอ็นและปลอกหุ้มเอ็น",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดคือขั้นตอนการรักษาการบาดเจ็บที่เกิดจากการออกกำลังกายหรือเล่นกีฬาที่ถูกต้อง",
+              "answer_type": "choice",
+              "correct_answer": "วินิจฉัย การปฐมพยาบาล การรักษาการฟื้นฟูสภาพ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดเรียงลำดับขั้นตอนของการปฐมพยาบาลเบื้องต้นตามหลักของ RICE ได้ถูกต้องที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "หยุดการเล่น ประคบน้ำแข็งพันส่วนที่บาดเจ็บ ยกเท้าให้สูง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ผู้ออกกำลังกายได้รับบาดเจ็บข้อเท้าแพลงจากการเล่นกีฬา ควรรักษาด้วยหลักของ HAAM เมื่อเวลาผ่านไปแล้วนานเท่าใด",
+              "answer_type": "choice",
+              "correct_answer": "48 ชั่วโมง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "กีฬา (Sports) หมายถึงกิจกรรมลักษณะใด",
+              "answer_type": "choice",
+              "correct_answer": "กิจกรรมแข่งขัน มีกฎ กติกา และระเบียบการเล่นสลับซับซ้อน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "อาหารประเภทใดที่เหมาะสมกับการออกกำลังกายและเล่นกีฬาที่เหมาะสมที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "อาหารที่ครบ ๕ หมู่ และปริมาณพอดี",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "answer_aliases": [
+                "อาหารที่ครบ 5 หมู่ และปริมาณพอดี"
+              ]
+            },
+            {
+              "question": "ขณะออกกำลังกายควรมีหลักในการดื่มน้ำอย่างไร",
+              "answer_type": "choice",
+              "correct_answer": "จิบเล็กน้อย",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            }
+          ]
+        },
+        {
+          "section": "แบบทดสอบหลังเรียน (Post-Test)",
+          "notes": "",
+          "questions": [
+            {
+              "question": "ข้อใดให้ความหมายของคำว่า “สุขภาพ” ได้ครอบคลุมมากที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "สุขภาวะที่สมบูรณ์แข็งแรงทั้งทางร่างกาย จิต สังคม และปัญญา เชื่อมโยงกันเป็นองค์รวม",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดให้ความหมายของการออกกำลังกายถูกต้องที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "การใช้กล้ามเนื้อกับอวัยวะอื่นๆของร่างกายทำงาน มากกว่าอิริยาบถในชีวิตประจำวันทำให้เกิดการเปลี่ยนแปลงของระบบในร่างกาย และเป็นผลดีต่อสุขภาพร่างกาย",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "บุคคลที่มีสุขภาวะควรเป็นผู้ที่มีความสมดุลมิติสุขภาพด้านใดบ้าง",
+              "answer_type": "choice",
+              "correct_answer": "ด้านร่างกาย จิตใจ สังคม และจิตวิญญาณ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "มิติทางสุขภาพด้านใดที่เกิดขึ้นแล้วจะก่อให้เกิดความยั่งยืนทางสุขภาพมากที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "มิติทางด้านจิตวิญญาณ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดกล่าวถึงความสัมพันธ์ของคุณภาพชีวิตกับสุขภาพได้ถูกต้องที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "สุขภาพเป็นมิติรวมที่จะส่งผลต่อคุณภาพชีวิต",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดเป็นสาเหตุของการสูญเสียชีวิตสูงสุดของคนไทยในปัจจุบัน",
+              "answer_type": "choice",
+              "correct_answer": "โรคมะเร็ง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดกล่าวถึงหลักในการออกกำลังกายได้ถูกต้อง",
+              "answer_type": "choice",
+              "correct_answer": "ออกกำลังกายโดยเริ่มจากเบาไปหนัก จากช้าไปเร็ว จากน้อยไปมาก",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดเกิดจากการบาดเจ็บของการใช้งานมากเกินไปของอวัยวะที่เป็นผลมาจากการออกกำลังกาย",
+              "answer_type": "choice",
+              "correct_answer": "การอักเสบของเอ็นและปลอกหุ้มเอ็น",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดให้ความหมายของกีฬาได้ “ถูกต้องที่สุด”",
+              "answer_type": "choice",
+              "correct_answer": "กีฬาเป็นกิจกรรมหรือการเล่นเพื่อความสนุกเพลิดเพลินหรือเพื่อความแข็งแรงของร่างกาย หรือเพื่อผ่อนคลายความเคร่งเครียดทางจิต รวมไปถึงกิจกรรมปกติหรือทักษะที่อยู่ภายใต้กติกา",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การพักผ่อน (Rest) หมายถึง กิจกรรมลักษณะใด",
+              "answer_type": "choice",
+              "correct_answer": "กิจกรรมที่ทำให้เกิดความบันเทิง ผ่อนคลายร่างกาย",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "กีฬา (Sports) หมายถึง กิจกรรมลักษณะใด",
+              "answer_type": "choice",
+              "correct_answer": "กิจกรรมแข่งขัน มีกฎ กติกา และ ระเบียบการเล่นสลับซับซ้อน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "เกม (Games) หมายถึง กิจกรรมลักษณะใด",
+              "answer_type": "choice",
+              "correct_answer": "การเล่นแข่งขันเพื่อชัยชนะ มีกฎ ระเบียบสั้น ๆ ง่าย ๆ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "นันทนาการ มาจากคำในในภาษาอังกฤษว่าอย่างไร?",
+              "answer_type": "choice",
+              "correct_answer": "Recreation",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "นันทนาการมีความหมายตรงกับข้อใด",
+              "answer_type": "choice",
+              "correct_answer": "กิจกรรมที่ทำด้วยความสมัครใจ สร้างสรรค์",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดไม่เกี่ยวข้องกับกิจกรรมนันทนาการ",
+              "answer_type": "choice",
+              "correct_answer": "การทำงาน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ลักษณะใดต่อไปนี้ที่ ไม่ใช่ ลักษณะรูปแบบของนันทนาการ",
+              "answer_type": "choice",
+              "correct_answer": "กิจกรรมนั้นต้องกระทำเป็นกิจวัตรประจำวัน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "บุคคลแต่ละคนมีสิทธิ์ที่จะใช้เวลาว่างของตนเข้าร่วมในกิจกรรมนันทนาการ ถือว่าเป็นความสำคัญของนันทนาการระดับใด",
+              "answer_type": "choice",
+              "correct_answer": "ความสำคัญสำหรับบุคคล",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การเป็นตัวอย่างให้เด็กทำตาม เพื่อเป็นการฝึกให้เด็กมีนิสัยหรือทัศนคติที่ดีในการใช้เวลา ถือว่าเป็นความสำคัญของนันทนาการระดับใด",
+              "answer_type": "choice",
+              "correct_answer": "ความสำคัญสำหรับครอบครัว",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การที่ประชาชน พลเมือง มีสุขภาพพลานามัยดี มีสมรรถภาพทางกายและจิตใจดี มีความแจ่มใสเพลิดเพลินในชีวิตถือว่าเป็นความสำคัญของนันทนาการระดับใด",
+              "answer_type": "choice",
+              "correct_answer": "ความสำคัญสำหรับประเทศชาติ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ปัจจัยที่เป็นตัวกำหนดสภาวะสุขภาพของบุคคลมากที่สุดคือข้อใด",
+              "answer_type": "choice",
+              "correct_answer": "พฤติกรรมสุขภาพของบุคคล",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดต่อไปนี้ที่ไม่ใช่แนวปฎิบัติที่องค์การอนามัยโลกได้ให้แนวปฎิบัติภาระสุขภาพของคนยุคใหม่คือ NEWSTART",
+              "answer_type": "choice",
+              "correct_answer": "worm",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดเป็นปัจจัยสำคัญที่เกี่ยวข้องที่สุดกับสุขภาวะทางกายและส่งผลต่อคุณภาพชีวิต",
+              "answer_type": "choice",
+              "correct_answer": "การมีกิจกรรมออกกำลังกายกีฬานันทนาการ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การเตรียมตัวที่เหมาะสมในการฝึกเดิน-วิ่ง ควรเตรียมตัวอย่างไร",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ถ้าท่านต้องการการออกกำลังกายด้วยการทำ planking เพื่อช่วยสร้างความแข็งแรงจัดอยู่ในการออกกำลังกายประเภทใด",
+              "answer_type": "choice",
+              "correct_answer": "Isometric Exercise",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การส่งเสริมการดูแลสุขภาพของ สสส.ด้วยหลัก 3.4.5.6 ตัวเลข 5 หมายถึงสิ่งใด",
+              "answer_type": "choice",
+              "correct_answer": "เดินเร็วอย่างน้อย 30 นาที/วัน อย่างน้อย 5 วัน/สัปดาห์",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดไม่ใช่ผลต่อการเปลี่ยนแปลงทางด้านสรีรวิทยาหลังการออกกำลังกาย",
+              "answer_type": "choice",
+              "correct_answer": "เพิ่มไขมันชนิด LDL",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดกล่าวได้ถูกต้องเกี่ยวกับวิธีการฝึก เดิน – วิ่ง เท้าเปล่าที่ถูกวิธี",
+              "answer_type": "choice",
+              "correct_answer": "การออกตัวควรทิ้งน้ำหนักตัวไปด้านหน้าเพื่อให้ CG อยู่ตรงกึ่งกลางฝ่าเท้า ปล่อยแขนตามสบาย",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ผู้ออกกำลังกายที่ต้องการพัฒนาสมรรถภาพทางด้านความอ่อนตัวและพัฒนาระบบไหลเวียนโลหิต ควรทำตามข้อใด",
+              "answer_type": "choice",
+              "correct_answer": "ออกกำลังกายประเภทยืดเหยียด เช่น โยคะ กายบริหารยืดเหยียดกล้ามเนื้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ผู้ออกกำลังกายที่ต้องการพัฒนาความทนทานของระบบหายใจไหลเวียนเลือด และป้องกันโรคต่างๆ ควรตามข้อใด",
+              "answer_type": "choice",
+              "correct_answer": "ออกกำลังกายประเภทแอโรบิค เช่น เดิน วิ่ง เต้นแอโรบิคที่ความหนัก ๖0 % ของชีพจรสูงสุด",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "answer_aliases": [
+                "ออกกำลังกายประเภทแอโรบิค เช่น เดิน วิ่ง เต้นแอโรบิคที่ความหนัก 60 % ของชีพจรสูงสุด"
+              ]
+            },
+            {
+              "question": "ผู้ออกกำลังกายที่ต้องการพัฒนาความแข็งแรงของกล้ามเนื้อควรทำตามข้อใด",
+              "answer_type": "choice",
+              "correct_answer": "ออกกำลังกายประเภทใช้แรงต้าน เช่น ยกน้ำหนัก ดันพื้น ใช้น้ำหนักมากแต่จำนวนครั้งน้อย",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "section_only": true
+            },
+            {
+              "question": "แบบแผนการดำเนินชีวิตด้านสุขภาพของคนวัยทำงานส่วนใหญ่ในประเทศไทย ตรงรูปแบบใดมากที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "ภาวะสุขภาพดีแต่ไม่เห็นคุณค่าชีวิต",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การออกกำลังกายที่ถูกต้องและเหมาะสมกับสภาพร่างกายจะช่วยพัฒนาคุณภาพชีวิตได้อย่างไร",
+              "answer_type": "choice",
+              "correct_answer": "ช่วยเสริมสร้างสุขภาพและสมรรถภาพทางกายที่บกพร่องให้ดีขึ้น",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การออกกำลังกายควรมีหลักในการเลือกกิจกรรมอย่างไรถูกต้องที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "เลือกให้เหมาะสมกับสภาพร่างกาย เพศและวัย",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การใช้ความเย็นประคบบริเวณข้อต่อหรือกล้ามเนื้อที่บาดเจ็บ ที่ได้ผลดีที่สุดควรทำเมื่อใด",
+              "answer_type": "choice",
+              "correct_answer": "ควรหยุดการเคลื่อนไหวและประคบทันที และภายในระยะเวลา 48 ชม.แรก",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "อาหารประเภทใดที่เหมาะสมกับการออกกำลังกายและเล่นกีฬาที่เหมาะสมที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "อาหารที่ครบ ๕ หมู่ และปริมาณพอดี",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "answer_aliases": [
+                "อาหารที่ครบ 5 หมู่ และปริมาณพอดี"
+              ]
+            },
+            {
+              "question": "อัตราการเต้นของหัวใจที่เหมาะสม ควรมีค่าไม่เกินเท่าไหร่ในการวัดช่วงขณะพัก",
+              "answer_type": "choice",
+              "correct_answer": "90 ครั้ง/นาที",
+              "known_wrong_answers": [
+                "80 ครั้งนาที"
+              ],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ขณะออกกำลังกายควรมีหลักในการดื่มน้ำอย่างไร",
+              "answer_type": "choice",
+              "correct_answer": "จิบเล็กน้อย",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดคือหลักในการปฐมพยาบาลเบื้องต้น เมื่อเกิดอุบัติเหตุในการออกกำลังกายหรือเล่นกีฬา",
+              "answer_type": "choice",
+              "correct_answer": "4. ถูกทั้งข้อ 1 และ 2",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดคือหลักในการปฐมพยาบาลเบื้องต้น เมื่อเกิดอุบัติเหตุในการออกกำลังกายหรือเล่นกีฬา",
+              "answer_type": "choice",
+              "correct_answer": "4. ถูกทั้งข้อ 1 และ 2",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดกล่าวไม่ถูกต้องเกี่ยวกับหลักการยืดเหยียดกล้ามเนื้อก่อนและหลังการออกกำลังกาย",
+              "answer_type": "choice",
+              "correct_answer": "ยืดเหยียดกล้ามเนื้อต้องลำดับจากส่วนล่างไปสู่กล้ามเนื้อส่วนบนของร่างกายเท่านั้น",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดเรียงลำดับขั้นตอนของการปฐมพยาบาลเบื้องต้นตามหลักของ HAAM ได้ถูกต้องที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "ประคบร้อน เคลื่อนไหวตำแหน่งที่บาดเจ็บ งดเครื่องดื่มแอลกอฮอล์ นวดเบาๆ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "วิธีการออกกำลังกายอย่างถูกต้องในข้อใดเป็นวิธีที่ดีที่สุดสำหรับผู้ป่วยโรคหอบหืด",
+              "answer_type": "choice",
+              "correct_answer": "ว่ายน้ำ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "สมภพ สามารถทำกิจกรรมที่ต้องออกแรงเคลื่อนย้ายของหนักๆ ได้อย่างมีประสิทธิภาพ",
+              "answer_type": "choice",
+              "correct_answer": "ความแข็งแรงของกล้ามเนื้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "จงคำนวณอัตราการเต้นชีพจรสูงสุด ( HRmax ) ของนายปรีดี อายุ 20 ปี",
+              "answer_type": "choice",
+              "correct_answer": "200 ครั้ง/นาที",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การเดินวิ่งด้วยเท้าเปล่าก่อให้เกิดประโยชน์อย่างไร",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ปรีดา สามารถวิ่งต่อเนื่องนานกว่า 30 นาทีได้โดยที่ไม่รู้สึกว่าเหนื่อยมาก แสดงว่าปรีดามีสอดคล้องกับสมรรถภาพทางกายด้านใดมากสุด",
+              "answer_type": "choice",
+              "correct_answer": "ความทนทานของระบบหายใจและการไหลเวียนเลือด",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "สุดาสามารถเอื้อมหยิบจับสิ่งของโดยที่ไม่เกิดความตึง เคล็ดของกล้ามเนื้อ",
+              "answer_type": "choice",
+              "correct_answer": "ความอ่อนตัว",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดเกิดจากภยันอันตรายที่เป็นผลมาจากการออกกำลังกายและเล่นกีฬา",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การออกกำลังกายของคนในวัย 18-35 ปี เน้นให้ความสำคัญในเรื่องใดมากที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "พัฒนาสมรรถภาพทางกายบางส่วนและควบคุมสัดส่วน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": "",
+              "section_only": true
+            },
+            {
+              "question": "ข้อใดไม่ใช่ผลต่อการเปลี่ยนแปลงทางด้านสรีรวิทยาหลังการออกกำลังกาย",
+              "answer_type": "choice",
+              "correct_answer": "เพิ่มไขมันชนิด LDL",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดกล่าวถึงขั้นตอนการออกกำลังกายได้ถูกต้อง",
+              "answer_type": "choice",
+              "correct_answer": "อบอุ่นร่างกาย - ยืดเหยียดกล้ามเนื้อ - ออกกำลังกาย - คลายอุ่น - ยืดเหยียดกล้ามเนื้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การอบอุ่นร่างกายและการคลายอุ่นส่งผลดีอย่างไรต่อผู้ที่ออกกำลังกาย",
+              "answer_type": "choice",
+              "correct_answer": "ถูกตามหลักการทุกข้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดเกิดจากการบาดเจ็บของการใช้งานมากเกินไปของอวัยวะที่เป็นผลมาจากการออกกำลังกาย",
+              "answer_type": "choice",
+              "correct_answer": "การอักเสบของเอ็นและปลอกหุ้มเอ็น",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การวิ่งในลักษณะใดจัดเป็นการวิ่งที่เป็น กีฬา ไม่ใช่ การออกกำลังกาย",
+              "answer_type": "choice",
+              "correct_answer": "การวิ่งระยะ 800 เมตรร่วมกับผู้แข่งขันอื่น และปฎิบัติตามกฎ กติกา การแข่งขัน",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดคือขั้นตอนการรักษาการบาดเจ็บที่เกิดจากการออกกำลังกายหรือเล่นกีฬาที่ถูกต้อง",
+              "answer_type": "choice",
+              "correct_answer": "วินิจฉัย การปฐมพยาบาล การรักษา การฟื้นฟูสภาพ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ข้อใดเรียงลำดับขั้นตอนของการปฐมพยาบาลเบื้องต้นตามหลักของ RICE ได้ถูกต้องที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "หยุดการเล่น ประคบน้ำแข็ง พันส่วนที่บาดเจ็บ ยกเท้าให้สูง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ผู้ออกกำลังกายได้รับบาดเจ็บข้อเท้าแพลงจากการเล่นกีฬา ควรรักษาด้วยหลักของ HAAM เมื่อเวลาผ่านไปแล้วนานเท่าใด",
+              "answer_type": "choice",
+              "correct_answer": "48 ชั่วโมง",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "นาย ไก่ ต้องการออกกำลังกายโดยการฝึกยกน้ำหนักเพื่อพัฒนากล้ามเนื้อแขนด้านหน้าให้แข็งแรง เมื่อหา 1 RM ได้ 10 กิโลกรัม จงคำนวณน้ำหนักสำหรับการฝึกครั้งแรกที่ความหนัก ๖๐ %",
+              "answer_type": "choice",
+              "correct_answer": "6 กิโลกรัม",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "ระยะทางที่เหมาะสมในการฝึกเดิน-วิ่งเท้าเปล่าที่เหมาะสมคือ",
+              "answer_type": "choice",
+              "correct_answer": "5 กิโลเมตร",
+              "known_wrong_answers": [
+                "500 เมตร",
+                "1 กิโลเมตร"
+              ],
+              "status": "confirmed",
+              "notes": "",
+              "section_only": true
+            },
+            {
+              "question": "ในการออกกำลังกายแบบเดิน-วิ่ง เพื่อสุขภาพต่อเนื่อง30-60 นาทีจัดอยู่ในการออกกำลังกายประเภทใด",
+              "answer_type": "choice",
+              "correct_answer": "aerobic Exercise",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            },
+            {
+              "question": "การออกกำลังกายหรือเล่นกีฬาเป็นประจำจะช่วยเสริมคุณลักษณะทางสังคมอย่างไร",
+              "answer_type": "choice",
+              "correct_answer": "ถูกทุกข้อ",
+              "known_wrong_answers": [],
+              "status": "confirmed",
+              "notes": ""
+            }
+          ]
+        }
+      ]
     }
   ]
 }

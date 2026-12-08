@@ -55,7 +55,7 @@ function collectQuizResponses() {
           const gk = `${type}:${el.name || key}`;
           let slot = groups.get(gk);
           if (!slot) {
-            slot = { si: slots.length, id: `${pi}-${slots.length}`, kind: type === 'radio' ? 'choice' : 'checkbox', rkey: key, choices: [] };
+            slot = { si: slots.length, id: `${pi}-${slots.length}`, kind: type === 'radio' ? 'choice' : 'checkbox', rkey: key, choices: [], values: [] };
             groups.set(gk, slot);
             slots.push(slot);
             slotIdx.push(slot.si);
@@ -66,6 +66,7 @@ function collectQuizResponses() {
           if (!t) t = clean(el.getAttribute('aria-label'));
           if (!t && el.parentElement) t = textOf(el.parentElement);
           slot.choices.push(t);
+          slot.values.push(el.value);
           optionTexts.add(t);
         } else if (el.tagName === 'TEXTAREA' || type === 'text' || type === '') {
           if (el.disabled) return;
@@ -1546,7 +1547,7 @@ class AutomationWorker {
   // Fills every answer slot of one problem block. Returns { filled, reason }.
   async answerProblem(quizFrame, p, { section, isPretest, problemCount, anyMultiSlot, qNo, firstResp, problemIndex }) {
     const qText = (p.texts[0] || p.header || '').replace(/\s+/g, ' ').slice(0, 90);
-    const slotInfo = s => ({ kind: s.kind, choices: s.choices });
+    const slotInfo = s => ({ kind: s.kind, choices: s.choices, values: s.values });
     const idx = problemIndex != null ? problemIndex : p.pi;
 
     if (isPretest) {
