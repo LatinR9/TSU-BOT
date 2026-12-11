@@ -5136,6 +5136,107 @@
               ],
               "status": "confirmed",
               "notes": "Two options are both labelled '5 ปี'. The first listed '5 ปี' is wrong [0/1]; the second listed '5 ปี' is correct [1/1]. Also confirmed in the post-test."
+            },
+            {
+              "question": "ข้อใดเป็นเรื่องที่ต้องดำเนินการในกระบวนการแรกของการวางแผนทรัพยากรมนุษย์ (Human Resource Planning: HRP) ?",
+              "answer_type": "choice",
+              "correct_answer": "ง. การทำ Job Design and Job Analysis",
+              "known_wrong_answers": [
+                "ก. การทำ Job analysis, ทำ Job Description และ Job Specification",
+                "ข. การทำ Job Description , Job Specification และ Job analysis",
+                "ค. การทำ Organizational Structure, Job and Job Description"
+              ],
+              "status": "inferred",
+              "section_only": true,
+              "choice_patterns": [
+                {
+                  "labels": [
+                    "ก. การทำ Job analysis, ทำ Job Description และ Job Specification",
+                    "ข. การทำ Job Description , Job Specification และ Job analysis",
+                    "ค. การทำ Organizational Structure, Job and Job Description",
+                    "ง. การทำ Job Design and Job Analysis",
+                    "จ. ข้อ ก และ ข้อ ข ถูกต้อง"
+                  ]
+                }
+              ],
+              "notes": "Answer confirmed in chapter 7, question 4. The post-test options were captured in the run log. Post-test credit is unverified."
+            },
+            {
+              "question": "ข้อใด ไม่ใช่ เป้าหมายหลักในการนำเสนอ",
+              "answer_type": "choice",
+              "correct_answer": "ข้อใดไม่ใช่เป้าหมายหลักในการนำเสนอ",
+              "known_wrong_answers": [
+                "การแชร์ความคิดใหม่ ๆ",
+                "การโน้มน้าวลูกค้า"
+              ],
+              "status": "inferred",
+              "section_only": true,
+              "choice_patterns": [
+                {
+                  "labels": [
+                    "การแชร์ความคิดใหม่ ๆ",
+                    "การโน้มน้าวลูกค้า",
+                    "ข้อใดไม่ใช่เป้าหมายหลักในการนำเสนอ",
+                    "การขอรับเงินทุน"
+                  ]
+                }
+              ],
+              "notes": "Answer confirmed in chapter 5, question 1. The post-test options were captured in the run log. Post-test credit is unverified."
+            },
+            {
+              "question": "การคัดเลือก (Selection) ในข้อใดต่อไปนี้ถูกต้องมากที่สุด",
+              "answer_type": "choice",
+              "correct_answer": "คัดเลือกโดยการสอบสัมภาษณ์ คัดเลือกโดยสอบข้อเขียน หรือคัดเลือกโดยสอบปฏิบัติ",
+              "known_wrong_answers": [
+                "คัดเลือกจากภายในองค์กร คัดเลือกจากภายนอกองค์กร และคัดเลือกโดยใช้ระบบอุปถัมภ์",
+                "คัดเลือกจำนวนกำลังแรงงานที่ขาดหายไปจากองค์กร"
+              ],
+              "status": "inferred",
+              "section_only": true,
+              "choice_patterns": [
+                {
+                  "labels": [
+                    "คัดเลือกจากภายในองค์กร คัดเลือกจากภายนอกองค์กร และคัดเลือกโดยใช้ระบบอุปถัมภ์",
+                    "คัดเลือกจำนวนกำลังแรงงานที่ขาดหายไปจากองค์กร",
+                    "คัดเลือกโดยการสอบสัมภาษณ์ คัดเลือกโดยสอบข้อเขียน หรือคัดเลือกโดยสอบปฏิบัติ",
+                    "คัดเลือกโดยคณะกรรมการสอบที่องค์กรแต่งตั้ง",
+                    "คัดเลือกจากภายในองค์กร และคัดเลือกจากภายนอกองค์กร"
+                  ]
+                },
+                {
+                  "labels": [
+                    "คัดเลือกจากภายในองค์กร คัดเลือกจากภายนอกองค์กร และคัดเลือกโดยใช้ระบบอุปถัมภ์",
+                    "คัดเลือกจำนวนกำลังแรงงานที่ขาดหายไปจากองค์กร",
+                    "คัดเลือกโดยการสอบสัมภาษณ์ คัดเลือกโดยสอบข้อเขียน หรือคัดเลือกโดยสอบปฏิบัติ",
+                    "คัดเลือกโดยคณะกรรมการสอบที่องค์กรแต่งตั้ง",
+                    "คัดเลือกโดยการสอบสัมภาษณ์ คัดเลือกโดยสอบข้อเขียน หรือคัดเลือกโดยสอบปฏิบัติ"
+                  ],
+                  "answer_index": 2
+                }
+              ],
+              "notes": "Answer confirmed in chapter 7, question 8. The post-test options were captured in the run log. Post-test credit is unverified. For the exact duplicated layout, use the first identical label, matching the chapter item."
+            },
+            {
+              "question": "ข้อใดต่อไปนี้หมายถึงเครื่องมือในการวิเคราะห์ปัจจัยสภาพแวดล้อมภายใน (Internal Environment Tools)",
+              "answer_type": "choice",
+              "correct_answer": "2. McKinsey 7-s",
+              "known_wrong_answers": [
+                "1. Value Chain (ลูกโซ่แห่งคุณค่า)"
+              ],
+              "status": "inferred",
+              "section_only": true,
+              "choice_patterns": [
+                {
+                  "labels": [
+                    "1. Value Chain (ลูกโซ่แห่งคุณค่า)",
+                    "2. McKinsey 7-s",
+                    "3. PESTEL",
+                    "4. ข้อ 1 และข้อ 2 ถูก",
+                    "5. ข้อ 1, 2 และ 3 ถูกต้องมากที่สุด"
+                  ]
+                }
+              ],
+              "notes": "Answer confirmed in chapter 2, question 9. The post-test options were captured in the run log. Post-test credit is unverified."
             }
           ]
         }

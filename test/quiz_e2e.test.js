@@ -55,3 +55,50 @@ test('Thai quiz with NBSP / zero-width / dash variants inside the unit iframe', 
   assert.ok(!logs.some(l => l.includes('[Pre-test]')), 'sidebar mention of the pre-test does not switch to random mode');
   assert.ok(logs.some(l => l.includes('[no match]')), 'unknown question is reported as no match');
 });
+
+test('TSUGE07272 Post-Test submits known option sets with no readable stem', async () => {
+  const planning = [
+    'ก. การทำ Job analysis, ทำ Job Description และ Job Specification',
+    'ข. การทำ Job Description , Job Specification และ Job analysis',
+    'ค. การทำ Organizational Structure, Job and Job Description',
+    'ง. การทำ Job Design and Job Analysis', 'จ. ข้อ ก และ ข้อ ข ถูกต้อง'
+  ];
+  const presentation = [
+    'การแชร์ความคิดใหม่ ๆ', 'การโน้มน้าวลูกค้า',
+    'ข้อใดไม่ใช่เป้าหมายหลักในการนำเสนอ', 'การขอรับเงินทุน'
+  ];
+  const environment = [
+    '3. PESTEL', '2. McKinsey 7-s', '1. Value Chain (ลูกโซ่แห่งคุณค่า)',
+    '5. ข้อ 1, 2 และ 3 ถูกต้องมากที่สุด', '4. ข้อ 1 และข้อ 2 ถูก'
+  ];
+  const selection = [
+    'คัดเลือกจากภายในองค์กร คัดเลือกจากภายนอกองค์กร และคัดเลือกโดยใช้ระบบอุปถัมภ์',
+    'คัดเลือกจำนวนกำลังแรงงานที่ขาดหายไปจากองค์กร',
+    'คัดเลือกโดยการสอบสัมภาษณ์ คัดเลือกโดยสอบข้อเขียน หรือคัดเลือกโดยสอบปฏิบัติ',
+    'คัดเลือกโดยคณะกรรมการสอบที่องค์กรแต่งตั้ง',
+    'คัดเลือกโดยการสอบสัมภาษณ์ คัดเลือกโดยสอบข้อเขียน หรือคัดเลือกโดยสอบปฏิบัติ'
+  ];
+  const problem = (id, choices, done = false) => `<div class="problems-wrapper">
+    <h3 class="problem-header">problem</h3>
+    <div class="problem">
+      <div class="wrapper-problem-response">${choices.map((label, i) =>
+        `<div><input type="radio" id="${id}-${i}" name="${id}">
+        <label for="${id}-${i}">${label}</label></div>`).join('')}</div>
+      ${done ? '<span class="status correct">Correct</span>' : ''}
+      <button class="submit" onclick="window.__submitted = (window.__submitted || 0) + 1">Submit</button>
+    </div>
+  </div>`;
+  const { checked, submitted } = await runQuiz('TSUGE07272', `<h2 class="unit-title">Post-Test</h2>
+    ${problem('q9', planning)}
+    ${problem('q10', presentation)}
+    ${problem('q30', [...selection.slice(0, -1), 'คัดเลือกจากภายในองค์กร และคัดเลือกจากภายนอกองค์กร'])}
+    ${problem('q43', environment)}
+    ${problem('q63', selection)}
+    ${problem('q78', planning)}
+    ${problem('q91', environment)}
+    ${problem('done', environment, true)}
+    ${problem('different', [...environment.slice(0, -1), 'ตัวเลือกอื่น'])}
+    ${problem('reordered', [...selection].reverse())}`);
+  assert.deepStrictEqual(checked, ['q9-3', 'q10-2', 'q30-2', 'q43-1', 'q63-2', 'q78-3', 'q91-1']);
+  assert.strictEqual(submitted, 7);
+});

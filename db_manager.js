@@ -195,6 +195,7 @@ class DBManager {
 
   buildIndex() {
     this.entries = [];
+    this.entriesWithChoicePatterns = [];
     this.apostropheStyle = new Map();
     for (const course of this.courses) {
       for (const section of (course.sections || [])) {
@@ -202,7 +203,9 @@ class DBManager {
         if (style) this.apostropheStyle.set(`${course.course_code}|${section.section || ''}`, style);
         const qs = section.questions || [];
         for (let qIdx = 0; qIdx < qs.length; qIdx++) {
-          this.entries.push(this.makeEntry(course.course_code, section.section || '', qIdx, qs[qIdx]));
+          const entry = this.makeEntry(course.course_code, section.section || '', qIdx, qs[qIdx]);
+          this.entries.push(entry);
+          if (qs[qIdx].choice_patterns) this.entriesWithChoicePatterns.push(entry);
         }
       }
     }
@@ -316,6 +319,7 @@ class DBManager {
 
     for (const entry of this.entries) {
       if (allowed && !allowed.has(entry.course)) continue;
+      if (entry.q.choice_patterns) continue;
       if (entry.q.section_only && entry.section !== section) continue;
       let best = null;
       for (const cand of cands) {
@@ -362,7 +366,8 @@ class DBManager {
   findByBlockPosition(courseCode, section, problemIndex, problemCount) {
     if (!section || problemIndex < 0 || !problemCount) return null;
     const allowed = this.coursesFor(courseCode);
-    const inSection = this.entries.filter(e => (!allowed || allowed.has(e.course)) && e.section === section);
+    const inSection = this.entries.filter(e => (!allowed || allowed.has(e.course)) &&
+      e.section === section && !e.q.choice_patterns);
     if (inSection.length !== problemCount) return null;
     const entry = inSection.find(e => e.qIdx === problemIndex);
     return entry ? this.toResult(entry, 0.85, 'block-position') : null;
@@ -396,6 +401,35 @@ class DBManager {
       (!allowed || allowed.has(e.course)) && e.section === section && e.qIdx === questionIndex);
     if (!entry || !entry.listedOrder) return null;
     return this.toResult(entry, 0.9, 'listed-order');
+  }
+
+  // Some problems expose only answer labels. Match the whole set within the resolved
+  // course and section. If labels are duplicated, require the recorded order as well.
+  findByChoicePattern(courseCode, section, choices) {
+    if (!courseCode || !section || !choices?.length) return null;
+    const keys = choices.map(looseKey);
+    if (keys.some(key => !key)) return null;
+    const sorted = [...keys].sort();
+    const matches = [];
+    for (const entry of this.entriesWithChoicePatterns) {
+      if (entry.course !== courseCode || entry.section !== section) continue;
+      const cand = this.toResult(entry, 0.95, 'choice-pattern');
+      if (!answerable(cand)) continue;
+      const pick = this.matchChoice(choices, cand.correct_answer, cand.known_wrong_answers);
+      if (!pick || !['exact', 'exact-loose'].includes(pick.method)) continue;
+      for (const pattern of entry.q.choice_patterns) {
+        if (pattern.labels.length !== keys.length) continue;
+        const expected = pattern.labels.map(looseKey);
+        const index = pattern.answer_index;
+        if (index === undefined) {
+          if (pick.duplicates.length !== 1 || !expected.sort().every((key, i) => key === sorted[i])) continue;
+          matches.push({ cand, index: pick.index });
+        } else if (pick.duplicates.includes(index) && expected.every((key, i) => key === keys[i])) {
+          matches.push({ cand, index });
+        }
+      }
+    }
+    return matches.length === 1 ? matches[0] : null;
   }
 
   findAnswer(courseCode, questionText, sectionHint = '', questionIndex = -1) {
@@ -657,6 +691,17 @@ class DBManager {
           const value = applyApostropheStyle(hit[1], this.styleFor(courseCode, missing.section || section));
           return { ...base, action: 'fill', fills: [{ kind: 'text', value }], answer: value, hint: missing, match: null };
         }
+      }
+    }
+
+    if (!texts.length && slots.length === 1 && slots[0].kind === 'choice') {
+      const { choices } = slots[0];
+      const match = this.findByChoicePattern(courseCode, section, choices);
+      if (match) {
+        const { cand, index } = match;
+        return { ...base, action: 'fill',
+          fills: [{ kind: 'choice', index, choiceText: choices[index], choiceMethod: cand.method }],
+          answer: cand.correct_answer, match: cand, inferred: cand.status === 'inferred' };
       }
     }
 
