@@ -1280,21 +1280,18 @@ class AutomationWorker {
 
       // Try seeking up to 3 times: HTML5 set + verify → progress bar click + verify
       for (let seekAttempt = 0; seekAttempt < 3 && !seekVerified && !this.shouldStop; seekAttempt++) {
-        if (seekAttempt === 0) {
-          // First: direct HTML5 seek
-          await this.seekHtml5Video(allFrames, seekTarget);
-          await this.sleep(600);
-        } else {
-          // Fallback: click progress bar + re-apply HTML5 seek
+        if (seekAttempt > 0) {
           this.log(`⏩ เลื่อนไม่สำเร็จ — ลองคลิกแถบเวลา (ครั้งที่ ${seekAttempt + 1})...`);
           await this.clickVideoProgressBar(allFrames, playerBox, targetRatio);
           await this.sleep(500);
-          await this.seekHtml5Video(allFrames, seekTarget);
-          await this.sleep(500);
         }
-
-        // Verify seek: read currentTime, must be near target
-        const afterSeek = await this.readVideoTime(allFrames);
+        await this.seekHtml5Video(allFrames, seekTarget);
+        // Begin sampling immediately when the player accepts the seek.
+        let afterSeek = await this.readVideoTime(allFrames);
+        if (!afterSeek || afterSeek.cur < seekTarget - 1) {
+          await this.sleep(600);
+          afterSeek = await this.readVideoTime(allFrames);
+        }
         if (afterSeek && afterSeek.cur >= seekTarget - 1) {
           this.log(`⏩ เลื่อนคลิปไปที่ ${Math.round(afterSeek.cur)}s / ${Math.round(totalDur)}s เรียบร้อย`);
           seekVerified = true;
@@ -1308,24 +1305,24 @@ class AutomationWorker {
       return false;
     }
 
-    this.log(`⏳ กำลังรอให้วิดีโอเล่นจบ...`);
-    const result = await this.waitForVideoCompletion(allFrames, { playerBox, seekMargin, requireEnded: true });
+    this.log('⏳ รอให้วิดีโอเล่นจริง 2 วินาทีในช่วงท้ายคลิป...');
+    const result = await this.waitForVideoCompletion(allFrames, { playerBox, seekMargin });
     if (this.shouldStop) return false;
-    if (!result || !result.ended) {
-      this.log('⚠️ วิดีโอยังเล่นไม่จบ ระบบจะเก็บหน่วยนี้ไว้ตรวจอีกครั้ง', 'warn');
+    if (!result) {
+      this.log('⚠️ ยังยืนยันการเล่นช่วงท้าย 2 วินาทีไม่ได้ ระบบจะเก็บหน่วยนี้ไว้ตรวจอีกครั้ง', 'warn');
       return false;
     }
-    this.log('✅ วิดีโอเล่นจบแล้ว เตรียมไปหน่วยถัดไป');
+    this.log(result.ended ? '✅ คลิปจบแล้ว เตรียมไปหน่วยถัดไป' : '✅ เล่นช่วงท้ายครบ 2 วินาทีแล้ว เตรียมไปหน่วยถัดไป');
     return true;
   }
 
-  // Keeps the clip playing until it passes ~97% or ends.
-  // Automatically recovers if the player resets currentTime back toward the start.
+  // Count media time in the tail. A stalled clock or a seek is not playback.
   async waitForVideoCompletion(frames, opts = {}) {
     const playerBox = opts.playerBox || null;
     const seekMargin = opts.seekMargin || 10;
     const started = Date.now();
-    let tailStarted = started;
+    let played = 0;
+    let sampledAt = started;
     let lastSeekAt = started;
     let reseekCount = 0;
     let last = null;
@@ -1344,38 +1341,50 @@ class AutomationWorker {
             const p = v.play();
             if (p && p.catch) p.catch(() => {});
           }
-          return { cur: v.currentTime, dur: v.duration, ended: v.ended };
+          return { cur: v.currentTime, dur: v.duration, ended: v.ended, seeking: v.seeking, rate: v.playbackRate };
         }).catch(() => null);
         if (info) break;
       }
       if (!info) {
-        await this.sleep(400);
+        last = null;
+        played = 0;
+        await this.sleep(200);
         continue;
       }
-      if (!last || Math.abs(info.cur - last.cur) > 0.01) lastMovement = Date.now();
-      last = info;
-
-      if (info.ended || (!opts.requireEnded && Date.now() - tailStarted >= 3500 && info.cur >= info.dur * 0.97)) {
-        return info;
+      const now = Date.now();
+      const tailStart = Math.max(0, info.dur - seekMargin);
+      const reset = info.cur < tailStart - 1;
+      if (info.ended && !info.seeking) return info;
+      if (!last || info.seeking || last.seeking || info.dur !== last.dur || info.cur < tailStart) {
+        played = 0;
+      } else {
+        const delta = info.cur - Math.max(last.cur, tailStart);
+        const expected = (now - sampledAt) * (info.rate || 1) / 1000;
+        if (delta < 0 || delta > expected + 0.5) played = 0;
+        else played += delta;
+        if (played >= 2) return info;
       }
+      if (!last || Math.abs(info.cur - last.cur) > 0.01) lastMovement = now;
+      last = info;
+      sampledAt = now;
 
-      const reset = info.cur < info.dur - seekMargin - 1;
       const stalled = Date.now() - lastMovement >= 5000;
       if ((reset || stalled) && reseekCount < 4 && Date.now() - lastSeekAt >= 2000) {
         if (stalled) this.log(`⏩ วิดีโอค้างที่ ${info.cur.toFixed(1)}/${info.dur.toFixed(1)} วินาที ลองเล่นช่วงท้ายใหม่`);
         lastMovement = Date.now();
         reseekCount++;
         lastSeekAt = Date.now();
-        tailStarted = Date.now();
+        last = null;
+        played = 0;
         const seekTarget = Math.max(0, info.dur - seekMargin);
         const ratio = seekTarget / info.dur;
         if (reset || reseekCount > 1) await this.clickVideoProgressBar(frames, playerBox, ratio);
         await this.seekHtml5Video(frames, seekTarget);
       }
 
-      await this.sleep(400);
+      await this.sleep(200, { jitter: false });
     }
-    return last;
+    return null;
   }
 
   async findQuizFrame() {
@@ -2483,7 +2492,7 @@ class AutomationWorker {
         } else if (!didQuiz && !worked.length && (res.outcomes || []).length && kind !== 'quiz') {
           givenUp.set(key, `ทุกหน่วยในนี้ขึ้นติ๊กแล้ว แต่ Course tab ยังไม่ติ๊ก (อาจมีหน่วยที่ยังไม่เปิดให้เรียน/ซ่อนอยู่)`);
         } else if ((res.outcomes || []).includes('video-incomplete')) {
-          notes.set(key, 'วิดีโอยังเล่นไม่ครบ — จะเปิดตรวจอีกครั้ง');
+          notes.set(key, 'ยังยืนยันการเล่นช่วงท้ายไม่ได้ — จะเปิดตรวจอีกครั้ง');
         } else if (!(res.outcomes || []).length) {
           notes.set(key, 'เปิดแล้วไม่พบหน่วยเรียน');
         } else {

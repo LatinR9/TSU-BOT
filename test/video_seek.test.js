@@ -81,7 +81,7 @@ test('fireAllPlayActions + isVideoActuallyAdvancing starts playback without clic
   assert.ok(timeInfo.cur >= 0.8, `expected cur >= 0.8s, got ${timeInfo.cur}`);
 });
 
-test('handleVideo retries when paused initially, confirms play, seeks to last 10s, and completes', async () => {
+test('handleVideo retries when paused initially, confirms play, plays two seconds of the last ten and returns before the end', async () => {
   const browser = await playwright.chromium.launch(launchOpts);
   const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
 
@@ -117,15 +117,16 @@ test('handleVideo retries when paused initially, confirms play, seeks to last 10
   const logs = [];
   const w = new AutomationWorker('test-v3', { speedMode: 'turbo' }, (_id, m) => logs.push(m), () => {});
   w.page = page;
-  await w.handleVideo(page.mainFrame());
+  const ready = await w.handleVideo(page.mainFrame());
   const finalCur = await page.evaluate(() => document.querySelector('video').currentTime);
 
   await browser.close();
   assert.ok(logs.some(m => m.includes('เริ่มเล่นแล้ว')), `expected play confirmation log, got: ${logs.join(' | ')}`);
-  assert.ok(finalCur >= 120 * 0.97, `expected >= 97% (116.4s), got ${finalCur}`);
+  assert.strictEqual(ready, true);
+  assert.ok(finalCur >= 112 && finalCur < 120, `expected playback before end, got ${finalCur}`);
 });
 
-test('waitForVideoCompletion recovers from snap-back via progress bar and reaches >= 97%', async () => {
+test('waitForVideoCompletion recovers from snap-back via progress bar and plays two seconds in the tail', async () => {
   const browser = await playwright.chromium.launch(launchOpts);
   const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
 
@@ -165,12 +166,13 @@ test('waitForVideoCompletion recovers from snap-back via progress bar and reache
   const w = new AutomationWorker('test-v2', { speedMode: 'turbo' }, () => {}, () => {});
   w.page = page;
   const box = await page.locator('#player').boundingBox();
+  await page.locator("video").evaluate(v => Object.defineProperty(v, "playbackRate", {get: () => 6}));
   const res = await w.waitForVideoCompletion([page.mainFrame()], { playerBox: box, seekMargin: 10 });
   const barClicks = await page.evaluate(() => window.__barClicks);
 
   await browser.close();
   assert.ok(barClicks >= 1, `expected recovery click on progress bar, got ${barClicks}`);
-  assert.ok(res && res.cur >= 300 * 0.97, `expected >= 97% completion, got ${JSON.stringify(res)}`);
+  assert.ok(res && res.cur >= 292, `expected two seconds in the tail, got ${JSON.stringify(res)}`);
 });
 
 test('a video that never starts stays pending without seeking or advancing', async t => {
@@ -205,7 +207,7 @@ test('a restored timestamp jumping to 778 seconds is not playback', async () => 
   assert.strictEqual(await worker.isVideoActuallyAdvancing([]), false);
 });
 
-test('a stalled tail recovers on the replacement frame and waits for ended', async t => {
+test('a stalled tail recovers on the replacement frame and accepts a natural end', async t => {
   const worker = new AutomationWorker('tail', {}, () => {});
   let now = 0;
   t.mock.method(Date, 'now', () => now);
@@ -221,6 +223,23 @@ test('a stalled tail recovers on the replacement frame and waits for ended', asy
     assert.ok(now >= 5800);
     recovered = true;
   };
-  const result = await worker.waitForVideoCompletion([], {requireEnded: true});
+  const result = await worker.waitForVideoCompletion([]);
   assert.strictEqual(result.ended, true);
+});
+
+test('a pause and a seek in the tail do not count towards the two seconds', async t => {
+  const worker = new AutomationWorker('tail-clock', {}, () => {});
+  let now = 0;
+  t.mock.method(Date, 'now', () => now);
+  worker.sleep = async ms => { now += ms; };
+  const frame = {
+    evaluate: async () => {
+      const cur = now < 3000 ? 768 : now < 4000 ? 768 + (now - 3000) / 1000 : 773 + (now - 4000) / 1000;
+      return {cur, dur: 778, ended: false};
+    }
+  };
+  const result = await worker.waitForVideoCompletion([frame]);
+  assert.strictEqual(now, 6000);
+  assert.strictEqual(result.cur, 775);
+  assert.strictEqual(result.ended, false);
 });
