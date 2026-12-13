@@ -934,6 +934,8 @@ class AutomationWorker {
           cur: Number(v.currentTime) || 0,
           dur: Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 0,
           paused: !!v.paused,
+          seeking: !!v.seeking,
+          rate: v.playbackRate || 1,
           ended: !!v.ended
         };
       }).catch(() => null);
@@ -1013,12 +1015,17 @@ class AutomationWorker {
   async isVideoActuallyAdvancing(allFrames) {
     const frames1 = this.getFrames();
     const t1 = await this.readVideoTime(frames1.length ? frames1 : allFrames);
-    if (!t1) return false;
+    if (!t1 || t1.seeking || t1.ended) return false;
+    const sampledAt = Date.now();
     await this.sleep(1000);
     const frames2 = this.getFrames();
     const t2 = await this.readVideoTime(frames2.length ? frames2 : allFrames);
-    if (!t2) return false;
-    return (t2.cur - t1.cur) >= 0.3;
+    if (!t2 || t2.seeking) return false;
+    if (t2.ended && t2.dur <= 10 && t2.cur > t1.cur) return true;
+    if (t2.paused || t2.ended) return false;
+    const elapsed = (Date.now() - sampledAt) / 1000;
+    const delta = t2.cur - t1.cur;
+    return delta >= 0.3 && delta <= elapsed * Math.max(3, t2.rate || 1) + 0.75;
   }
 
   async clickVideoProgressBar(allFrames, playerBox, targetRatio) {
@@ -1145,7 +1152,7 @@ class AutomationWorker {
 
     // 1. Check if video has already been watched/completed
     const preRead = await this.readVideoTime(allFrames);
-    if (preRead && preRead.ended) return true;
+    if (preRead && preRead.ended && preRead.dur <= 10) return true;
 
     // Wait briefly if a YouTube/video iframe is still booting before clicking
     if (!preRead) {
@@ -1195,8 +1202,7 @@ class AutomationWorker {
     let playerBox = await locatePlayerBox(allFrames);
 
     // ===== STEP 1: MAKE VIDEO START PLAYING =====
-    // Fire ALL play actions unconditionally (click center, programmatic play, play buttons)
-    // then VERIFY video is actually advancing by comparing two currentTime readings.
+    // Verify playback even if the player restores a saved timestamp.
     this.log(`▶️ [ขั้นตอนที่ 1] สั่งให้วิดีโอเริ่มเล่น (คลิกตรงกลางวิดีโอเพื่อไม่ให้โดนชื่อคลิป)...`);
 
     let videoConfirmedPlaying = false;
@@ -1204,12 +1210,18 @@ class AutomationWorker {
       allFrames = this.getFrames();
       if (!playerBox) playerBox = await locatePlayerBox(allFrames);
 
-      if (attempt === 0) {
+      const state = await this.readVideoTime(allFrames);
+      // A restored position at the end can finish before we take two samples.
+      if (state && state.dur > 10 && state.cur >= state.dur - 2 && state.cur > 0) {
+        this.log('▶️ เปิดมาที่ท้ายคลิป กำลังเริ่มเล่นใหม่เพื่อยืนยันว่าเวลาเดิน');
+        await this.seekHtml5Video(allFrames, 0);
+        await this.sleep(400);
+      } else if (attempt === 0) {
         await this.fireAllPlayActions(allFrames, playerBox);
         await this.sleep(800);
       } else {
         this.log(`▶️ วิดีโอยังไม่เดิน ลองกดเล่นอีกครั้ง (ครั้งที่ ${attempt + 1})...`);
-        const curState = await this.readVideoTime(allFrames);
+        const curState = state;
         // Only click center toggle when explicitly paused, or once on attempt 1 if iframe had no readable <video>.
         // Never blindly toggle-click an already-unpaused or buffered player 5 times.
         if (curState && curState.paused) {
@@ -1241,7 +1253,7 @@ class AutomationWorker {
       const advancing = await this.isVideoActuallyAdvancing(allFrames);
       if (advancing) {
         const t = await this.readVideoTime(this.getFrames());
-        this.log(`▶️ คลิปวิดีโอเริ่มเล่นแล้ว (เวลาเดิน ${t ? t.cur.toFixed(1) : '?'}s)...`);
+        this.log(`▶️ คลิปวิดีโอเริ่มเล่นแล้ว (ตำแหน่ง ${t ? t.cur.toFixed(1) : '?'}s)...`);
         videoConfirmedPlaying = true;
         break;
       }
@@ -1317,8 +1329,11 @@ class AutomationWorker {
     let lastSeekAt = started;
     let reseekCount = 0;
     let last = null;
+    let lastMovement = started;
 
     while (!this.shouldStop && Date.now() - started < 28000) {
+      const liveFrames = this.getFrames();
+      if (liveFrames.length) frames = liveFrames;
       let info = null;
       for (const f of frames) {
         info = await f.evaluate(() => {
@@ -1333,21 +1348,28 @@ class AutomationWorker {
         }).catch(() => null);
         if (info) break;
       }
-      if (!info) return last;
+      if (!info) {
+        await this.sleep(400);
+        continue;
+      }
+      if (!last || Math.abs(info.cur - last.cur) > 0.01) lastMovement = Date.now();
       last = info;
 
       if (info.ended || (!opts.requireEnded && Date.now() - tailStarted >= 3500 && info.cur >= info.dur * 0.97)) {
         return info;
       }
 
-      // If the player reverted playback before 85%, re-seek to the last N seconds
-      if (info.dur > seekMargin && info.cur < info.dur - seekMargin - 1 && reseekCount < 4 && Date.now() - lastSeekAt >= 2000) {
+      const reset = info.cur < info.dur - seekMargin - 1;
+      const stalled = Date.now() - lastMovement >= 5000;
+      if ((reset || stalled) && reseekCount < 4 && Date.now() - lastSeekAt >= 2000) {
+        if (stalled) this.log(`⏩ วิดีโอค้างที่ ${info.cur.toFixed(1)}/${info.dur.toFixed(1)} วินาที ลองเล่นช่วงท้ายใหม่`);
+        lastMovement = Date.now();
         reseekCount++;
         lastSeekAt = Date.now();
         tailStarted = Date.now();
         const seekTarget = Math.max(0, info.dur - seekMargin);
         const ratio = seekTarget / info.dur;
-        await this.clickVideoProgressBar(frames, playerBox, ratio);
+        if (reset || reseekCount > 1) await this.clickVideoProgressBar(frames, playerBox, ratio);
         await this.seekHtml5Video(frames, seekTarget);
       }
 
@@ -1388,6 +1410,7 @@ class AutomationWorker {
   }
 
   async handleQuiz(frame) {
+    this.lastQuizAllDone = false;
     this.setStatus('running', 'Solving Quiz');
     this.log(`📝 ตรวจพบแบบทดสอบ (Quiz) กำลังวิเคราะห์โจทย์...`);
 
@@ -1415,7 +1438,6 @@ class AutomationWorker {
     this.prepareQuestionTexts(problems, section);
 
     let allCompleted = true;
-    this.lastQuizAllDone = false;
     const completedMap = new Map();
     for (const p of problems) {
       if (!p.slots.length) {
@@ -1429,7 +1451,7 @@ class AutomationWorker {
     }
     if (allCompleted) {
       this.lastQuizAllDone = true;
-      this.log(`⏭️ [ข้ามทั้งแบบทดสอบ] แบบทดสอบทุกข้อในหน้านี้ได้คะแนนเต็ม/ทำเสร็จแล้ว (ติ๊กเขียว) ข้ามไปหน่วยถัดไปทันที...`);
+      this.log(`⏭️ [ข้ามทั้งแบบทดสอบ] แบบทดสอบทุกข้อในหน้านี้ส่งแล้วหรือช่องตอบถูกล็อก ข้ามไปหน่วยถัดไปทันที...`);
       problems.forEach(p => this.leftovers.delete(this.leftoverKey(p)));
       return;
     }
@@ -1486,7 +1508,12 @@ class AutomationWorker {
         await this.sleep(400);
       }
       if (isEn) {
-        await qSubmitBtn.click({ force: true }).catch(() => {});
+        try {
+          await qSubmitBtn.click({ force: true, timeout: 5000 });
+        } catch (error) {
+          this.log(`⚠️ [ข้อ ${qNo}] คลิก Submit ไม่สำเร็จ จะตรวจอีกครั้งเมื่อเปิดหน้าแบบฝึกใหม่`, 'warn');
+          continue;
+        }
         this.log(`📤 [ข้อ ${qNo}] กดปุ่ม Submit เรียบร้อย`);
         await this.sleep(Math.max(800, this.delays.clickDelay));
       } else {
@@ -1497,17 +1524,18 @@ class AutomationWorker {
     // Some quiz layouts have a single submit for the whole page instead of one per problem.
     if (anyAnswered && unsubmitted > 0) {
       const globalSubmit = await quizFrame.$('button.submit, button[data-value="Submit"], button:has-text("Submit"), button:has-text("ส่งคำตอบ")').catch(() => null);
-      if (globalSubmit && await globalSubmit.isEnabled().catch(() => false)) {
+      const outsideProblem = globalSubmit && await globalSubmit.evaluate(btn => !btn.closest('[data-tsubot-p]')).catch(() => false);
+      if (outsideProblem && await globalSubmit.isEnabled().catch(() => false)) {
         this.log(`📤 กำลังกดส่งคำตอบรวม (Global Submit)...`);
-        await globalSubmit.click().catch(() => {});
+        await globalSubmit.click({ timeout: 5000 }).catch(() => this.log('⚠️ คลิกส่งคำตอบรวมไม่สำเร็จ', 'warn'));
         await this.sleep(2500);
-        unsubmitted = 0;
       }
     }
     if (leftHere.length) {
       this.log(`📋 หน้านี้ยังค้าง ${leftHere.length} ข้อที่ไม่ได้ตอบ/ไม่ได้ส่ง (ไม่มีเฉลยที่ใช้ได้): ${leftHere.map(l => `ข้อ ${l.qNo} (${l.reason})`).join(', ')}`, 'warn');
-    } else if (unsubmitted === 0) {
-      this.lastQuizAllDone = true;
+    } else if (anyAnswered) {
+      // Only a subsequent read of grader state can confirm that the LMS received every click.
+      this.log('📋 กรอกคำตอบแล้ว จะตรวจสถานะอีกครั้งหากหน้า Course ยังไม่ขึ้นติ๊ก');
     }
   }
 
@@ -2443,8 +2471,8 @@ class AutomationWorker {
         const stuckQs = [...this.leftovers.values()].filter(l => (res.urls || new Set()).has(String(l.url).split('#')[0]));
         if (stuckQs.length) {
           givenUp.set(key, `แบบฝึกมี ${stuckQs.length} ข้อที่ไม่มีเฉลยที่ใช้ได้ (ไม่สุ่มตอบ/ไม่ส่ง)`);
-        } else if (didQuiz && this.lastQuizAllDone) {
-          givenUp.set(key, `ทำและส่งคำตอบครบทุกข้อในแบบทดสอบนี้แล้ว — เปิดทำแล้ว ${opens.get(key)} ครั้ง`);
+        } else if (kind === 'quiz' && didQuiz && this.lastQuizAllDone && quizTries.get(key) >= 2) {
+          givenUp.set(key, `ตรวจแบบทดสอบแล้ว ${opens.get(key)} ครั้ง แต่ Course tab ยังไม่ขึ้นติ๊ก`);
         } else if (kind === 'quiz' && !didQuiz) {
           notes.set(key, 'เปิดแล้วยังไม่พบช่องตอบแบบทดสอบ (ชีท/วิดีโอนำ) — จะเปิดใหม่');
           if ((opens.get(key) || 0) >= maxPasses) {

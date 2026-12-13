@@ -196,3 +196,31 @@ test('a video that never starts stays pending without seeking or advancing', asy
   assert.strictEqual(seek.mock.callCount(), 0);
   assert.strictEqual(next.mock.callCount(), 0);
 });
+
+test('a restored timestamp jumping to 778 seconds is not playback', async () => {
+  const worker = new AutomationWorker('restore', {}, () => {});
+  const samples = [{cur: 0}, {cur: 778, dur: 778}];
+  worker.readVideoTime = async () => samples.shift();
+  worker.sleep = async () => {};
+  assert.strictEqual(await worker.isVideoActuallyAdvancing([]), false);
+});
+
+test('a stalled tail recovers on the replacement frame and waits for ended', async t => {
+  const worker = new AutomationWorker('tail', {}, () => {});
+  let now = 0;
+  t.mock.method(Date, 'now', () => now);
+  worker.sleep = async ms => { now += ms; };
+  let recovered = false;
+  const frame = {
+    evaluate: async () => ({cur: recovered ? 778 : 769, dur: 778, ended: recovered})
+  };
+  worker.getFrames = () => now < 800 ? [] : [frame];
+  worker.seekHtml5Video = async (frames, target) => {
+    assert.strictEqual(frames[0], frame);
+    assert.strictEqual(target, 768);
+    assert.ok(now >= 5800);
+    recovered = true;
+  };
+  const result = await worker.waitForVideoCompletion([], {requireEnded: true});
+  assert.strictEqual(result.ended, true);
+});

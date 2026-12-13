@@ -102,3 +102,22 @@ test('TSUGE07272 Post-Test submits known option sets with no readable stem', asy
   assert.deepStrictEqual(checked, ['q9-3', 'q10-2', 'q30-2', 'q43-1', 'q63-2', 'q78-3', 'q91-1']);
   assert.strictEqual(submitted, 7);
 });
+
+test('a click alone does not close a quiz and a revisit only fills unacknowledged answers', async t => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.setContent(fixture('edx_quiz_en.html'));
+  const worker = new AutomationWorker('retry', { courseCode: 'TSUGE00152', speedMode: 'turbo' }, () => {});
+  worker.page = page;
+  worker.sleep = async () => {};
+  await worker.handleQuiz(page.mainFrame());
+  assert.strictEqual(worker.lastQuizAllDone, false);
+  assert.strictEqual(await page.evaluate(() => window.__submitted), 2);
+  await page.locator('.status').first().evaluate(el => el.className = 'status correct');
+  await worker.handleQuiz(page.mainFrame());
+  assert.strictEqual(await page.evaluate(() => window.__submitted), 3);
+  await page.locator('.problem').last().evaluate(el => el.append('You have used 1 of 3 attempts'));
+  await worker.handleQuiz(page.mainFrame());
+  assert.strictEqual(worker.lastQuizAllDone, true);
+  assert.strictEqual(await page.evaluate(() => window.__submitted), 3);
+});
