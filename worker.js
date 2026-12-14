@@ -2045,7 +2045,7 @@ class AutomationWorker {
     const sequence = this.sequentialIdFromUrl(this.page.url());
     const handoffs = [];
     const kinds = new Set();
-    let scanned = !targeted && pos.known;
+    let scanned = !targeted && pos.known && targets.length > 0;
     for (const index of targets) {
       if (this.shouldStop) {
         scanned = false;
@@ -2302,6 +2302,7 @@ class AutomationWorker {
     const jobs = [...queues];
     const inspectors = ['video', 'doc', 'quiz'].filter(kind => queues.has(kind));
     const itemKey = item => item.courseHref || item.href.split('#')[0];
+    const counts = new Map(jobs.map(([kind]) => [kind, 0]));
     const owners = new Map(jobs.map(([kind]) => [kind, new Set()]));
     const parked = new Set();
     let confirmed = new Set();
@@ -2319,6 +2320,10 @@ class AutomationWorker {
     };
     const schedule = snapshot => {
       assigned.clear();
+      for (const [kind, queue] of jobs) {
+        queue.length = 0;
+        counts.set(kind, 0);
+      }
       scannedTopics.clear();
       verifiedPass = false;
       const claimed = new Set(snapshot.items.filter(item => item.done).map(itemKey));
@@ -2350,13 +2355,13 @@ class AutomationWorker {
     let nextCheck = Date.now() + 20000;
     const outlineUrl = this.page.url();
     const pages = [this.page];
-    const counts = new Map(jobs.map(([kind]) => [kind, 0]));
     const roundStarts = new Map();
     const recheckedTabs = new Set();
     const report = () => {
       const step = jobs.map(([kind, items]) => {
         const keys = owners.get(kind);
-        const done = [...keys].filter(key => confirmed.has(key)).length;
+        const done = [...keys].filter(key => confirmed.has(key) ||
+          (verifiedPass && scannedTopics.has(key) && !scannedTopics.get(key).has(kind))).length;
         let state = 'working';
         if (counts.get(kind) >= items.length) {
           if (!parked.has(kind)) state = 'checking';
@@ -2528,7 +2533,8 @@ class AutomationWorker {
       }
     };
 
-    const maxPasses = this.outlineMaxPasses + 2;
+    let noProgress = 0;
+    let previousDone = confirmed.size;
     let started = false;
     try {
       for (let i = 1; i < jobs.length && !this.shouldStop; i++) {
@@ -2541,14 +2547,9 @@ class AutomationWorker {
         if (items.length) continue;
         await pages[index].goto(outlineUrl, { waitUntil: 'domcontentloaded', timeout: 15000 }).then(() => parked.add(kind)).catch(() => {});
       }
-      for (pass = 1; pass <= maxPasses && !this.shouldStop; pass++) {
+      for (pass = 1; !this.shouldStop; pass++) {
         recheckedTabs.clear();
         for (const [kind] of jobs) roundStarts.set(kind, counts.get(kind));
-        if (pass > this.outlineMaxPasses) {
-          this.log('Parallel ลองเก็บรายการที่ยังไม่ขึ้นติ๊กเพิ่มเติม รอบที่ ' + pass);
-          await this.sleep(3000);
-          if (this.shouldStop) return;
-        }
         report();
         for (const [kind] of jobs) startTab(kind);
         while (active.size) {
@@ -2574,8 +2575,10 @@ class AutomationWorker {
         }
         if (this.shouldStop) return;
         if (!snapshot) {
-          this.log('⚠️ อ่านรายการใน Course ได้ไม่ครบ คงแท็บไว้ให้ตรวจสอบ', 'warn');
-          break;
+          this.log('⚠️ อ่านรายการใน Course ได้ไม่ครบ จะโหลดใหม่อีกครั้งใน 15 วินาที', 'warn');
+          this.setStatus('running', 'Parallel retrying');
+          await this.sleep(15000);
+          continue;
         }
         outline = snapshot;
         verifiedPass = true;
@@ -2586,9 +2589,21 @@ class AutomationWorker {
         const checked = outline.items.filter(item => item.done);
         this.onOutline({ pass, total: outline.items.length, checked, open });
         if (!open.length) break;
-        if (pass < maxPasses && !schedule(outline)) break;
-        this.log('Parallel ยังไม่ขึ้นติ๊ก ' + open.length + ' รายการ ' +
-          (pass < maxPasses ? 'จะเปิดทำรายการค้างซ้ำ' : 'ระบบยังไม่ยืนยันหลังลองซ้ำ ' + pass + ' รอบ คงแท็บไว้ให้ตรวจสอบ'), 'warn');
+        const selectedWorkRemains = open.some(item => {
+          const kinds = scannedTopics.get(itemKey(item));
+          return !kinds || [...kinds].some(kind => queues.has(kind));
+        });
+        if (this.modes.size < 3 && !selectedWorkRemains) break;
+
+        noProgress = checked.length > previousDone ? 0 : noProgress + 1;
+        previousDone = checked.length;
+        const delay = Math.min(60000, 3000 * 2 ** Math.min(noProgress, 5));
+        this.log('Parallel ยังไม่ขึ้นติ๊ก ' + open.length + ' รายการ จะตรวจใหม่ใน ' + delay / 1000 + ' วินาที', 'warn');
+        for (const item of open) this.log('   • ยังไม่ขึ้นติ๊ก ' + item.section + ' › ' + item.name, 'warn');
+        if (this.leftovers.size) this.logQuizLeftovers();
+        this.setStatus('running', 'Parallel retrying');
+        await this.sleep(delay);
+        if (!this.shouldStop && !schedule(outline)) break;
       }
       const open = outline.items.filter(item => !item.done);
       for (const item of open) this.log('   • ยังไม่ขึ้นติ๊ก ' + item.section + ' › ' + item.name, 'warn');
@@ -2620,7 +2635,7 @@ class AutomationWorker {
       return false;
     }
     if (this.shouldStop) return true;
-    if (sweep.pages && (sweep.open.length || this.leftovers.size)) {
+    if (sweep.pages && sweep.open.length) {
       this.logQuizLeftovers();
       this.log('⚠️ ยังยืนยันงานไม่ครบ คงแท็บไว้ที่หน้า Course', 'warn');
       this.setStatus('pending', 'Parallel pending');
@@ -2636,14 +2651,18 @@ class AutomationWorker {
     let data = await readProgress();
     let verified = false;
     if (sweep.pages) {
-      for (let retry = 0; retry < 2 && !this.shouldStop && data?.completion !== 100; retry++) {
-        await this.sleep(3000);
+      for (let retry = 0; !this.shouldStop && data?.completion !== 100; retry++) {
+        const delay = Math.min(60000, 3000 * 2 ** Math.min(retry, 5));
+        this.log('Course ติ๊กครบแล้ว กำลังรอ Progress ยืนยัน 100% จะตรวจใหม่ใน ' + delay / 1000 + ' วินาที');
+        this.setStatus('running', 'Parallel progress');
+        await this.sleep(delay);
         if (this.shouldStop) return true;
         await this.page.reload({ waitUntil: 'domcontentloaded', timeout: 15000 }).catch(() => {});
         data = await readProgress();
       }
       if (this.shouldStop) return true;
       if (data?.completion === 100) {
+        this.leftovers.clear();
         await Promise.allSettled(sweep.pages.slice(1).map(page => page.close()));
         await this.page.bringToFront().catch(() => {});
         verified = true;

@@ -155,12 +155,16 @@ test('profile percentage follows confirmed course items while a topic changes ta
     }
     return {scanned: !item.courseHref, kinds: new Set(this.modes), handoffs: []};
   });
+  let rounds = 0;
+  worker.onOutline = () => { if (++rounds === 7) worker.shouldStop = true; };
+  worker.sleep = async () => {};
   await worker.outlineFirst();
+  assert.equal(rounds, 7);
   const updates = steps.filter(step => step.startsWith('Progress '));
   assert.equal(updates[0], 'Progress 25% (1/4)');
   assert.ok(updates.length >= 2 + worker.outlineMaxPasses);
   assert.ok(updates.slice(1).every(step => step === 'Progress 50% (2/4)'));
-  assert.ok(steps.includes('Parallel pending'));
+  assert.ok(steps.includes('Parallel retrying'));
   assert.ok(!steps.includes('Parallel closed'));
   assert.ok(steps.includes('Parallel แบบฝึก 1/1 done | เอกสาร 0/1 pending | วิดีโอ 0/1 pending'), steps.join('\n'));
 });
@@ -208,7 +212,7 @@ test('mixed video and document hand back the exact vertical and keep tabs for an
   assert.equal(page.url(), server.progressUrl);
 });
 
-for (const readings of [[99, 99, 99], [null, null, null], [99, 100]]) {
+for (const readings of [[99, 99, 99, 99, 100], [null, null, null], [99, 100]]) {
   test('parallel verifies Progress before closing helpers ' + JSON.stringify(readings), async () => {
     const outlineUrl = 'https://example.test/home';
     const progressUrl = 'https://example.test/progress';
@@ -229,7 +233,9 @@ for (const readings of [[99, 99, 99], [null, null, null], [99, 100]]) {
     worker.runParallelTabs = async () => ({
       readable: true, open: [], pages: [page, helper(), helper()], outlineUrl
     });
-    worker.sleep = async () => {};
+    worker.sleep = async () => {
+      if (checks === readings.length) worker.shouldStop = true;
+    };
     worker.openProgressPage = async () => {
       url = progressUrl;
       const completion = readings[checks++];
@@ -239,8 +245,8 @@ for (const readings of [[99, 99, 99], [null, null, null], [99, 100]]) {
     const verified = readings.includes(100);
     assert.equal(checks, readings.length);
     assert.deepEqual(closedAt, verified ? [100, 100] : []);
-    assert.equal(url, verified ? progressUrl : outlineUrl);
-    assert.equal(worker.status, verified ? 'completed' : 'pending');
+    assert.equal(url, progressUrl);
+    assert.equal(worker.status, verified ? 'completed' : 'running');
     assert.equal(events.at(-1), verified ? 'Parallel closed' : 'Parallel progress');
   });
 }
@@ -260,7 +266,7 @@ test('unchecked Course retry inspects an apparently green unit', async () => {
   assert.deepEqual(inspected, [true]);
 });
 
-test('parallel keeps working on an unchecked document after three passes', async t => {
+test('parallel keeps working on an unchecked document after the former five-pass limit', async t => {
   const worker = new Worker('retry-doc', { speedMode: 'parallel', modes: 'doc,video' });
   const makePage = () => {
     let url = 'https://example.test/home';
@@ -278,11 +284,11 @@ test('parallel keeps working on an unchecked document after three passes', async
   t.mock.method(Worker.prototype, 'openCourseOutline', async () => ({ items: [{ ...sheet }, video] }));
   t.mock.method(Worker.prototype, 'workOutlineItem', async function (item) {
     assert.equal(item.href, sheet.href);
-    sheet.done = ++visits === 4;
+    sheet.done = ++visits === 7;
     return { scanned: true, kinds: new Set(['doc']), handoffs: [] };
   });
   const sweep = await worker.runParallelTabs();
-  assert.equal(visits, 4);
+  assert.equal(visits, 7);
   assert.deepEqual(sweep.open, []);
 });
 
