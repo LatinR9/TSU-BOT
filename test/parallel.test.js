@@ -154,6 +154,47 @@ test('profile percentage follows confirmed course items while a topic changes ta
     return {outcomes: [...this.modes]};
   });
   await worker.runParallelTabs();
-  assert.deepEqual(steps.filter(step => step.startsWith('Progress ')), ['Progress 25% (1/4)', 'Progress 50% (2/4)']);
+  const updates = steps.filter(step => step.startsWith('Progress '));
+  assert.equal(updates[0], 'Progress 25% (1/4)');
+  assert.equal(updates.length, 2 + worker.outlineMaxPasses);
+  assert.ok(updates.slice(1).every(step => step === 'Progress 50% (2/4)'));
+  assert.ok(steps.includes('Parallel pending'));
+  assert.ok(!steps.includes('Parallel closed'));
   assert.ok(steps.includes('Parallel แบบฝึก 1/1 | เอกสาร 1/1 | วิดีโอ 2/2'));
+});
+
+test('mixed video and document hand back the exact vertical and keep tabs for an unchecked retry', async t => {
+  const section = 'บทที่ 1';
+  const courseCode = 'TSUGE000271';
+  const server = await startCourseServer({
+    courseCode, courseName: 'Parallel', outline: [section],
+    units: [
+      {id: 'intro', type: 'doc', section, title: '1.1 บทนำ', completeAfter: 2},
+      {id: 'clip', seq: 'mixed', type: 'video', section, title: '1.2 การเป็นผู้ประกอบการ', clip: 'clip180s.webm'},
+      {id: 'file', seq: 'mixed', type: 'doc', section, title: 'เอกสาร', docText: 'Notes'}
+    ]
+  });
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
+  t.after(async () => {
+    await browser.close();
+    await server.close();
+  });
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.goto(server.homeUrl);
+  const logs = [];
+  const tabsAtCheck = [];
+  const worker = new Worker('mixed', {
+    courseCode, speedMode: 'parallel',
+    onOutline: () => tabsAtCheck.push(context.pages().length)
+  }, (_, msg) => logs.push(msg));
+  worker.browserContext = context;
+  worker.page = page;
+  const result = await worker.runParallelTabs();
+  assert.deepEqual(result.open, [], logs.join('\n'));
+  assert.deepEqual(tabsAtCheck, [3, 3], logs.join('\n'));
+  assert.ok(logs.some(msg => msg.includes('[วิดีโอ] ส่งต่อให้แท็บเอกสาร › 1.2')), logs.join('\n'));
+  assert.equal(server.state.completeReports.clip, 1);
+  assert.equal(server.state.completeReports.file, 1);
+  assert.deepEqual(context.pages(), [page]);
 });

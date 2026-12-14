@@ -1210,6 +1210,7 @@ class AutomationWorker {
       allFrames = this.getFrames();
       if (!playerBox) playerBox = await locatePlayerBox(allFrames);
 
+      if (attempt === 1 && this.parallelTab) await this.page.bringToFront().catch(() => {});
       const state = await this.readVideoTime(allFrames);
       // A restored position at the end can finish before we take two samples.
       if (state && state.dur > 10 && state.cur >= state.dur - 2 && state.cur > 0) {
@@ -1370,6 +1371,9 @@ class AutomationWorker {
 
       const stalled = Date.now() - lastMovement >= 5000;
       if ((reset || stalled) && reseekCount < 4 && Date.now() - lastSeekAt >= 2000) {
+        if (stalled && this.parallelTab && reseekCount === 0) {
+          await this.page.bringToFront().catch(() => {});
+        }
         if (stalled) this.log(`⏩ วิดีโอค้างที่ ${info.cur.toFixed(1)}/${info.dur.toFixed(1)} วินาที ลองเล่นช่วงท้ายใหม่`);
         lastMovement = Date.now();
         reseekCount++;
@@ -2079,6 +2083,11 @@ class AutomationWorker {
       outcomes.push(this.lastUnitOutcome);
       urls.add(this.page.url().split('#')[0]);
       if (this.lastUnitOutcome === 'video-incomplete') break;
+      // Hand off the exact vertical before Next can move past it.
+      if (opts.parallel && this.lastUnitOutcome?.startsWith('skip:')) {
+        const handoff = { href: this.page.url(), index: pos.known ? pos.activeIndex : -1 };
+        return { outcomes, urls, endedOnDocument, handoff };
+      }
       if (this.lastUnitOutcome === 'quiz') {
         foundQuiz = true;
         // Quiz outline/Progress item is done; do not Next into the next chapter's videos.
@@ -2112,6 +2121,7 @@ class AutomationWorker {
             nextTodo.index,
             `⏭️ [ข้ามหน่วยสีเขียว] ข้ามหน่วยที่ ${skipped.join(', ')} (ขึ้นติ๊กสีเขียวแล้ว) → กดไปหน่วยที่ ${nextTodo.index + 1}/${pos.total} ทันที`
           );
+          if (!jumped && opts.parallel) break;
           if (jumped) {
             const afterSeq = this.sequentialIdFromUrl(this.page.url());
             if (startSeq && afterSeq && afterSeq !== startSeq) {
@@ -2121,6 +2131,12 @@ class AutomationWorker {
             continue;
           }
         }
+      }
+      if (opts.parallel && pos.known && pos.activeIndex >= 0 && !pos.isLast) {
+        // A delayed iframe refresh must not turn one Next into several clicks.
+        if (await this.clickSequenceTab(pos.activeIndex + 1, 'เปลี่ยนไปหน่วยย่อยถัดไปแล้ว')) continue;
+        this.log('⚠️ ยืนยันการเปลี่ยนหน่วยไม่ได้ จะตรวจหัวข้อนี้ใหม่จาก Course', 'warn');
+        break;
       }
       if (!(await this.advanceNextUnit())) break;
       const afterSeq = this.sequentialIdFromUrl(this.page.url());
@@ -2217,41 +2233,40 @@ class AutomationWorker {
     }
   }
 
-  // Split one outline snapshot across tabs. The normal sweep then handles mixed
-  // sections, failed navigations and any checks still missing.
+  // Keep the same tabs through handoffs and verification passes. Only a fresh
+  // Course snapshot can confirm completion, not the number of dequeued items.
   async runParallelTabs() {
-    const outline = await this.openCourseOutline();
+    let outline = await this.openCourseOutline();
     if (!outline || this.shouldStop) return;
     const labels = { quiz: 'แบบฝึก', doc: 'เอกสาร', video: 'วิดีโอ' };
     const queues = new Map(Object.keys(labels).filter(kind => this.modes.has(kind)).map(kind => [kind, []]));
-    const itemKey = item => this.seqIdFromHref(item.href) || item.href.split('#')[0];
-    const claimed = new Set(outline.items.filter(item => item.done).map(itemKey));
-    // Topic titles often omit the media type. Distribute discovery across the
-    // selected content tabs and route mismatches after inspecting the live unit.
+    const jobs = [...queues];
     const inspectors = ['video', 'doc'].filter(kind => queues.has(kind));
-    let unknown = 0;
-    const assigned = new Map();
+    const itemKey = item => this.seqIdFromHref(item.href) || item.href.split('#')[0];
+    const assigned = new Set();
     const enqueue = (kind, item) => {
-      const key = itemKey(item);
-      if (!queues.has(kind) || assigned.get(key)?.has(kind)) return;
-      if (!assigned.has(key)) assigned.set(key, new Set());
-      assigned.get(key).add(kind);
+      const key = [kind, item.href, item.unitIndex ?? -1].join('|');
+      if (!queues.has(kind) || assigned.has(key)) return false;
+      assigned.add(key);
       queues.get(kind).push(item);
+      return true;
     };
-    for (const item of outline.items) {
-      const key = itemKey(item);
-      if (claimed.has(key)) continue;
-      claimed.add(key);
-      const kind = this.outlineItemKind(item);
-      if (kind) enqueue(kind, item);
-      else if (inspectors.length) enqueue(inspectors[unknown++ % inspectors.length], item);
-    }
-    if (unknown) this.log('Parallel พบ ' + unknown + ' หัวข้อที่ไม่ระบุประเภท จะเปิดตรวจเนื้อหาจริงและส่งต่อให้แท็บที่ตรงกัน');
-    const jobs = [...queues].filter(([, items]) => items.length || unknown > 0);
-    if (jobs.length < 2) {
-      this.log('Parallel มีงานที่แยกได้ไม่ถึงสองประเภท จะตรวจรายการในแท็บเดิม');
-      return;
-    }
+    const schedule = snapshot => {
+      assigned.clear();
+      const claimed = new Set(snapshot.items.filter(item => item.done).map(itemKey));
+      let unknown = 0;
+      for (const item of snapshot.items) {
+        const key = itemKey(item);
+        if (claimed.has(key)) continue;
+        claimed.add(key);
+        const kind = this.outlineItemKind(item);
+        if (kind) enqueue(kind, item);
+        else if (inspectors.length) enqueue(inspectors[unknown++ % inspectors.length], item);
+      }
+      if (unknown) this.log('Parallel พบ ' + unknown + ' หัวข้อที่ไม่ระบุประเภท จะเปิดตรวจเนื้อหาจริงและส่งต่อให้แท็บที่ตรงกัน');
+      return assigned.size;
+    };
+    if (!schedule(outline)) return;
 
     // The profile percentage comes from course checkmarks. A routed topic can
     // appear in two tab queues, so adding the tab counts would double-count it.
@@ -2273,6 +2288,17 @@ class AutomationWorker {
       this.setStatus('running', 'Parallel ' + step);
       this.log('Parallel ตรวจแล้ว ' + step);
     };
+    const active = new Map();
+    const startTab = kind => {
+      if (active.has(kind) || this.shouldStop) return;
+      const index = jobs.findIndex(([task]) => task === kind);
+      if (pages[index].isClosed() || counts.get(kind) >= queues.get(kind).length) return;
+      const task = Promise.resolve().then(() => runTab(jobs[index], index)).catch(err => {
+        counts.set(kind, queues.get(kind).length);
+        if (!this.shouldStop) this.log('Parallel ' + err.message, 'warn');
+      }).finally(() => active.delete(kind));
+      active.set(kind, task);
+    };
     const runTab = async ([kind, items], index) => {
       const label = labels[kind];
       const child = new AutomationWorker(this.id, {
@@ -2281,6 +2307,7 @@ class AutomationWorker {
       child.page = pages[index];
       child.browserContext = this.browserContext;
       child.courseId = this.courseId;
+      child.parallelTab = kind;
       if (kind === 'quiz') child.leftovers = this.leftovers;
       // Read the profile controls live, including stops requested by browser reset.
       Object.defineProperties(child, {
@@ -2297,9 +2324,16 @@ class AutomationWorker {
           for (const outcome of result.outcomes) {
             if (!outcome?.startsWith('skip:')) continue;
             const target = outcome.slice(5);
-            if (!queues.has(target) || assigned.get(itemKey(item)).has(target)) continue;
+            const unit = result.handoff;
+            const next = unit ? { ...item, href: unit.href, unitIndex: unit.index } : item;
+            if (!enqueue(target, next)) continue;
             child.log('ส่งต่อให้แท็บ' + labels[target] + ' › ' + item.name);
-            enqueue(target, item);
+            startTab(target);
+          }
+          // An idle sender must leave the handed-off unit. Otherwise its player
+          // or document timer can keep reporting activity alongside the receiver.
+          if (result.handoff && counts.get(kind) + 1 === items.length && !child.shouldStop) {
+            await child.page.goto(outlineUrl, { waitUntil: 'domcontentloaded', timeout: 15000 });
           }
         } catch (err) {
           if (!this.shouldStop) child.log('จะตรวจรายการนี้อีกครั้ง ' + err.message, 'warn');
@@ -2322,31 +2356,69 @@ class AutomationWorker {
       }
     };
 
+    let verified = false;
+    let started = false;
     try {
       for (let i = 1; i < jobs.length && !this.shouldStop; i++) {
         pages.push(await this.browserContext.newPage());
       }
       if (this.shouldStop) return;
+      started = true;
       this.log('Parallel เปิด ' + jobs.length + ' แท็บในโปรไฟล์เดียว ' + jobs.map(([kind]) => labels[kind]).join(' / '));
-      report();
-      // A tab may finish before a sibling discovers more work for it.
-      for (let round = 0; round < jobs.length && !this.shouldStop; round++) {
-        const results = await Promise.allSettled(jobs.map(runTab));
-        for (const result of results) {
-          if (result.status === 'rejected' && !this.shouldStop) this.log('Parallel ' + result.reason.message, 'warn');
+      for (let pass = 1; pass <= this.outlineMaxPasses && !this.shouldStop; pass++) {
+        report();
+        for (const [kind] of jobs) startTab(kind);
+        while (active.size) {
+          await Promise.allSettled([...active.values()]);
+          // Include handoffs that arrived while a drained tab was settling.
+          for (const [kind] of jobs) startTab(kind);
         }
-        if (jobs.every(([kind, items]) => counts.get(kind) >= items.length)) break;
+        if (this.isPaused) await this.sleep(1);
+        if (this.shouldStop) return;
+        this.log('Parallel ตรวจหน้า Course หลังรอบที่ ' + pass);
+        if (this.page.isClosed()) this.page = pages[0] = await this.browserContext.newPage();
+        let snapshot = null;
+        for (let attempt = 0; attempt < 2 && !snapshot && !this.shouldStop; attempt++) {
+          try {
+            await this.page.goto(outlineUrl, { timeout: 30000, waitUntil: 'domcontentloaded' });
+            const fresh = await this.openCourseOutline();
+            if (fresh && outline.items.every(item => fresh.items.some(row => itemKey(row) === itemKey(item)))) {
+              snapshot = fresh;
+            }
+          } catch (err) {
+            if (!this.shouldStop) this.log('อ่านหน้า Course ไม่สำเร็จ ' + err.message, 'warn');
+          }
+        }
+        if (this.shouldStop) return;
+        if (!snapshot) {
+          this.log('⚠️ อ่านรายการใน Course ได้ไม่ครบ คงแท็บไว้ให้ตรวจสอบ', 'warn');
+          break;
+        }
+        outline = snapshot;
+        reportCourse(outline);
+        const open = outline.items.filter(item => !item.done);
+        const checked = outline.items.filter(item => item.done);
+        this.onOutline({ pass, total: outline.items.length, checked, open });
+        if (!open.length || !schedule(outline)) {
+          verified = true;
+          break;
+        }
+        this.log('Parallel ยังไม่ขึ้นติ๊ก ' + open.length + ' รายการ ' +
+          (pass < this.outlineMaxPasses ? 'จะตรวจซ้ำในแท็บเดิม' : 'ครบจำนวนรอบแล้ว คงแท็บไว้ให้ตรวจสอบ'), 'warn');
       }
+      if (!verified && !this.shouldStop) this.setStatus('running', 'Parallel pending');
+      const open = outline.items.filter(item => !item.done);
+      for (const item of open) this.log('   • ยังไม่ขึ้นติ๊ก ' + item.section + ' › ' + item.name, 'warn');
+      return { readable: true, open };
     } catch (err) {
+      if (started) throw err;
       if (!this.shouldStop) this.log('เปิดแท็บเพิ่มไม่ได้ จะทำต่อในแท็บเดิม ' + err.message, 'warn');
     } finally {
-      await Promise.allSettled(pages.slice(1).map(page => page.close()));
-      if (!this.shouldStop) this.setStatus('running', 'Parallel closed');
+      if (verified || this.shouldStop || !started) {
+        await Promise.allSettled(pages.slice(1).map(page => page.close()));
+        if (!this.shouldStop) this.setStatus('running', 'Parallel closed');
+      }
     }
-    if (this.shouldStop) return;
-    if (this.page.isClosed()) this.page = await this.browserContext.newPage();
-    this.log('Parallel กำลังตรวจรายการที่ยังไม่ขึ้นติ๊กในหน้า Course');
-    await this.page.goto(outlineUrl, { timeout: 60000 }).catch(e => this.log(e.message, 'warn'));
   }
 
   // Primary flow: the Course tab outline decides what to work on; Progress is opened only at the very
@@ -2354,11 +2426,12 @@ class AutomationWorker {
   // caller falls back to the Progress-driven run.
   async outlineFirst() {
     this.outlineFirstDone = true;
+    let sweep;
     if (this.speedMode === 'parallel' && this.modes.size > 1) {
-      await this.runParallelTabs();
+      sweep = await this.runParallelTabs();
       if (this.shouldStop) return true;
     }
-    const sweep = await this.courseOutlineSweep(null);
+    if (!sweep) sweep = await this.courseOutlineSweep(null);
     if (!sweep.readable) {
       this.outlineUnreadable = true;
       this.log(`↩️ อ่านแท็บ Course ไม่ได้ — ใช้วิธีเดิม (หน้า Progress + เรียนตามลำดับบทเรียน)`, 'warn');
@@ -2677,16 +2750,24 @@ class AutomationWorker {
       await link.click().catch(() => {});
       await this.page.waitForURL(u => !/\/home(?:[/?#]|$)/.test(String(u)), { timeout: 15000 }).catch(() => {});
     } else {
-      await this.page.goto(item.href, { timeout: 60000 }).catch(e => {
+      const navigation = opts.parallel ? { timeout: 20000, waitUntil: 'domcontentloaded' } : { timeout: 60000 };
+      await this.page.goto(item.href, navigation).catch(e => {
         if (opts.parallel) throw e;
         this.log(`Nav warning: ${e.message}`, 'warn');
       });
     }
     await this.page.waitForLoadState('domcontentloaded', { timeout: 15000 }).catch(() => {});
     await this.waitForTargetSequence(item.href, item.section);
-    const res = await this.workSequence({ expectQuiz: !!opts.expectQuiz, href: item.href });
+    if (opts.parallel && item.unitIndex >= 0) {
+      const position = await this.getSequencePosition();
+      if (position.known && position.activeIndex !== item.unitIndex &&
+          !await this.clickSequenceTab(item.unitIndex, 'เปิดหน่วยย่อยที่ได้รับจากแท็บอื่น')) {
+        throw new Error('เปิดหน่วยย่อยที่ส่งต่อไม่ได้');
+      }
+    }
+    const res = await this.workSequence({ expectQuiz: !!opts.expectQuiz, href: item.href, parallel: opts.parallel });
     // Let completion events (video 95%, viewed HTML) reach the server before re-reading the outline.
-    if (!res.endedOnDocument) await this.sleep(1500);
+    if (!res.endedOnDocument && !res.handoff) await this.sleep(1500);
     return res;
   }
 

@@ -282,7 +282,7 @@ namespace TSUBotDesktop
         private Process loginProcess;
         private volatile bool resetInProgress = false;
         private int browserResetGeneration;
-        private const string APP_VERSION = "1.3.29";
+        private const string APP_VERSION = "1.3.30";
         // Must match USER_DATA_DIR in worker.js / cli_worker.js / server.js (Playwright persistent profile).
         private const string PROFILE_DIR = "user_profile";
         private const string PROFILES_ROOT_DIR = "user_profiles";
@@ -2497,10 +2497,10 @@ namespace TSUBotDesktop
             }
             List<ListViewItem> rows;
             parallelRows.TryGetValue(workerId, out rows);
-            if (step == "closed")
+            if (step == "closed" || step == "pending")
             {
                 if (rows != null)
-                    foreach (var row in rows) row.SubItems[4].Text = "จบรอบ Parallel";
+                    foreach (var row in rows) row.SubItems[4].Text = step == "closed" ? "จบรอบ Parallel" : "ตรวจครบตามรอบ ยังมีงานค้าง";
                 return;
             }
             var counts = Regex.Matches(step, @"(แบบฝึก|เอกสาร|วิดีโอ) (\d+)/(\d+)");
