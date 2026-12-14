@@ -416,6 +416,24 @@ test('TSUGE03131 keeps section-specific answers and resolves identical labels us
   assert.equal(db.decideResponse({ ...distance, section: post }).choiceText, '5 กิโลเมตร');
 });
 
+test('TSUGE03131 matches the photographed truncated option for the barefoot training question', () => {
+  const courseCode = 'TSUGE03131';
+  const texts = ['ข้อใดกล่าวได้ถูกต้องเกี่ยวกับวิธีการฝึกเดิน - วิ่ง เท้าเปล่าที่ถูกวิธี'];
+  const brokenChoice = 'การออกตัวควรทิ้งน้ำหนักตัวไ8/div>';
+  const choices = [
+    'การก้าวเท้าควรยกเท้าสูง ลำตัวตรงทิ้งน้ำหนักไปด้านหลัง',
+    'ถูกทุกข้อ',
+    'การฝึกแกว่งแขนควรแกว่งให้พอดีและช้าก้าวขาตาม',
+    'การฝึกการยกเท้าต้องยกเท้าพร้อมกันและวางส้นเท้าลงก่อน',
+    brokenChoice
+  ];
+  for (const heading of ['บทที่ 4 แบบทดสอบ', 'Post-Test']) {
+    const section = db.resolveSection(courseCode, heading);
+    assert.equal(db.decideResponse({ courseCode, section, texts, choices }).choiceText, brokenChoice);
+    assert.equal(db.decideResponse({ courseCode, section, texts, choices: choices.slice(0, 4) }).action, 'skip');
+  }
+});
+
 test('TSUGE03211 resolves individual decimal quiz topics and Final Exam', () => {
   const course = db.courses.find(c => c.course_code === 'TSUGE03211');
   const post = 'แบบทดสอบหลังเรียน (Post-Test)';
