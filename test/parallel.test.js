@@ -47,7 +47,7 @@ test('parallel uses three tabs in one session, closes helpers and checks progres
   }
   assert.deepEqual(context.pages(), [page]);
   assert.equal(summaries.length, 1);
-  assert.equal(server.state.attempts.q1, 1);
+  assert.equal(server.state.attempts.q1, 1, logs.join('\n'));
   assert.equal(server.progressData().completion, 100, logs.join('\n'));
 });
 
@@ -72,6 +72,7 @@ test('parallel respects selected modes, skips duplicates, and propagates pause a
     children.push(this);
     if (children.length === 2) bothStarted();
     await started;
+    return { outcomes: [] };
   });
   worker.pause();
   const run = worker.runParallelTabs();
@@ -84,4 +85,41 @@ test('parallel respects selected modes, skips duplicates, and propagates pause a
   assert.deepEqual(children.map(child => [...child.modes]), [['quiz'], ['doc']]);
   assert.ok(children.every(child => child.shouldStop));
   assert.equal(closed, 1);
+});
+
+test('TSUGE000271 opens three tabs when only quizzes have recognizable titles', async t => {
+  const section = 'บทที่ 1 :การเป็นผู้ประกอบการ';
+  const courseCode = 'TSUGE000271';
+  const server = await startCourseServer({
+    courseCode, courseName: 'การเป็นผู้ประกอบการ', outline: ['แนะนำวิชา', section],
+    units: [
+      { id: 'pre', type: 'quiz', section: 'แนะนำวิชา', title: 'แบบทดสอบก่อนเรียน (Pre-Test)', pretest: true,
+        problems: [{ id: 'q1', stem: 'ขั้นตอนแรกของแนวคิด Design Thinking เริ่มต้นด้วย', choices: ['A', 'B'], answer: 0 }] },
+      { id: 'notes', type: 'doc', section, title: '1.1 การเป็นผู้ประกอบการ', docText: 'Business' },
+      { id: 'movie', type: 'video', section, title: '1.2ประเมินความเป็นผู้ประกอบการในตัวเอง', clip: 'clip180s.webm' }
+    ]
+  });
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
+  t.after(async () => {
+    await browser.close();
+    await server.close();
+  });
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.goto(server.homeUrl);
+  const logs = [];
+  const worker = new Worker('test', { courseCode, speedMode: 'parallel' }, (_, msg) => logs.push(msg));
+  worker.browserContext = context;
+  worker.page = page;
+  let tabsAtQuiz = 0;
+  context.on('request', req => {
+    if (req.url().includes('type@vertical+block@pre')) tabsAtQuiz = context.pages().length;
+  });
+  await worker.runParallelTabs();
+  assert.equal(tabsAtQuiz, 3, logs.join('\n'));
+  assert.ok(logs.some(msg => msg.includes('ส่งต่อให้แท็บวิดีโอ')), logs.join('\n'));
+  assert.ok(logs.some(msg => msg.includes('ส่งต่อให้แท็บเอกสาร')), logs.join('\n'));
+  assert.equal(server.state.attempts.q1, 1, logs.join('\n'));
+  assert.equal(server.progressData().completion, 100, logs.join('\n'));
+  assert.deepEqual(context.pages(), [page]);
 });

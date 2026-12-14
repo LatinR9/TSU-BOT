@@ -2218,7 +2218,7 @@ class AutomationWorker {
   }
 
   // Split one outline snapshot across tabs. The normal sweep then handles mixed
-  // sections, unknown titles, failed navigations and any checks still missing.
+  // sections, failed navigations and any checks still missing.
   async runParallelTabs() {
     const outline = await this.openCourseOutline();
     if (!outline || this.shouldStop) return;
@@ -2226,14 +2226,28 @@ class AutomationWorker {
     const queues = new Map(Object.keys(labels).filter(kind => this.modes.has(kind)).map(kind => [kind, []]));
     const itemKey = item => this.seqIdFromHref(item.href) || item.href.split('#')[0];
     const claimed = new Set(outline.items.filter(item => item.done).map(itemKey));
-    for (const item of outline.items) {
-      const queue = queues.get(this.outlineItemKind(item));
+    // Topic titles often omit the media type. Distribute discovery across the
+    // selected content tabs and route mismatches after inspecting the live unit.
+    const inspectors = ['video', 'doc'].filter(kind => queues.has(kind));
+    let unknown = 0;
+    const assigned = new Map();
+    const enqueue = (kind, item) => {
       const key = itemKey(item);
-      if (!queue || claimed.has(key)) continue;
+      if (!queues.has(kind) || assigned.get(key)?.has(kind)) return;
+      if (!assigned.has(key)) assigned.set(key, new Set());
+      assigned.get(key).add(kind);
+      queues.get(kind).push(item);
+    };
+    for (const item of outline.items) {
+      const key = itemKey(item);
+      if (claimed.has(key)) continue;
       claimed.add(key);
-      queue.push(item);
+      const kind = this.outlineItemKind(item);
+      if (kind) enqueue(kind, item);
+      else if (inspectors.length) enqueue(inspectors[unknown++ % inspectors.length], item);
     }
-    const jobs = [...queues].filter(([, items]) => items.length);
+    if (unknown) this.log('Parallel พบ ' + unknown + ' หัวข้อที่ไม่ระบุประเภท จะเปิดตรวจเนื้อหาจริงและส่งต่อให้แท็บที่ตรงกัน');
+    const jobs = [...queues].filter(([, items]) => items.length || unknown > 0);
     if (jobs.length < 2) {
       this.log('Parallel มีงานที่แยกได้ไม่ถึงสองประเภท จะตรวจรายการในแท็บเดิม');
       return;
@@ -2262,17 +2276,25 @@ class AutomationWorker {
         shouldStop: { get: () => this.shouldStop || child.page.isClosed() },
         isPaused: { get: () => this.isPaused }
       });
-      for (const item of items) {
+      while (counts.get(kind) < items.length) {
+        const item = items[counts.get(kind)];
         if (child.isPaused) await child.sleep(1);
         if (child.shouldStop) break;
         child.log('เปิด ' + item.section + ' › ' + item.name);
         try {
-          await child.workOutlineItem(item, { direct: true, expectQuiz: kind === 'quiz', parallel: true });
-          counts.set(kind, counts.get(kind) + 1);
-          report();
+          const result = await child.workOutlineItem(item, { direct: true, expectQuiz: kind === 'quiz', parallel: true });
+          for (const outcome of result.outcomes) {
+            if (!outcome?.startsWith('skip:')) continue;
+            const target = outcome.slice(5);
+            if (!queues.has(target) || assigned.get(itemKey(item)).has(target)) continue;
+            child.log('ส่งต่อให้แท็บ' + labels[target] + ' › ' + item.name);
+            enqueue(target, item);
+          }
         } catch (err) {
           if (!this.shouldStop) child.log('จะตรวจรายการนี้อีกครั้ง ' + err.message, 'warn');
         }
+        counts.set(kind, counts.get(kind) + 1);
+        report();
       }
     };
 
@@ -2283,9 +2305,13 @@ class AutomationWorker {
       if (this.shouldStop) return;
       this.log('Parallel เปิด ' + jobs.length + ' แท็บในโปรไฟล์เดียว ' + jobs.map(([kind]) => labels[kind]).join(' / '));
       report();
-      const results = await Promise.allSettled(jobs.map(runTab));
-      for (const result of results) {
-        if (result.status === 'rejected' && !this.shouldStop) this.log('Parallel ' + result.reason.message, 'warn');
+      // A tab may finish before a sibling discovers more work for it.
+      for (let round = 0; round < jobs.length && !this.shouldStop; round++) {
+        const results = await Promise.allSettled(jobs.map(runTab));
+        for (const result of results) {
+          if (result.status === 'rejected' && !this.shouldStop) this.log('Parallel ' + result.reason.message, 'warn');
+        }
+        if (jobs.every(([kind, items]) => counts.get(kind) >= items.length)) break;
       }
     } catch (err) {
       if (!this.shouldStop) this.log('เปิดแท็บเพิ่มไม่ได้ จะทำต่อในแท็บเดิม ' + err.message, 'warn');
