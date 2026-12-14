@@ -2351,6 +2351,8 @@ class AutomationWorker {
     const outlineUrl = this.page.url();
     const pages = [this.page];
     const counts = new Map(jobs.map(([kind]) => [kind, 0]));
+    const roundStarts = new Map();
+    const recheckedTabs = new Set();
     const report = () => {
       const step = jobs.map(([kind, items]) => {
         const keys = owners.get(kind);
@@ -2453,7 +2455,7 @@ class AutomationWorker {
                 if (snapshot?.items.some(row => itemKey(row) === itemKey(item) && row.done === true)) break;
               }
               result = await watch(() => child.workOutlineItem(item, {
-                direct: true, parallel: true, retry: pass > 1 || attempt > 0
+                direct: true, parallel: true, retry: item.localRecheck || pass > 1 || attempt > 0
               }));
               if (attempt || !result.outcomes?.includes('video-incomplete')) break;
               child.log('วิดีโอเล่นไม่สำเร็จ จะโหลดบทเรียนใหม่แล้วลองอีกครั้ง', 'warn');
@@ -2486,14 +2488,30 @@ class AutomationWorker {
         }
         counts.set(kind, counts.get(kind) + 1);
         report();
-        // Park idle tabs on Course, even while siblings are still working.
+        // Once a tab drains its queue, refresh Course and retry its own
+        // unfinished work while another tab is still processing.
         const idle = counts.get(kind) >= items.length;
         if (!child.shouldStop && (idle || Date.now() >= nextCheck)) {
           nextCheck = Date.now() + 20000;
           try {
             const snapshot = await watch(idle ? refreshOutline : () => child.openCourseOutline());
             if (snapshot && outline.items.every(item => snapshot.items.some(row => itemKey(row) === itemKey(item)))) {
-              if (idle) parked.add(kind);
+              if (idle && counts.get(kind) >= items.length) {
+                parked.add(kind);
+                const siblingWorking = jobs.some(([other, queue]) =>
+                  other !== kind && counts.get(other) < queue.length);
+                if (siblingWorking && !recheckedTabs.has(kind) && !child.shouldStop) {
+                  recheckedTabs.add(kind);
+                  const unchecked = new Set(snapshot.items.filter(row => row.done !== true).map(itemKey));
+                  const remaining = items.slice(roundStarts.get(kind)).filter(candidate =>
+                    unchecked.has(itemKey(candidate)) && owners.get(kind).has(itemKey(candidate)));
+                  if (remaining.length) {
+                    child.log('ตรวจ Course ใหม่ พบงานของแท็บตัวเองค้าง จะลองทำซ้ำ ' + remaining.length + ' รายการ');
+                    items.push(...remaining.map(candidate => ({ ...candidate, localRecheck: true })));
+                    parked.delete(kind);
+                  }
+                }
+              }
               reportCourse(snapshot);
               report();
             }
@@ -2524,6 +2542,8 @@ class AutomationWorker {
         await pages[index].goto(outlineUrl, { waitUntil: 'domcontentloaded', timeout: 15000 }).then(() => parked.add(kind)).catch(() => {});
       }
       for (pass = 1; pass <= maxPasses && !this.shouldStop; pass++) {
+        recheckedTabs.clear();
+        for (const [kind] of jobs) roundStarts.set(kind, counts.get(kind));
         if (pass > this.outlineMaxPasses) {
           this.log('Parallel ลองเก็บรายการที่ยังไม่ขึ้นติ๊กเพิ่มเติม รอบที่ ' + pass);
           await this.sleep(3000);

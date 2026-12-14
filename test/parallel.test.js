@@ -196,7 +196,9 @@ test('mixed video and document hand back the exact vertical and keep tabs for an
   worker.page = page;
   await worker.outlineFirst();
   assert.equal(server.progressData().completion, 100, logs.join('\n'));
-  assert.deepEqual(tabsAtCheck, [3, 3], logs.join('\n'));
+  assert.ok(tabsAtCheck.length, logs.join('\n'));
+  assert.ok(tabsAtCheck.every(count => count === 3), logs.join('\n'));
+  assert.equal(server.state.completeReports.intro, 2, logs.join('\n'));
   assert.ok(logs.some(msg => msg.includes('[วิดีโอ] ส่งต่อให้แท็บเอกสาร › 1.2')), logs.join('\n'));
   assert.equal(server.state.completeReports.clip, 1);
   assert.equal(server.state.completeReports.file, 1);
@@ -356,3 +358,40 @@ for (const failure of ['stalled', 'video-incomplete', 'TimeoutError']) {
     assert.deepEqual(sweep.pages, [pages[0], recoveredPage]);
   });
 }
+
+test('quiz and document tabs recheck their own unfinished work while the video tab is busy', async t => {
+  const worker = new Worker('independent-recheck', { speedMode: 'parallel', parallelIdleMs: 300 });
+  const makePage = () => ({
+    url: () => 'https://example.test/home', isClosed: () => false,
+    goto: async () => {}, close: async () => {}
+  });
+  worker.page = makePage();
+  worker.browserContext = { newPage: async () => makePage() };
+  const items = ['Quiz', 'Sheet', 'Video'].map(name => ({
+    name, href: 'https://example.test/' + name, done: false
+  }));
+  const visits = [];
+  let releaseVideo;
+  const waitingForRechecks = new Promise(resolve => { releaseVideo = resolve; });
+  t.mock.method(Worker.prototype, 'openCourseOutline', async () => ({ items }));
+  t.mock.method(Worker.prototype, 'workOutlineItem', async function (item, options) {
+    visits.push([item.name, !!options.retry]);
+    const row = items.find(candidate => candidate.href === item.href);
+    if (item.name === 'Video') {
+      await waitingForRechecks;
+      row.done = true;
+    } else if (options.retry) {
+      row.done = true;
+      if (items[0].done && items[1].done) releaseVideo();
+    }
+    return { handoffs: [] };
+  });
+  const passes = [];
+  worker.onOutline = snapshot => passes.push(snapshot.pass);
+  const sweep = await worker.runParallelTabs();
+  assert.deepEqual(sweep.open, []);
+  assert.deepEqual(passes, [1]);
+  assert.deepEqual(visits.filter(([name]) => name === 'Quiz'), [['Quiz', false], ['Quiz', true]]);
+  assert.deepEqual(visits.filter(([name]) => name === 'Sheet'), [['Sheet', false], ['Sheet', true]]);
+  assert.deepEqual(visits.filter(([name]) => name === 'Video'), [['Video', false]]);
+});
