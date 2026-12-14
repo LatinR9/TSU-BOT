@@ -2253,6 +2253,17 @@ class AutomationWorker {
       return;
     }
 
+    // The profile percentage comes from course checkmarks. A routed topic can
+    // appear in two tab queues, so adding the tab counts would double-count it.
+    const reportCourse = snapshot => {
+      const total = snapshot.items.length;
+      const done = snapshot.items.filter(item => item.done === true).length;
+      if (total && !this.shouldStop && !this.isPaused) {
+        this.setStatus('running', 'Progress ' + Math.round(done * 100 / total) + '% (' + done + '/' + total + ')');
+      }
+    };
+    reportCourse(outline);
+    let nextCheck = Date.now() + 20000;
     const outlineUrl = this.page.url();
     const pages = [this.page];
     const counts = new Map(jobs.map(([kind]) => [kind, 0]));
@@ -2295,6 +2306,19 @@ class AutomationWorker {
         }
         counts.set(kind, counts.get(kind) + 1);
         report();
+        // Reuse a tab between items, keeping all active units undisturbed.
+        if (!child.shouldStop && !child.isPaused && Date.now() >= nextCheck &&
+            jobs.some(([task, queue]) => counts.get(task) < queue.length)) {
+          nextCheck = Infinity;
+          try {
+            const snapshot = await child.openCourseOutline();
+            if (snapshot) reportCourse(snapshot);
+          } catch (err) {
+            if (!child.shouldStop) child.log('ตรวจความคืบหน้าไม่ได้ ' + err.message, 'warn');
+          } finally {
+            nextCheck = Date.now() + 20000;
+          }
+        }
       }
     };
 
@@ -2317,6 +2341,7 @@ class AutomationWorker {
       if (!this.shouldStop) this.log('เปิดแท็บเพิ่มไม่ได้ จะทำต่อในแท็บเดิม ' + err.message, 'warn');
     } finally {
       await Promise.allSettled(pages.slice(1).map(page => page.close()));
+      if (!this.shouldStop) this.setStatus('running', 'Parallel closed');
     }
     if (this.shouldStop) return;
     if (this.page.isClosed()) this.page = await this.browserContext.newPage();

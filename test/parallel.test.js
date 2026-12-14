@@ -35,8 +35,9 @@ test('parallel uses three tabs in one session, closes helpers and checks progres
   });
   const logs = [];
   const summaries = [];
+  const steps = [];
   const worker = new Worker('test', { courseCode, speedMode: 'parallel', onProgress: s => summaries.push(s) },
-    (_, msg) => logs.push(msg));
+    (_, msg) => logs.push(msg), (_, status) => steps.push(status.step));
   worker.page = page;
   worker.browserContext = context;
   assert.equal(await worker.outlineFirst(), true);
@@ -47,6 +48,11 @@ test('parallel uses three tabs in one session, closes helpers and checks progres
   }
   assert.deepEqual(context.pages(), [page]);
   assert.equal(summaries.length, 1);
+  assert.ok(steps.includes('Progress 0% (0/3)'));
+  assert.ok(steps.includes('Parallel แบบฝึก 0/1 | เอกสาร 0/1 | วิดีโอ 0/1'));
+  assert.ok(steps.includes('Parallel แบบฝึก 1/1 | เอกสาร 1/1 | วิดีโอ 1/1'));
+  assert.ok(steps.indexOf('Parallel closed') > steps.indexOf('Parallel แบบฝึก 1/1 | เอกสาร 1/1 | วิดีโอ 1/1'));
+  assert.ok(steps.includes('Progress 100% (3/3)'));
   assert.equal(server.state.attempts.q1, 1, logs.join('\n'));
   assert.equal(server.progressData().completion, 100, logs.join('\n'));
 });
@@ -122,4 +128,32 @@ test('TSUGE000271 opens three tabs when only quizzes have recognizable titles', 
   assert.equal(server.state.attempts.q1, 1, logs.join('\n'));
   assert.equal(server.progressData().completion, 100, logs.join('\n'));
   assert.deepEqual(context.pages(), [page]);
+});
+
+test('profile percentage follows confirmed course items while a topic changes tabs', async t => {
+  let now = 0;
+  t.mock.method(Date, 'now', () => now);
+  const steps = [];
+  const worker = new Worker('profile', {speedMode: 'parallel'}, () => {}, (_, status) => steps.push(status.step));
+  const page = () => ({
+    url: () => 'https://example.org/home', isClosed: () => false,
+    close: async () => {}, goto: async () => {}
+  });
+  worker.page = page();
+  worker.browserContext = {newPage: async () => page()};
+  const items = ['Quiz', 'Intro', 'Video', 'Sheet'].map((name, i) => ({
+    name, href: 'https://example.org/' + i, done: i === 3
+  }));
+  t.mock.method(Worker.prototype, 'openCourseOutline', async () => ({items}));
+  t.mock.method(Worker.prototype, 'workOutlineItem', async function (item) {
+    if (item.name === 'Intro' && this.modes.has('video')) return {outcomes: ['skip:doc']};
+    if (item.name === 'Quiz') {
+      item.done = true;
+      now = 21000;
+    }
+    return {outcomes: [...this.modes]};
+  });
+  await worker.runParallelTabs();
+  assert.deepEqual(steps.filter(step => step.startsWith('Progress ')), ['Progress 25% (1/4)', 'Progress 50% (2/4)']);
+  assert.ok(steps.includes('Parallel แบบฝึก 1/1 | เอกสาร 1/1 | วิดีโอ 2/2'));
 });

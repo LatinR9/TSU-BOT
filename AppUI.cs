@@ -224,6 +224,7 @@ namespace TSUBotDesktop
         private Dictionary<string, int> profileErrorCounts = new Dictionary<string, int>();
         private int totalErrorCount = 0;
         private ListView lvWorkers;
+        private readonly Dictionary<string, List<ListViewItem>> parallelRows = new Dictionary<string, List<ListViewItem>>();
         private Label lblVersion;
         private Label lblBrand;
         private Label lblTagline;
@@ -281,7 +282,7 @@ namespace TSUBotDesktop
         private Process loginProcess;
         private volatile bool resetInProgress = false;
         private int browserResetGeneration;
-        private const string APP_VERSION = "1.3.28";
+        private const string APP_VERSION = "1.3.29";
         // Must match USER_DATA_DIR in worker.js / cli_worker.js / server.js (Playwright persistent profile).
         private const string PROFILE_DIR = "user_profile";
         private const string PROFILES_ROOT_DIR = "user_profiles";
@@ -1211,6 +1212,18 @@ namespace TSUBotDesktop
             lvWorkers.Columns.Add("โหมด", 75);
             lvWorkers.Columns.Add("ความคืบหน้า (%)", 165);
             lvWorkers.Columns.Add("สถานะการทำงาน", 360);
+            lvWorkers.ShowItemToolTips = true;
+            lvWorkers.MouseClick += (s, ev) =>
+            {
+                if (ev.Button != MouseButtons.Left || ev.X >= lvWorkers.Columns[0].Width) return;
+                var hit = lvWorkers.HitTest(ev.Location);
+                if (hit.Item != null) ToggleParallelRows(hit.Item);
+            };
+            lvWorkers.KeyDown += (s, ev) =>
+            {
+                if (ev.KeyCode == Keys.Enter && lvWorkers.FocusedItem != null)
+                    ev.Handled = ToggleParallelRows(lvWorkers.FocusedItem);
+            };
             lvWorkers.SelectedIndexChanged += (s, ev) =>
             {
                 if (lvWorkers.SelectedItems.Count == 0 || lvWorkers.SelectedItems[0].Tag == null) return;
@@ -2400,7 +2413,7 @@ namespace TSUBotDesktop
                             if (mStep.Success)
                             {
                                 string step = mStep.Groups[1].Value;
-                                if (step.StartsWith("Parallel ")) UpdateWorkerProgress(workerId, step.Substring(9));
+                                if (step.StartsWith("Parallel ")) UpdateParallelRows(workerId, step.Substring(9));
                                 Match mPct = Regex.Match(step, @"Progress\s+(\d+%\s*\([^)]+\))");
                                 if (mPct.Success)
                                 {
@@ -2453,12 +2466,96 @@ namespace TSUBotDesktop
             t.Start();
         }
 
+        private bool ToggleParallelRows(ListViewItem parent)
+        {
+            List<ListViewItem> rows;
+            if (parent.Tag == null || !parallelRows.TryGetValue(parent.Tag.ToString(), out rows)
+                || rows.Contains(parent)) return false;
+
+            bool expand = rows[0].ListView == null;
+            lvWorkers.BeginUpdate();
+            try
+            {
+                parent.Text = (expand ? "▼ " : "▶ ") + parent.Tag;
+                parent.ToolTipText = expand ? "คลิกเพื่อพับสถานะแท็บ" : "คลิกเพื่อแสดงสถานะแท็บ";
+                for (int i = 0; i < rows.Count; i++)
+                {
+                    if (expand) lvWorkers.Items.Insert(parent.Index + 1 + i, rows[i]);
+                    else rows[i].Remove();
+                }
+            }
+            finally { lvWorkers.EndUpdate(); }
+            return true;
+        }
+
+        private void UpdateParallelRows(string workerId, string step)
+        {
+            if (lvWorkers.InvokeRequired)
+            {
+                lvWorkers.Invoke(new Action(() => UpdateParallelRows(workerId, step)));
+                return;
+            }
+            List<ListViewItem> rows;
+            parallelRows.TryGetValue(workerId, out rows);
+            if (step == "closed")
+            {
+                if (rows != null)
+                    foreach (var row in rows) row.SubItems[4].Text = "จบรอบ Parallel";
+                return;
+            }
+            var counts = Regex.Matches(step, @"(แบบฝึก|เอกสาร|วิดีโอ) (\d+)/(\d+)");
+            if (counts.Count == 0) return;
+            if (rows == null)
+            {
+                var parent = lvWorkers.Items.Cast<ListViewItem>().FirstOrDefault(item => workerId.Equals(item.Tag));
+                if (parent == null) return;
+                rows = new List<ListViewItem>();
+                foreach (Match match in counts)
+                {
+                    // Use the profile's worker ID for log selection and pause/stop controls.
+                    var row = new ListViewItem(new string[] {
+                        "      Tab " + (rows.Count + 1) + " · " + match.Groups[1].Value,
+                        "", "", "", "รอเริ่มงาน"
+                    });
+                    row.Tag = workerId;
+                    row.Name = match.Groups[1].Value;
+                    row.BackColor = UiTheme.BrandSoft;
+                    row.ForeColor = UiTheme.BrandDeep;
+                    rows.Add(row);
+                }
+                parallelRows.Add(workerId, rows);
+                ToggleParallelRows(parent);
+            }
+            foreach (Match match in counts)
+            {
+                var row = rows.FirstOrDefault(r => r.Name == match.Groups[1].Value);
+                if (row == null) continue;
+                string done = match.Groups[2].Value;
+                string total = match.Groups[3].Value;
+                row.SubItems[3].Text = "ตรวจแล้ว " + done + "/" + total;
+                if (done == total) row.SubItems[4].Text = "รอรับงานเพิ่ม";
+            }
+        }
+
         private void UpdateWorkerStatus(string workerId, string status)
         {
             if (lvWorkers.InvokeRequired)
             {
                 lvWorkers.Invoke(new Action(() => UpdateWorkerStatus(workerId, status)));
                 return;
+            }
+            List<ListViewItem> rows;
+            if (parallelRows.TryGetValue(workerId, out rows))
+            {
+                foreach (var row in rows)
+                {
+                    string prefix = "[" + row.Name + "] ";
+                    if (!status.StartsWith(prefix, StringComparison.Ordinal)) continue;
+                    row.ToolTipText = status.Substring(prefix.Length);
+                    row.SubItems[4].Text = row.ToolTipText;
+                    return;
+                }
+                if (status.StartsWith("Parallel ตรวจแล้ว ")) status = "กำลังทำงานแยกแท็บ";
             }
             foreach (ListViewItem item in lvWorkers.Items)
             {
@@ -2505,12 +2602,12 @@ namespace TSUBotDesktop
                 return;
             }
             workerProgressPct.Remove(workerId);
+            parallelRows.Remove(workerId);
             for (int i = lvWorkers.Items.Count - 1; i >= 0; i--)
             {
                 if (lvWorkers.Items[i].Tag != null && lvWorkers.Items[i].Tag.ToString() == workerId)
                 {
                     lvWorkers.Items.RemoveAt(i);
-                    break;
                 }
             }
             RefreshDashboardMetrics();
