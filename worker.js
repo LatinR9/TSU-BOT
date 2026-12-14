@@ -2028,6 +2028,53 @@ class AutomationWorker {
     return true;
   }
 
+  // The outline describes subsections. Inspect every unchecked vertical before
+  // deciding which tabs still have work in a mixed subsection.
+  async workParallelSequence(item, retry) {
+    let pos = await this.getSequencePosition();
+    if (!pos.known) {
+      await this.sleep(800);
+      pos = await this.getSequencePosition();
+    }
+    const targeted = Number.isInteger(item.unitIndex) && item.unitIndex >= 0;
+    const recheck = retry && (!pos.known || pos.tabs.every(tab => tab.done));
+    const targets = targeted ? [item.unitIndex] :
+      pos.known ? pos.tabs.filter(tab => recheck || !tab.done).map(tab => tab.index) : [-1];
+    const outcomes = [];
+    const handoffs = [];
+    const kinds = new Set();
+    let scanned = !targeted && pos.known;
+    for (const index of targets) {
+      if (this.shouldStop) {
+        scanned = false;
+        break;
+      }
+      if (index >= 0) {
+        const current = await this.getSequencePosition();
+        if (!current.known || current.total !== pos.total) {
+          scanned = false;
+          break;
+        }
+        if (current.activeIndex !== index && !await this.clickSequenceTab(index)) {
+          scanned = false;
+          this.log('⚠️ ยังเปิดหน่วยย่อยที่ ' + (index + 1) + ' ไม่ได้ จะตรวจซ้ำจากหน้า Course', 'warn');
+          continue;
+        }
+      }
+      await this.processCurrentUnit({ recheck });
+      const outcome = this.lastUnitOutcome;
+      outcomes.push(outcome);
+      const kind = outcome === 'video-incomplete' ? 'video' : outcome?.replace(/^skip:/, '');
+      if (kind === 'doc' || kind === 'video' || kind === 'quiz') kinds.add(kind);
+      else if (kind !== 'complete') scanned = false;
+      if (!targeted && outcome?.startsWith('skip:')) {
+        handoffs.push({ kind, href: this.page.url(), index });
+      }
+    }
+    if (recheck) scanned = false; // All green and Course disagrees. Keep the result provisional.
+    return { outcomes, handoffs, scanned, kinds, endedOnDocument: outcomes.at(-1) === 'doc' };
+  }
+
   // Works the units of the subsection that is open, skipping tabs already marked green/completed.
   // Returns the outcome of each unit (processCurrentUnit's lastUnitOutcome) and the unit URLs.
   async workSequence(opts = {}) {
@@ -2086,11 +2133,6 @@ class AutomationWorker {
       outcomes.push(this.lastUnitOutcome);
       urls.add(this.page.url().split('#')[0]);
       if (this.lastUnitOutcome === 'video-incomplete') break;
-      // Hand off the exact vertical before Next can move past it.
-      if (opts.parallel && this.lastUnitOutcome?.startsWith('skip:')) {
-        const handoff = { href: this.page.url(), index: pos.known ? pos.activeIndex : -1 };
-        return { outcomes, urls, endedOnDocument, handoff };
-      }
       if (this.lastUnitOutcome === 'quiz') {
         foundQuiz = true;
         // Quiz outline/Progress item is done; do not Next into the next chapter's videos.
@@ -2124,7 +2166,6 @@ class AutomationWorker {
             nextTodo.index,
             `⏭️ [ข้ามหน่วยสีเขียว] ข้ามหน่วยที่ ${skipped.join(', ')} (ขึ้นติ๊กสีเขียวแล้ว) → กดไปหน่วยที่ ${nextTodo.index + 1}/${pos.total} ทันที`
           );
-          if (!jumped && opts.parallel) break;
           if (jumped) {
             const afterSeq = this.sequentialIdFromUrl(this.page.url());
             if (startSeq && afterSeq && afterSeq !== startSeq) {
@@ -2134,12 +2175,6 @@ class AutomationWorker {
             continue;
           }
         }
-      }
-      if (opts.parallel && pos.known && pos.activeIndex >= 0 && !pos.isLast) {
-        // A delayed iframe refresh must not turn one Next into several clicks.
-        if (await this.clickSequenceTab(pos.activeIndex + 1, 'เปลี่ยนไปหน่วยย่อยถัดไปแล้ว')) continue;
-        this.log('⚠️ ยืนยันการเปลี่ยนหน่วยไม่ได้ จะตรวจหัวข้อนี้ใหม่จาก Course', 'warn');
-        break;
       }
       if (!(await this.advanceNextUnit())) break;
       const afterSeq = this.sequentialIdFromUrl(this.page.url());
@@ -2244,15 +2279,17 @@ class AutomationWorker {
     const labels = { quiz: 'แบบฝึก', doc: 'เอกสาร', video: 'วิดีโอ' };
     const queues = new Map(Object.keys(labels).filter(kind => this.modes.has(kind)).map(kind => [kind, []]));
     const jobs = [...queues];
-    const inspectors = ['video', 'doc'].filter(kind => queues.has(kind));
+    const inspectors = ['video', 'doc', 'quiz'].filter(kind => queues.has(kind));
     const itemKey = item => item.courseHref || item.href.split('#')[0];
     const owners = new Map(jobs.map(([kind]) => [kind, new Set()]));
     const parked = new Set();
     let confirmed = new Set();
     let pass = 0;
+    let verifiedPass = false;
+    const scannedTopics = new Map();
     const assigned = new Set();
     const enqueue = (kind, item) => {
-      const key = [kind, item.href, item.unitIndex ?? -1].join('|');
+      const key = [kind, itemKey(item), item.unitIndex ?? -1].join('|');
       if (!queues.has(kind) || assigned.has(key)) return false;
       assigned.add(key);
       owners.get(kind).add(itemKey(item));
@@ -2261,6 +2298,8 @@ class AutomationWorker {
     };
     const schedule = snapshot => {
       assigned.clear();
+      scannedTopics.clear();
+      verifiedPass = false;
       const claimed = new Set(snapshot.items.filter(item => item.done).map(itemKey));
       let unknown = 0;
       for (const item of snapshot.items) {
@@ -2268,7 +2307,7 @@ class AutomationWorker {
         if (claimed.has(key)) continue;
         claimed.add(key);
         const kind = this.outlineItemKind(item);
-        if (kind) enqueue(kind, item);
+        if (queues.has(kind)) enqueue(kind, item);
         else if (inspectors.length) enqueue(inspectors[unknown++ % inspectors.length], item);
       }
       if (unknown) this.log('Parallel พบ ' + unknown + ' หัวข้อที่ไม่ระบุประเภท จะเปิดตรวจเนื้อหาจริงและส่งต่อให้แท็บที่ตรงกัน');
@@ -2299,8 +2338,13 @@ class AutomationWorker {
         if (counts.get(kind) >= items.length) {
           if (!parked.has(kind)) state = 'checking';
           else if (kind === 'quiz' && this.leftovers.size) state = 'unanswered';
-          else if (!keys.size) state = 'empty';
-          else state = done === keys.size ? 'done' : 'pending';
+          else if (done < keys.size) state = 'pending';
+          else if (!verifiedPass) state = 'checking';
+          else {
+            const mayHaveWork = outline.items.some(item => !item.done &&
+              (!scannedTopics.has(itemKey(item)) || scannedTopics.get(itemKey(item)).has(kind)));
+            state = mayHaveWork ? 'pending' : 'done';
+          }
         }
         return labels[kind] + ' ' + done + '/' + keys.size + ' ' + state;
       }).join(' | ');
@@ -2341,15 +2385,15 @@ class AutomationWorker {
         child.log('เปิด ' + item.section + ' › ' + item.name);
         try {
           const result = await child.workOutlineItem(item, { direct: true, expectQuiz: kind === 'quiz', parallel: true, retry: pass > 1 });
-          for (const outcome of result.outcomes) {
-            if (!outcome?.startsWith('skip:')) continue;
-            const target = outcome.slice(5);
-            const unit = result.handoff;
-            const next = unit ? { ...item, courseHref: itemKey(item), href: unit.href, unitIndex: unit.index } : item;
-            if (!enqueue(target, next)) continue;
-            if (!result.outcomes.includes(kind)) owners.get(kind).delete(itemKey(item));
-            child.log('ส่งต่อให้แท็บ' + labels[target] + ' › ' + item.name);
-            startTab(target);
+          if (result.scanned) {
+            scannedTopics.set(itemKey(item), result.kinds);
+            if (!result.kinds.has(kind)) owners.get(kind).delete(itemKey(item));
+          }
+          for (const unit of result.handoffs) {
+            const next = { ...item, courseHref: itemKey(item), href: unit.href, unitIndex: unit.index };
+            if (!enqueue(unit.kind, next)) continue;
+            child.log('ส่งต่อให้แท็บ' + labels[unit.kind] + ' › ' + item.name);
+            startTab(unit.kind);
           }
         } catch (err) {
           if (!this.shouldStop) child.log('จะตรวจรายการนี้อีกครั้ง ' + err.message, 'warn');
@@ -2397,7 +2441,7 @@ class AutomationWorker {
         }
         if (this.isPaused) await this.sleep(1);
         if (this.shouldStop) return;
-        this.log('Parallel ตรวจหน้า Course หลังรอบที่ ' + pass);
+        this.log('Parallel รีเฟรชหน้า Course เพื่อตรวจรายการค้างหลังรอบที่ ' + pass);
         if (this.page.isClosed()) this.page = pages[0] = await this.browserContext.newPage();
         let snapshot = null;
         for (let attempt = 0; attempt < 2 && !snapshot && !this.shouldStop; attempt++) {
@@ -2417,6 +2461,7 @@ class AutomationWorker {
           break;
         }
         outline = snapshot;
+        verifiedPass = true;
         reportCourse(outline);
         parked.add(jobs[0][0]);
         report();
@@ -2812,16 +2857,11 @@ class AutomationWorker {
     }
     await this.page.waitForLoadState('domcontentloaded', { timeout: 15000 }).catch(() => {});
     await this.waitForTargetSequence(item.href, item.section);
-    if (opts.parallel && item.unitIndex >= 0) {
-      const position = await this.getSequencePosition();
-      if (position.known && position.activeIndex !== item.unitIndex &&
-          !await this.clickSequenceTab(item.unitIndex, 'เปิดหน่วยย่อยที่ได้รับจากแท็บอื่น')) {
-        throw new Error('เปิดหน่วยย่อยที่ส่งต่อไม่ได้');
-      }
-    }
-    const res = await this.workSequence({ expectQuiz: !!opts.expectQuiz, href: item.href, parallel: opts.parallel, retry: opts.retry });
+    const res = opts.parallel
+      ? await this.workParallelSequence(item, opts.retry)
+      : await this.workSequence({ expectQuiz: !!opts.expectQuiz, href: item.href });
     // Let completion events (video 95%, viewed HTML) reach the server before re-reading the outline.
-    if (!res.endedOnDocument && !res.handoff) await this.sleep(1500);
+    if (!res.endedOnDocument) await this.sleep(1500);
     return res;
   }
 

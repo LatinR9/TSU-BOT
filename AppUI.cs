@@ -282,7 +282,7 @@ namespace TSUBotDesktop
         private Process loginProcess;
         private volatile bool resetInProgress = false;
         private int browserResetGeneration;
-        private const string APP_VERSION = "1.3.31";
+        private const string APP_VERSION = "1.3.32";
         // Must match USER_DATA_DIR in worker.js / cli_worker.js / server.js (Playwright persistent profile).
         private const string PROFILE_DIR = "user_profile";
         private const string PROFILES_ROOT_DIR = "user_profiles";
@@ -2544,7 +2544,7 @@ namespace TSUBotDesktop
                 row.SubItems[3].Text = "ขึ้นติ๊ก " + done + "/" + total;
                 string state = match.Groups[4].Value;
                 if (state == "done") row.SubItems[4].Text = "เสร็จสิ้น";
-                else if (state == "checking") row.SubItems[4].Text = "กำลังตรวจหน้า Course";
+                else if (state == "checking") row.SubItems[4].Text = "กำลังตรวจงานค้างจาก Course";
                 else if (state == "pending") row.SubItems[4].Text = "ยังมีรายการไม่ขึ้นติ๊ก";
                 else if (state == "unanswered") row.SubItems[4].Text = "ยังมีข้อที่ไม่ได้ส่ง";
                 else if (state == "empty") row.SubItems[4].Text = "ไม่มีงานที่ได้รับมอบหมาย";

@@ -79,7 +79,7 @@ test('parallel respects selected modes, skips duplicates, and propagates pause a
     children.push(this);
     if (children.length === 2) bothStarted();
     await started;
-    return { outcomes: [] };
+    return { handoffs: [] };
   });
   worker.pause();
   const run = worker.runParallelTabs();
@@ -148,12 +148,12 @@ test('profile percentage follows confirmed course items while a topic changes ta
   }));
   t.mock.method(Worker.prototype, 'openCourseOutline', async () => ({items}));
   t.mock.method(Worker.prototype, 'workOutlineItem', async function (item) {
-    if (item.name === 'Intro' && this.modes.has('video')) return {outcomes: ['skip:doc']};
+    if (item.name === 'Intro' && this.modes.has('video')) return {scanned: true, kinds: new Set(['doc']), handoffs: [{kind: 'doc', href: item.href, index: 0}]};
     if (item.name === 'Quiz') {
       item.done = true;
       now = 21000;
     }
-    return {outcomes: [...this.modes]};
+    return {scanned: !item.courseHref, kinds: new Set(this.modes), handoffs: []};
   });
   await worker.outlineFirst();
   const updates = steps.filter(step => step.startsWith('Progress '));
@@ -172,7 +172,9 @@ test('mixed video and document hand back the exact vertical and keep tabs for an
     courseCode, courseName: 'Parallel', outline: [section],
     units: [
       {id: 'intro', type: 'doc', section, title: '1.1 บทนำ', completeAfter: 2},
-      {id: 'clip', seq: 'mixed', type: 'video', section, title: '1.2 การเป็นผู้ประกอบการ', clip: 'clip180s.webm'},
+      {id: 'green', seq: 'mixed', type: 'video', section, title: '1.2 Video', clip: 'clip180s.webm', complete: true},
+      {id: 'file-first', seq: 'mixed', type: 'doc', section, title: 'เอกสารแรก'},
+      {id: 'clip', seq: 'mixed', type: 'video', section, title: 'วิดีโอต่อ', clip: 'clip180s.webm'},
       {id: 'file', seq: 'mixed', type: 'doc', section, title: 'เอกสาร', docText: 'Notes'}
     ]
   });
@@ -198,6 +200,8 @@ test('mixed video and document hand back the exact vertical and keep tabs for an
   assert.ok(logs.some(msg => msg.includes('[วิดีโอ] ส่งต่อให้แท็บเอกสาร › 1.2')), logs.join('\n'));
   assert.equal(server.state.completeReports.clip, 1);
   assert.equal(server.state.completeReports.file, 1);
+  assert.equal(server.state.complete['file-first'], true);
+  assert.equal(server.state.completeReports.green, undefined);
   assert.deepEqual(context.pages(), [page]);
   assert.equal(page.url(), server.progressUrl);
 });
@@ -250,6 +254,6 @@ test('unchecked Course retry inspects an apparently green unit', async () => {
     inspected.push(opts.recheck);
     worker.lastUnitOutcome = 'video';
   };
-  await worker.workSequence({ parallel: true, retry: true });
+  await worker.workParallelSequence({}, true);
   assert.deepEqual(inspected, [true]);
 });
