@@ -281,7 +281,7 @@ namespace TSUBotDesktop
         private Process loginProcess;
         private volatile bool resetInProgress = false;
         private int browserResetGeneration;
-        private const string APP_VERSION = "1.3.26";
+        private const string APP_VERSION = "1.3.27";
         // Must match USER_DATA_DIR in worker.js / cli_worker.js / server.js (Playwright persistent profile).
         private const string PROFILE_DIR = "user_profile";
         private const string PROFILES_ROOT_DIR = "user_profiles";
@@ -1029,7 +1029,7 @@ namespace TSUBotDesktop
             pnlControlCard.Controls.Add(comboCourse);
 
             comboSpeed = CreateCombo(new Point(394, 74), 144);
-            comboSpeed.Items.AddRange(new object[] { "turbo (สายฟ้า)", "normal (สมดุล)", "safe (ปลอดภัย)" });
+            comboSpeed.Items.AddRange(new object[] { "turbo (สายฟ้า)", "normal (สมดุล)", "safe (ปลอดภัย)", "parallel (แยกแท็บ)" });
             comboSpeed.SelectedIndex = 1;
             comboSpeed.SelectedIndexChanged += (s, ev) => SyncCurrentControlsToSelectedProfile();
             pnlControlCard.Controls.Add(comboSpeed);
@@ -1766,6 +1766,7 @@ namespace TSUBotDesktop
 
                 string spd = (p.Speed ?? "normal").ToLowerInvariant();
                 if (spd.StartsWith("turbo")) comboSpeed.SelectedIndex = 0;
+                else if (spd.StartsWith("parallel")) comboSpeed.SelectedIndex = 3;
                 else if (spd.StartsWith("safe")) comboSpeed.SelectedIndex = 2;
                 else comboSpeed.SelectedIndex = 1;
 
@@ -2399,6 +2400,7 @@ namespace TSUBotDesktop
                             if (mStep.Success)
                             {
                                 string step = mStep.Groups[1].Value;
+                                if (step.StartsWith("Parallel ")) UpdateWorkerProgress(workerId, step.Substring(9));
                                 Match mPct = Regex.Match(step, @"Progress\s+(\d+%\s*\([^)]+\))");
                                 if (mPct.Success)
                                 {
@@ -3019,7 +3021,7 @@ namespace TSUBotDesktop
 
             Label lSpeed = CreateFieldLabel("ความเร็ว:", new Point(572, 306));
             ComboBox cbSpeed = CreateCombo(new Point(572, 328), 120);
-            cbSpeed.Items.AddRange(new object[] { "turbo", "normal", "safe" });
+            cbSpeed.Items.AddRange(new object[] { "turbo", "normal", "safe", "parallel" });
             cbSpeed.SelectedIndex = 1;
             card.Controls.Add(lSpeed); card.Controls.Add(cbSpeed);
 
@@ -3063,7 +3065,8 @@ namespace TSUBotDesktop
                 }
                 tUrl.Text = p.CustomUrl ?? "";
                 string spd = (p.Speed ?? "normal").ToLowerInvariant();
-                cbSpeed.SelectedIndex = spd.StartsWith("turbo") ? 0 : (spd.StartsWith("safe") ? 2 : 1);
+                int speedIndex = cbSpeed.FindStringExact(spd.Split(' ')[0]);
+                cbSpeed.SelectedIndex = speedIndex >= 0 ? speedIndex : 1;
                 string[] ms = (p.Modes ?? "quiz,video,doc").ToLowerInvariant().Split(new char[] { ',' });
                 ckQ.Checked = Array.IndexOf(ms, "quiz") >= 0;
                 ckV.Checked = Array.IndexOf(ms, "video") >= 0;

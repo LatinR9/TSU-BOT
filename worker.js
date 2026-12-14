@@ -473,7 +473,7 @@ class AutomationWorker {
     this.id = id;
     this.courseCode = options.courseCode || '';
     this.targetUrl = options.targetUrl || '';
-    this.speedMode = options.speedMode || 'normal'; // turbo, normal, safe
+    this.speedMode = options.speedMode || 'normal'; // turbo, normal, safe, parallel
     this.profileName = options.profileName || '';
     this.userDataDir = options.userDataDir || USER_DATA_DIR;
     const modeList = String(options.modes || '').toLowerCase().split(',').map(m => m.trim())
@@ -509,7 +509,7 @@ class AutomationWorker {
   }
 
   resolveDelays(mode) {
-    if (mode === 'turbo') {
+    if (mode === 'turbo' || mode === 'parallel') {
       return { clickDelay: 300, randomJitter: 0 };
     } else if (mode === 'safe') {
       return { clickDelay: 1500, randomJitter: 800 };
@@ -561,7 +561,7 @@ class AutomationWorker {
         try {
           if (this.page && newPage !== this.page) {
             const u = newPage.url() || '';
-            if (!u || /youtube\.com|youtu\.be/i.test(u)) {
+            if (/youtube\.com|youtu\.be/i.test(u)) {
               await newPage.close().catch(() => {});
               await this.page.bringToFront().catch(() => {});
             }
@@ -2217,11 +2217,96 @@ class AutomationWorker {
     }
   }
 
+  // Split one outline snapshot across tabs. The normal sweep then handles mixed
+  // sections, unknown titles, failed navigations and any checks still missing.
+  async runParallelTabs() {
+    const outline = await this.openCourseOutline();
+    if (!outline || this.shouldStop) return;
+    const labels = { quiz: 'แบบฝึก', doc: 'เอกสาร', video: 'วิดีโอ' };
+    const queues = new Map(Object.keys(labels).filter(kind => this.modes.has(kind)).map(kind => [kind, []]));
+    const itemKey = item => this.seqIdFromHref(item.href) || item.href.split('#')[0];
+    const claimed = new Set(outline.items.filter(item => item.done).map(itemKey));
+    for (const item of outline.items) {
+      const queue = queues.get(this.outlineItemKind(item));
+      const key = itemKey(item);
+      if (!queue || claimed.has(key)) continue;
+      claimed.add(key);
+      queue.push(item);
+    }
+    const jobs = [...queues].filter(([, items]) => items.length);
+    if (jobs.length < 2) {
+      this.log('Parallel มีงานที่แยกได้ไม่ถึงสองประเภท จะตรวจรายการในแท็บเดิม');
+      return;
+    }
+
+    const outlineUrl = this.page.url();
+    const pages = [this.page];
+    const counts = new Map(jobs.map(([kind]) => [kind, 0]));
+    const report = () => {
+      const step = jobs.map(([kind, items]) => labels[kind] + ' ' + counts.get(kind) + '/' + items.length).join(' | ');
+      if (this.shouldStop || this.isPaused) return;
+      this.setStatus('running', 'Parallel ' + step);
+      this.log('Parallel ตรวจแล้ว ' + step);
+    };
+    const runTab = async ([kind, items], index) => {
+      const label = labels[kind];
+      const child = new AutomationWorker(this.id, {
+        courseCode: this.courseCode, targetUrl: this.targetUrl, speedMode: 'turbo', modes: kind
+      }, (id, msg, level) => this.log('[' + label + '] ' + msg, level));
+      child.page = pages[index];
+      child.browserContext = this.browserContext;
+      child.courseId = this.courseId;
+      if (kind === 'quiz') child.leftovers = this.leftovers;
+      // Read the profile controls live, including stops requested by browser reset.
+      Object.defineProperties(child, {
+        shouldStop: { get: () => this.shouldStop || child.page.isClosed() },
+        isPaused: { get: () => this.isPaused }
+      });
+      for (const item of items) {
+        if (child.isPaused) await child.sleep(1);
+        if (child.shouldStop) break;
+        child.log('เปิด ' + item.section + ' › ' + item.name);
+        try {
+          await child.workOutlineItem(item, { direct: true, expectQuiz: kind === 'quiz', parallel: true });
+          counts.set(kind, counts.get(kind) + 1);
+          report();
+        } catch (err) {
+          if (!this.shouldStop) child.log('จะตรวจรายการนี้อีกครั้ง ' + err.message, 'warn');
+        }
+      }
+    };
+
+    try {
+      for (let i = 1; i < jobs.length && !this.shouldStop; i++) {
+        pages.push(await this.browserContext.newPage());
+      }
+      if (this.shouldStop) return;
+      this.log('Parallel เปิด ' + jobs.length + ' แท็บในโปรไฟล์เดียว ' + jobs.map(([kind]) => labels[kind]).join(' / '));
+      report();
+      const results = await Promise.allSettled(jobs.map(runTab));
+      for (const result of results) {
+        if (result.status === 'rejected' && !this.shouldStop) this.log('Parallel ' + result.reason.message, 'warn');
+      }
+    } catch (err) {
+      if (!this.shouldStop) this.log('เปิดแท็บเพิ่มไม่ได้ จะทำต่อในแท็บเดิม ' + err.message, 'warn');
+    } finally {
+      await Promise.allSettled(pages.slice(1).map(page => page.close()));
+    }
+    if (this.shouldStop) return;
+    if (this.page.isClosed()) this.page = await this.browserContext.newPage();
+    this.log('Parallel กำลังตรวจรายการที่ยังไม่ขึ้นติ๊กในหน้า Course');
+    await this.page.goto(outlineUrl, { timeout: 60000 }).catch(e => this.log(e.message, 'warn'));
+  }
+
   // Primary flow: the Course tab outline decides what to work on; Progress is opened only at the very
   // end to confirm 100% and print the summary. Returns false when the outline cannot be read, so the
   // caller falls back to the Progress-driven run.
   async outlineFirst() {
     this.outlineFirstDone = true;
+    if (this.speedMode === 'parallel' && this.modes.size > 1) {
+      await this.runParallelTabs();
+      if (this.shouldStop) return true;
+    }
     const sweep = await this.courseOutlineSweep(null);
     if (!sweep.readable) {
       this.outlineUnreadable = true;
@@ -2541,7 +2626,10 @@ class AutomationWorker {
       await link.click().catch(() => {});
       await this.page.waitForURL(u => !/\/home(?:[/?#]|$)/.test(String(u)), { timeout: 15000 }).catch(() => {});
     } else {
-      await this.page.goto(item.href, { timeout: 60000 }).catch(e => this.log(`Nav warning: ${e.message}`, 'warn'));
+      await this.page.goto(item.href, { timeout: 60000 }).catch(e => {
+        if (opts.parallel) throw e;
+        this.log(`Nav warning: ${e.message}`, 'warn');
+      });
     }
     await this.page.waitForLoadState('domcontentloaded', { timeout: 15000 }).catch(() => {});
     await this.waitForTargetSequence(item.href, item.section);
