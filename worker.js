@@ -1760,7 +1760,7 @@ class AutomationWorker {
     return false;
   }
 
-  async advanceNextUnit() {
+  async advanceNextUnit(targetIndex) {
     const before = await this.readUnitState();
     const nextName = /^(?:next(?: unit| section)?|ถัดไป|บทถัดไป|หน่วยถัดไป)$/i;
     const nextButtons = this.page.locator(
@@ -1774,7 +1774,7 @@ class AutomationWorker {
 
     const clickAndVerify = async control => {
       if (this.shouldStop) return false;
-      if (await this.hasChangedUnit(before)) return true;
+      if (await this.hasChangedUnit(before)) return this.hasChangedUnit(before, targetIndex);
       if (!(await control.isVisible().catch(() => false)) ||
           !(await control.isEnabled().catch(() => false))) return false;
       const isCourseControl = await control.evaluate(el => {
@@ -1791,7 +1791,7 @@ class AutomationWorker {
       } catch (e) {
         return false;
       }
-      return this.waitForUnitChange(before);
+      return this.waitForUnitChange(before, targetIndex);
     };
 
     const tried = [];
@@ -2041,6 +2041,7 @@ class AutomationWorker {
     const targets = targeted ? [item.unitIndex] :
       pos.known ? pos.tabs.filter(tab => recheck || !tab.done).map(tab => tab.index) : [-1];
     const outcomes = [];
+    const sequence = this.sequentialIdFromUrl(this.page.url());
     const handoffs = [];
     const kinds = new Set();
     let scanned = !targeted && pos.known;
@@ -2055,10 +2056,21 @@ class AutomationWorker {
           scanned = false;
           break;
         }
-        if (current.activeIndex !== index && !await this.clickSequenceTab(index)) {
-          scanned = false;
-          this.log('⚠️ ยังเปิดหน่วยย่อยที่ ' + (index + 1) + ' ไม่ได้ จะตรวจซ้ำจากหน้า Course', 'warn');
-          continue;
+        if (current.activeIndex !== index) {
+          let opened = await this.clickSequenceTab(index);
+          if (!opened && !this.shouldStop) {
+            const after = await this.getSequencePosition();
+            if (after.known && after.activeIndex === index - 1 &&
+                this.sequentialIdFromUrl(this.page.url()) === sequence) {
+              opened = await this.advanceNextUnit(index);
+            }
+          }
+          if (!opened || this.sequentialIdFromUrl(this.page.url()) !== sequence) {
+            scanned = false;
+            this.log('⚠️ ยังยืนยันการเปิดหน่วยย่อยที่ ' + (index + 1) + ' ไม่ได้', 'warn');
+            if (this.sequentialIdFromUrl(this.page.url()) !== sequence) break;
+            continue;
+          }
         }
       }
       await this.processCurrentUnit({ recheck });
@@ -2069,6 +2081,14 @@ class AutomationWorker {
       else if (kind !== 'complete') scanned = false;
       if (!targeted && outcome?.startsWith('skip:')) {
         handoffs.push({ kind, href: this.page.url(), index });
+      }
+    }
+    if (retry && outcomes.at(-1) === 'doc' && !this.shouldStop) {
+      // On retry, use the normal course control when the final document still
+      // has no check after viewing. The next subsection is never processed here.
+      const position = await this.getSequencePosition();
+      if (position.isLast && !position.tabs[position.activeIndex]?.done) {
+        await this.advanceNextUnit();
       }
     }
     if (recheck) scanned = false; // All green and Course disagrees. Keep the result provisional.
@@ -2341,9 +2361,10 @@ class AutomationWorker {
           else if (done < keys.size) state = 'pending';
           else if (!verifiedPass) state = 'checking';
           else {
-            const mayHaveWork = outline.items.some(item => !item.done &&
-              (!scannedTopics.has(itemKey(item)) || scannedTopics.get(itemKey(item)).has(kind)));
-            state = mayHaveWork ? 'pending' : 'done';
+            const open = outline.items.filter(item => !item.done);
+            if (open.some(item => scannedTopics.get(itemKey(item))?.has(kind))) state = 'pending';
+            else if (open.some(item => !scannedTopics.has(itemKey(item)))) state = 'unverified';
+            else state = 'done';
           }
         }
         return labels[kind] + ' ' + done + '/' + keys.size + ' ' + state;
@@ -2419,6 +2440,7 @@ class AutomationWorker {
       }
     };
 
+    const maxPasses = this.outlineMaxPasses + 2;
     let started = false;
     try {
       for (let i = 1; i < jobs.length && !this.shouldStop; i++) {
@@ -2431,7 +2453,12 @@ class AutomationWorker {
         if (items.length) continue;
         await pages[index].goto(outlineUrl, { waitUntil: 'domcontentloaded', timeout: 15000 }).then(() => parked.add(kind)).catch(() => {});
       }
-      for (pass = 1; pass <= this.outlineMaxPasses && !this.shouldStop; pass++) {
+      for (pass = 1; pass <= maxPasses && !this.shouldStop; pass++) {
+        if (pass > this.outlineMaxPasses) {
+          this.log('Parallel ลองเก็บรายการที่ยังไม่ขึ้นติ๊กเพิ่มเติม รอบที่ ' + pass);
+          await this.sleep(3000);
+          if (this.shouldStop) return;
+        }
         report();
         for (const [kind] of jobs) startTab(kind);
         while (active.size) {
@@ -2469,9 +2496,9 @@ class AutomationWorker {
         const checked = outline.items.filter(item => item.done);
         this.onOutline({ pass, total: outline.items.length, checked, open });
         if (!open.length) break;
-        if (pass < this.outlineMaxPasses && !schedule(outline)) break;
+        if (pass < maxPasses && !schedule(outline)) break;
         this.log('Parallel ยังไม่ขึ้นติ๊ก ' + open.length + ' รายการ ' +
-          (pass < this.outlineMaxPasses ? 'จะตรวจซ้ำในแท็บเดิม' : 'ครบจำนวนรอบแล้ว คงแท็บไว้ให้ตรวจสอบ'), 'warn');
+          (pass < maxPasses ? 'จะเปิดทำรายการค้างซ้ำ' : 'ระบบยังไม่ยืนยันหลังลองซ้ำ ' + pass + ' รอบ คงแท็บไว้ให้ตรวจสอบ'), 'warn');
       }
       const open = outline.items.filter(item => !item.done);
       for (const item of open) this.log('   • ยังไม่ขึ้นติ๊ก ' + item.section + ' › ' + item.name, 'warn');

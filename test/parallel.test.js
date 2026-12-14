@@ -257,3 +257,53 @@ test('unchecked Course retry inspects an apparently green unit', async () => {
   await worker.workParallelSequence({}, true);
   assert.deepEqual(inspected, [true]);
 });
+
+test('parallel keeps working on an unchecked document after three passes', async t => {
+  const worker = new Worker('retry-doc', { speedMode: 'parallel', modes: 'doc,video' });
+  const makePage = () => {
+    let url = 'https://example.test/home';
+    return {
+      url: () => url, isClosed: () => false, goto: async dest => { url = dest; },
+      bringToFront: async () => {}, close: async () => {}
+    };
+  };
+  worker.page = makePage();
+  worker.browserContext = { newPage: async () => makePage() };
+  worker.sleep = async () => {};
+  let visits = 0;
+  const sheet = { name: 'Sheet', href: 'https://example.test/sheet', done: false };
+  const video = { name: 'Video', href: 'https://example.test/video', done: true };
+  t.mock.method(Worker.prototype, 'openCourseOutline', async () => ({ items: [{ ...sheet }, video] }));
+  t.mock.method(Worker.prototype, 'workOutlineItem', async function (item) {
+    assert.equal(item.href, sheet.href);
+    sheet.done = ++visits === 4;
+    return { scanned: true, kinds: new Set(['doc']), handoffs: [] };
+  });
+  const sweep = await worker.runParallelTabs();
+  assert.equal(visits, 4);
+  assert.deepEqual(sweep.open, []);
+});
+
+test('parallel uses verified Next when a document tab cannot be opened directly', async () => {
+  const worker = new Worker('next-doc', { speedMode: 'parallel', modes: 'doc' });
+  let active = 0;
+  const tabs = [{ index: 0, done: true }, { index: 1, done: false }];
+  worker.page = { url: () => 'https://example.test/course' };
+  worker.getSequencePosition = async () => ({
+    known: true, activeIndex: active, total: tabs.length, tabs, isLast: active === 1
+  });
+  worker.clickSequenceTab = async () => false;
+  const nextCalls = [];
+  worker.advanceNextUnit = async index => {
+    nextCalls.push(index);
+    if (index !== undefined) active = index;
+    return true;
+  };
+  worker.processCurrentUnit = async () => {
+    assert.equal(active, 1);
+    worker.lastUnitOutcome = 'doc';
+  };
+  const result = await worker.workParallelSequence({}, true);
+  assert.deepEqual(nextCalls, [1, undefined]);
+  assert.deepEqual(result.outcomes, ['doc']);
+});
