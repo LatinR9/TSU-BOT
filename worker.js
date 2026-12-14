@@ -494,6 +494,7 @@ class AutomationWorker {
     this.lastHandledType = null;
     this.lastUnitOutcome = null;
     this.outlineMaxPasses = options.outlineMaxPasses || 3;
+    this.parallelIdleMs = options.parallelIdleMs || 90000;
     this.onOutline = options.onOutline || (() => {});
 
     this.status = 'idle';
@@ -1178,7 +1179,7 @@ class AutomationWorker {
           try {
             const el = await f.$(sel);
             if (el) {
-              await el.scrollIntoViewIfNeeded().catch(() => {});
+              await el.scrollIntoViewIfNeeded({ timeout: 2000 }).catch(() => {});
               await this.sleep(150);
               const b = await el.boundingBox();
               if (b && b.width > 60 && b.height > 60) return b;
@@ -1190,7 +1191,7 @@ class AutomationWorker {
         try {
           const el = await this.page.mainFrame().$(sel);
           if (el) {
-            await el.scrollIntoViewIfNeeded().catch(() => {});
+            await el.scrollIntoViewIfNeeded({ timeout: 2000 }).catch(() => {});
             await this.sleep(150);
             const b = await el.boundingBox();
             if (b && b.width > 60 && b.height > 60) return b;
@@ -2385,19 +2386,57 @@ class AutomationWorker {
     };
     const runTab = async ([kind, items], index) => {
       const label = labels[kind];
-      const child = new AutomationWorker(this.id, {
-        courseCode: this.courseCode, targetUrl: this.targetUrl, speedMode: 'turbo', modes: kind
-      }, (id, msg, level) => this.log('[' + label + '] ' + msg, level));
-      child.page = pages[index];
-      child.browserContext = this.browserContext;
-      child.courseId = this.courseId;
-      child.parallelTab = kind;
-      if (kind === 'quiz') child.leftovers = this.leftovers;
-      // Read the profile controls live, including stops requested by browser reset.
-      Object.defineProperties(child, {
-        shouldStop: { get: () => this.shouldStop || child.page.isClosed() },
-        isPaused: { get: () => this.isPaused }
-      });
+      let lastActivity = Date.now();
+      const makeChild = page => {
+        const worker = new AutomationWorker(this.id, {
+          courseCode: this.courseCode, targetUrl: this.targetUrl, speedMode: 'turbo', modes: kind
+        }, (id, msg, level) => {
+          if (worker.shouldStop) return;
+          lastActivity = Date.now();
+          this.log('[' + label + '] ' + msg, level);
+        });
+        worker.page = page;
+        worker.browserContext = this.browserContext;
+        worker.courseId = this.courseId;
+        worker.parallelTab = kind;
+        if (kind === 'quiz') worker.leftovers = this.leftovers;
+        Object.defineProperties(worker, {
+          shouldStop: { get: () => this.shouldStop || page.isClosed() },
+          isPaused: { get: () => this.isPaused }
+        });
+        return worker;
+      };
+      let child = makeChild(pages[index]);
+      const stalled = Symbol('parallel tab stalled');
+      const watch = async task => {
+        lastActivity = Date.now();
+        let timer;
+        try {
+          return await Promise.race([task(), new Promise((resolve, reject) => {
+            timer = setInterval(() => {
+              if (this.isPaused) lastActivity = Date.now();
+              if (this.shouldStop || child.page.isClosed() ||
+                  Date.now() - lastActivity >= this.parallelIdleMs) reject(stalled);
+            }, Math.min(1000, this.parallelIdleMs));
+          })]);
+        } finally {
+          clearInterval(timer);
+        }
+      };
+      const replacePage = async () => {
+        // Closing the stalled page cancels its Playwright calls. Keep that
+        // worker bound to the old page so it cannot act on the replacement.
+        await child.page.close({ reason: 'Parallel tab recovery' });
+        if (this.shouldStop) return;
+        const replacement = await this.browserContext.newPage();
+        pages[index] = replacement;
+        if (index === 0) this.page = replacement;
+        child = makeChild(replacement);
+      };
+      const refreshOutline = async () => {
+        await child.page.goto(outlineUrl, { waitUntil: 'domcontentloaded', timeout: 15000 });
+        return child.openCourseOutline();
+      };
       while (counts.get(kind) < items.length) {
         const item = items[counts.get(kind)];
         if (child.isPaused) await child.sleep(1);
@@ -2405,7 +2444,33 @@ class AutomationWorker {
         parked.delete(kind);
         child.log('เปิด ' + item.section + ' › ' + item.name);
         try {
-          const result = await child.workOutlineItem(item, { direct: true, expectQuiz: kind === 'quiz', parallel: true, retry: pass > 1 });
+          let result;
+          for (let attempt = 0; attempt < 2 && !this.shouldStop; attempt++) {
+            try {
+              if (attempt) {
+                child.log('โหลด Course ใหม่เพื่อตรวจงานที่เหลือ');
+                const snapshot = await watch(refreshOutline);
+                if (snapshot?.items.some(row => itemKey(row) === itemKey(item) && row.done === true)) break;
+              }
+              result = await watch(() => child.workOutlineItem(item, {
+                direct: true, parallel: true, retry: pass > 1 || attempt > 0
+              }));
+              if (attempt || !result.outcomes?.includes('video-incomplete')) break;
+              child.log('วิดีโอเล่นไม่สำเร็จ จะโหลดบทเรียนใหม่แล้วลองอีกครั้ง', 'warn');
+            } catch (err) {
+              if (!attempt && err?.name === 'TimeoutError') {
+                child.log('หมดเวลารอหน้าเรียน จะโหลดใหม่และตรวจรายการนี้อีกครั้ง', 'warn');
+                continue;
+              }
+              if (err !== stalled) throw err;
+              if (this.shouldStop) return;
+              this.log('[' + label + '] แท็บไม่ตอบสนอง เปิดแท็บใหม่เพื่อเก็บงานที่เหลือ › ' + item.name, 'warn');
+              await replacePage();
+              if (attempt && !this.shouldStop) await watch(refreshOutline).catch(() => {});
+            }
+          }
+          if (this.shouldStop) return;
+          if (!result) result = { handoffs: [] };
           if (result.scanned) {
             scannedTopics.set(itemKey(item), result.kinds);
             if (!result.kinds.has(kind)) owners.get(kind).delete(itemKey(item));
@@ -2426,15 +2491,20 @@ class AutomationWorker {
         if (!child.shouldStop && (idle || Date.now() >= nextCheck)) {
           nextCheck = Date.now() + 20000;
           try {
-            if (idle) await child.page.goto(outlineUrl, { waitUntil: 'domcontentloaded', timeout: 15000 });
-            const snapshot = await child.openCourseOutline();
+            const snapshot = await watch(idle ? refreshOutline : () => child.openCourseOutline());
             if (snapshot && outline.items.every(item => snapshot.items.some(row => itemKey(row) === itemKey(item)))) {
               if (idle) parked.add(kind);
               reportCourse(snapshot);
               report();
             }
           } catch (err) {
-            if (!child.shouldStop) child.log('ตรวจความคืบหน้าไม่ได้ ' + err.message, 'warn');
+            if (err === stalled && !this.shouldStop) {
+              this.log('[' + label + '] หน้า Course ไม่ตอบสนอง เปิดแท็บใหม่เพื่อตรวจอีกครั้ง', 'warn');
+              await replacePage();
+              await watch(refreshOutline).then(snapshot => {
+                if (idle && snapshot) parked.add(kind);
+              }).catch(() => {});
+            } else if (!child.shouldStop) child.log('ตรวจความคืบหน้าไม่ได้ ' + err.message, 'warn');
           }
         }
       }

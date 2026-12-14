@@ -307,3 +307,52 @@ test('parallel uses verified Next when a document tab cannot be opened directly'
   assert.deepEqual(nextCalls, [1, undefined]);
   assert.deepEqual(result.outcomes, ['doc']);
 });
+
+for (const failure of ['stalled', 'video-incomplete', 'TimeoutError']) {
+  test('Parallel rechecks Course after ' + failure + ' without restarting its sibling', async t => {
+    const outlineUrl = 'https://example.test/home';
+    const worker = new Worker('stalled', { speedMode: 'parallel', modes: 'doc,video', parallelIdleMs: 30 });
+    const pages = [];
+    const makePage = () => {
+      let closed = false;
+      let url = outlineUrl;
+      const page = {
+        url: () => url, isClosed: () => closed,
+        goto: async dest => { url = dest; },
+        close: async () => { closed = true; }
+      };
+      pages.push(page);
+      return page;
+    };
+    worker.page = makePage();
+    worker.browserContext = { newPage: async () => makePage() };
+    const items = [
+      { name: 'Sheet', href: 'https://example.test/sheet', done: false },
+      { name: 'Video', href: 'https://example.test/video', done: false }
+    ];
+    const visits = [];
+    const refreshes = [];
+    t.mock.method(Worker.prototype, 'openCourseOutline', async function () {
+      refreshes.push(this.page);
+      return { items };
+    });
+    t.mock.method(Worker.prototype, 'workOutlineItem', async function (item) {
+      visits.push([item.name, this.page]);
+      if (item.name === 'Video' && visits.filter(([name]) => name === 'Video').length === 1) {
+        if (failure === 'stalled') return new Promise(() => {});
+        if (failure === 'TimeoutError') throw Object.assign(new Error('page timeout'), { name: failure });
+        return { outcomes: ['video-incomplete'], handoffs: [] };
+      }
+      if (item.name === 'Video') assert.ok(refreshes.includes(this.page));
+      item.done = true;
+      return { handoffs: [] };
+    });
+    const sweep = await worker.runParallelTabs();
+    assert.deepEqual(sweep.open, []);
+    const recoveredPage = failure === 'stalled' ? pages[2] : pages[1];
+    assert.deepEqual(visits, [['Sheet', pages[0]], ['Video', pages[1]], ['Video', recoveredPage]]);
+    assert.equal(pages[0].isClosed(), false);
+    assert.equal(pages[1].isClosed(), failure === 'stalled');
+    assert.deepEqual(sweep.pages, [pages[0], recoveredPage]);
+  });
+}
