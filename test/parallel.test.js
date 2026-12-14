@@ -47,11 +47,12 @@ test('parallel uses three tabs in one session, closes helpers and checks progres
     assert.ok(logs.some(msg => msg.startsWith('[' + label + '] เปิด ')));
   }
   assert.deepEqual(context.pages(), [page]);
+  assert.equal(page.url(), server.progressUrl);
   assert.equal(summaries.length, 1);
   assert.ok(steps.includes('Progress 0% (0/3)'));
-  assert.ok(steps.includes('Parallel แบบฝึก 0/1 | เอกสาร 0/1 | วิดีโอ 0/1'));
-  assert.ok(steps.includes('Parallel แบบฝึก 1/1 | เอกสาร 1/1 | วิดีโอ 1/1'));
-  assert.ok(steps.indexOf('Parallel closed') > steps.indexOf('Parallel แบบฝึก 1/1 | เอกสาร 1/1 | วิดีโอ 1/1'));
+  assert.ok(steps.includes('Parallel แบบฝึก 0/1 working | เอกสาร 0/1 working | วิดีโอ 0/1 working'));
+  assert.ok(steps.includes('Parallel แบบฝึก 1/1 done | เอกสาร 1/1 done | วิดีโอ 1/1 done'));
+  assert.ok(steps.indexOf('Parallel closed') > steps.indexOf('Parallel แบบฝึก 1/1 done | เอกสาร 1/1 done | วิดีโอ 1/1 done'));
   assert.ok(steps.includes('Progress 100% (3/3)'));
   assert.equal(server.state.attempts.q1, 1, logs.join('\n'));
   assert.equal(server.progressData().completion, 100, logs.join('\n'));
@@ -121,13 +122,14 @@ test('TSUGE000271 opens three tabs when only quizzes have recognizable titles', 
   context.on('request', req => {
     if (req.url().includes('type@vertical+block@pre')) tabsAtQuiz = context.pages().length;
   });
-  await worker.runParallelTabs();
+  await worker.outlineFirst();
   assert.equal(tabsAtQuiz, 3, logs.join('\n'));
   assert.ok(logs.some(msg => msg.includes('ส่งต่อให้แท็บวิดีโอ')), logs.join('\n'));
   assert.ok(logs.some(msg => msg.includes('ส่งต่อให้แท็บเอกสาร')), logs.join('\n'));
   assert.equal(server.state.attempts.q1, 1, logs.join('\n'));
   assert.equal(server.progressData().completion, 100, logs.join('\n'));
   assert.deepEqual(context.pages(), [page]);
+  assert.equal(page.url(), server.progressUrl);
 });
 
 test('profile percentage follows confirmed course items while a topic changes tabs', async t => {
@@ -153,14 +155,14 @@ test('profile percentage follows confirmed course items while a topic changes ta
     }
     return {outcomes: [...this.modes]};
   });
-  await worker.runParallelTabs();
+  await worker.outlineFirst();
   const updates = steps.filter(step => step.startsWith('Progress '));
   assert.equal(updates[0], 'Progress 25% (1/4)');
-  assert.equal(updates.length, 2 + worker.outlineMaxPasses);
+  assert.ok(updates.length >= 2 + worker.outlineMaxPasses);
   assert.ok(updates.slice(1).every(step => step === 'Progress 50% (2/4)'));
   assert.ok(steps.includes('Parallel pending'));
   assert.ok(!steps.includes('Parallel closed'));
-  assert.ok(steps.includes('Parallel แบบฝึก 1/1 | เอกสาร 1/1 | วิดีโอ 2/2'));
+  assert.ok(steps.includes('Parallel แบบฝึก 1/1 done | เอกสาร 0/1 pending | วิดีโอ 0/1 pending'), steps.join('\n'));
 });
 
 test('mixed video and document hand back the exact vertical and keep tabs for an unchecked retry', async t => {
@@ -190,11 +192,64 @@ test('mixed video and document hand back the exact vertical and keep tabs for an
   }, (_, msg) => logs.push(msg));
   worker.browserContext = context;
   worker.page = page;
-  const result = await worker.runParallelTabs();
-  assert.deepEqual(result.open, [], logs.join('\n'));
+  await worker.outlineFirst();
+  assert.equal(server.progressData().completion, 100, logs.join('\n'));
   assert.deepEqual(tabsAtCheck, [3, 3], logs.join('\n'));
   assert.ok(logs.some(msg => msg.includes('[วิดีโอ] ส่งต่อให้แท็บเอกสาร › 1.2')), logs.join('\n'));
   assert.equal(server.state.completeReports.clip, 1);
   assert.equal(server.state.completeReports.file, 1);
   assert.deepEqual(context.pages(), [page]);
+  assert.equal(page.url(), server.progressUrl);
+});
+
+for (const readings of [[99, 99, 99], [null, null, null], [99, 100]]) {
+  test('parallel verifies Progress before closing helpers ' + JSON.stringify(readings), async () => {
+    const outlineUrl = 'https://example.test/home';
+    const progressUrl = 'https://example.test/progress';
+    let url = outlineUrl;
+    let checks = 0;
+    const events = [];
+    const worker = new Worker('verify', { speedMode: 'parallel' },
+      (_, msg) => events.push(msg), (_, status) => events.push(status.step));
+    const page = worker.page = {
+      url: () => url, goto: async dest => { url = dest; },
+      reload: async () => {}, bringToFront: async () => {}
+    };
+    const closedAt = [];
+    const helper = () => ({
+      close: async () => { closedAt.push(readings[checks - 1]); },
+      isClosed: () => closedAt.length === 2
+    });
+    worker.runParallelTabs = async () => ({
+      readable: true, open: [], pages: [page, helper(), helper()], outlineUrl
+    });
+    worker.sleep = async () => {};
+    worker.openProgressPage = async () => {
+      url = progressUrl;
+      const completion = readings[checks++];
+      return completion === null ? null : { completion, rows: [] };
+    };
+    await worker.outlineFirst();
+    const verified = readings.includes(100);
+    assert.equal(checks, readings.length);
+    assert.deepEqual(closedAt, verified ? [100, 100] : []);
+    assert.equal(url, verified ? progressUrl : outlineUrl);
+    assert.equal(worker.status, verified ? 'completed' : 'pending');
+    assert.equal(events.at(-1), verified ? 'Parallel closed' : 'Parallel progress');
+  });
+}
+
+test('unchecked Course retry inspects an apparently green unit', async () => {
+  const worker = new Worker('retry', { speedMode: 'parallel' });
+  worker.page = { url: () => 'https://example.test/unit' };
+  worker.getSequencePosition = async () => ({
+    known: true, activeIndex: 0, tabs: [{ index: 0, done: true }], total: 1, isLast: true
+  });
+  const inspected = [];
+  worker.processCurrentUnit = async opts => {
+    inspected.push(opts.recheck);
+    worker.lastUnitOutcome = 'video';
+  };
+  await worker.workSequence({ parallel: true, retry: true });
+  assert.deepEqual(inspected, [true]);
 });

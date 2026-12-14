@@ -282,7 +282,7 @@ namespace TSUBotDesktop
         private Process loginProcess;
         private volatile bool resetInProgress = false;
         private int browserResetGeneration;
-        private const string APP_VERSION = "1.3.30";
+        private const string APP_VERSION = "1.3.31";
         // Must match USER_DATA_DIR in worker.js / cli_worker.js / server.js (Playwright persistent profile).
         private const string PROFILE_DIR = "user_profile";
         private const string PROFILES_ROOT_DIR = "user_profiles";
@@ -2497,13 +2497,22 @@ namespace TSUBotDesktop
             }
             List<ListViewItem> rows;
             parallelRows.TryGetValue(workerId, out rows);
-            if (step == "closed" || step == "pending")
+            if (step == "closed" || step == "pending" || step == "progress")
             {
-                if (rows != null)
-                    foreach (var row in rows) row.SubItems[4].Text = step == "closed" ? "จบรอบ Parallel" : "ตรวจครบตามรอบ ยังมีงานค้าง";
+                if (step == "closed")
+                {
+                    if (rows != null)
+                        foreach (var row in rows) row.SubItems[4].Text = "เสร็จสิ้น";
+                    UpdateWorkerStatus(workerId, "เสร็จสิ้น • Progress 100%");
+                }
+                else
+                {
+                    UpdateWorkerStatus(workerId, step == "progress"
+                        ? "รอยืนยัน Progress 100%" : "ยังมีงานค้าง • ตรวจสอบหน้า Course");
+                }
                 return;
             }
-            var counts = Regex.Matches(step, @"(แบบฝึก|เอกสาร|วิดีโอ) (\d+)/(\d+)");
+            var counts = Regex.Matches(step, @"(แบบฝึก|เอกสาร|วิดีโอ) (\d+)/(\d+) (working|checking|empty|done|pending|unanswered)");
             if (counts.Count == 0) return;
             if (rows == null)
             {
@@ -2532,8 +2541,16 @@ namespace TSUBotDesktop
                 if (row == null) continue;
                 string done = match.Groups[2].Value;
                 string total = match.Groups[3].Value;
-                row.SubItems[3].Text = "ตรวจแล้ว " + done + "/" + total;
-                if (done == total) row.SubItems[4].Text = "รอรับงานเพิ่ม";
+                row.SubItems[3].Text = "ขึ้นติ๊ก " + done + "/" + total;
+                string state = match.Groups[4].Value;
+                if (state == "done") row.SubItems[4].Text = "เสร็จสิ้น";
+                else if (state == "checking") row.SubItems[4].Text = "กำลังตรวจหน้า Course";
+                else if (state == "pending") row.SubItems[4].Text = "ยังมีรายการไม่ขึ้นติ๊ก";
+                else if (state == "unanswered") row.SubItems[4].Text = "ยังมีข้อที่ไม่ได้ส่ง";
+                else if (state == "empty") row.SubItems[4].Text = "ไม่มีงานที่ได้รับมอบหมาย";
+                else if (row.SubItems[4].Text == "เสร็จสิ้น" || row.SubItems[4].Text == "ยังมีรายการไม่ขึ้นติ๊ก")
+                    row.SubItems[4].Text = "กำลังตรวจงานค้าง";
+                row.ToolTipText = row.SubItems[4].Text;
             }
         }
 
@@ -2555,7 +2572,7 @@ namespace TSUBotDesktop
                     row.SubItems[4].Text = row.ToolTipText;
                     return;
                 }
-                if (status.StartsWith("Parallel ตรวจแล้ว ")) status = "กำลังทำงานแยกแท็บ";
+                if (status.StartsWith("Parallel เปิด ")) status = "กำลังทำงานแยกแท็บ";
             }
             foreach (ListViewItem item in lvWorkers.Items)
             {
