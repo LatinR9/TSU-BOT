@@ -814,7 +814,7 @@ class AutomationWorker {
         return;
       }
       this.lastHandledType = 'video';
-      this.lastUnitOutcome = await this.handleVideo(videoFrame) ? 'video' : 'video-incomplete';
+      this.lastUnitOutcome = await this.handleVideo(videoFrame, { retryCompletion: opts.retryVideo }) ? 'video' : 'video-incomplete';
       return;
     }
 
@@ -1145,7 +1145,7 @@ class AutomationWorker {
     return false;
   }
 
-  async handleVideo(frame) {
+  async handleVideo(frame, { retryCompletion = false } = {}) {
     this.setStatus('running', 'Watching Video');
     this.log(`🎬 ตรวจพบคลิปวิดีโอ เริ่มต้นขั้นตอนการเล่นและข้ามไป 10 วินาทีสุดท้าย...`);
 
@@ -1269,11 +1269,26 @@ class AutomationWorker {
       return false;
     }
 
-    // ===== STEP 2: SEEK TO LAST 10 SECONDS =====
-    const seekMargin = 10;
-    this.log(`⏩ [ขั้นตอนที่ 2] ข้ามไปยังช่วง ${seekMargin} วินาทีสุดท้ายของคลิป...`);
-
     const totalDur = await this.resolveVideoDuration(allFrames);
+    let seekMargin = 10;
+    // On a retry, use the player's published completion threshold when the
+    // normal two seconds of playback would end before it.
+    if (retryCompletion && totalDur > 0 && frame) {
+      const threshold = await frame.evaluate(() => {
+        const player = document.querySelector('.video[data-metadata]');
+        if (!player) return null;
+        try {
+          return JSON.parse(player.getAttribute('data-metadata')).completionPercentage;
+        } catch {
+          return null;
+        }
+      }).catch(() => null);
+      if (Number.isFinite(threshold) && threshold > 0 && threshold <= 1) {
+        seekMargin = Math.min(seekMargin, Math.max(2, totalDur * (1 - threshold) + 1.5));
+      }
+    }
+    this.log('⏩ [ขั้นตอนที่ 2] ข้ามไปช่วงท้ายคลิป' +
+      (seekMargin < 10 ? 'ตามจุดที่ตัวเล่นใช้บันทึกความคืบหน้า' : ' 10 วินาทีสุดท้าย'));
     let seekVerified = totalDur > 0 && totalDur <= seekMargin;
 
     if (totalDur > seekMargin) {
@@ -2074,7 +2089,7 @@ class AutomationWorker {
           }
         }
       }
-      await this.processCurrentUnit({ recheck });
+      await this.processCurrentUnit({ recheck, retryVideo: retry });
       const outcome = this.lastUnitOutcome;
       outcomes.push(outcome);
       const kind = outcome === 'video-incomplete' ? 'video' : outcome?.replace(/^skip:/, '');
@@ -2343,7 +2358,11 @@ class AutomationWorker {
 
     // The profile percentage comes from course checkmarks. A routed topic can
     // appear in two tab queues, so adding the tab counts would double-count it.
-    const reportCourse = snapshot => {
+    let courseRead = 0;
+    let latestCourseRead = 0;
+    const reportCourse = (snapshot, read = ++courseRead) => {
+      if (read < latestCourseRead) return;
+      latestCourseRead = read;
       confirmed = new Set(snapshot.items.filter(item => item.done === true).map(itemKey));
       const total = snapshot.items.length;
       const done = snapshot.items.filter(item => item.done === true).length;
@@ -2352,7 +2371,6 @@ class AutomationWorker {
       }
     };
     reportCourse(outline);
-    let nextCheck = Date.now() + 20000;
     const outlineUrl = this.page.url();
     const pages = [this.page];
     const roundStarts = new Map();
@@ -2394,6 +2412,7 @@ class AutomationWorker {
     const runTab = async ([kind, items], index) => {
       const label = labels[kind];
       let lastActivity = Date.now();
+      let nextCheck = lastActivity + 20000;
       const makeChild = page => {
         const worker = new AutomationWorker(this.id, {
           courseCode: this.courseCode, targetUrl: this.targetUrl, speedMode: 'turbo', modes: kind
@@ -2499,7 +2518,8 @@ class AutomationWorker {
         if (!child.shouldStop && (idle || Date.now() >= nextCheck)) {
           nextCheck = Date.now() + 20000;
           try {
-            const snapshot = await watch(idle ? refreshOutline : () => child.openCourseOutline());
+            const read = ++courseRead;
+            const snapshot = await watch(refreshOutline);
             if (snapshot && outline.items.every(item => snapshot.items.some(row => itemKey(row) === itemKey(item)))) {
               if (idle && counts.get(kind) >= items.length) {
                 parked.add(kind);
@@ -2517,7 +2537,7 @@ class AutomationWorker {
                   }
                 }
               }
-              reportCourse(snapshot);
+              reportCourse(snapshot, read);
               report();
             }
           } catch (err) {

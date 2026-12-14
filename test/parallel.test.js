@@ -15,7 +15,7 @@ test('parallel uses three tabs in one session, closes helpers and checks progres
           choices: ['animated', 'star', 'sequel', 'stuntman'], answer: 2 }
       ] },
       { id: 'notes', type: 'doc', section, title: 'Sheet : Movies', docText: 'Vocabulary' },
-      { id: 'movie', type: 'video', section, title: 'Video : Movies', clip: 'clip180s.webm' }
+      { id: 'movie', type: 'video', section, title: 'Video : Movies', clip: 'clip40s.webm' }
     ]
   });
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
@@ -55,6 +55,8 @@ test('parallel uses three tabs in one session, closes helpers and checks progres
   assert.ok(steps.indexOf('Parallel closed') > steps.indexOf('Parallel แบบฝึก 1/1 done | เอกสาร 1/1 done | วิดีโอ 1/1 done'));
   assert.ok(steps.includes('Progress 100% (3/3)'));
   assert.equal(server.state.attempts.q1, 1, logs.join('\n'));
+  assert.ok(logs.some(msg => msg.includes('ตามจุดที่ตัวเล่นใช้บันทึกความคืบหน้า')), logs.join('\n'));
+  assert.equal(server.state.completeReports.movie, 1, logs.join('\n'));
   assert.equal(server.progressData().completion, 100, logs.join('\n'));
 });
 
