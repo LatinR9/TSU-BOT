@@ -312,8 +312,10 @@ function sequencePosition() {
   const isNavigationControl = el => /(?:^|[\s-])(?:previous|next)(?:$|[\s-])/i.test(String(el.className || '')) ||
     /^(?:previous|next)(?:\s+(?:unit|section))?$|^(?:ก่อนหน้า|ถัดไป|บทถัดไป|หน่วยถัดไป)$/i
       .test((el.getAttribute('aria-label') || el.textContent || '').trim());
-  const rawUnits = controls ? [...controls.querySelectorAll(controlSelector)].filter(el =>
-    !isNavigationControl(el) && !inBreadcrumb(el)) : [];
+  const candidates = controls ? [...controls.querySelectorAll(controlSelector)] :
+    [...root.querySelectorAll('.sequence-navigation-tabs-nav-item')]
+      .map(el => el.matches(controlSelector) ? el : el.querySelector(controlSelector)).filter(Boolean);
+  const rawUnits = candidates.filter(el => !isNavigationControl(el) && !inBreadcrumb(el));
   const units = rawUnits.filter(el => !rawUnits.some(other => other !== el && el.contains(other)));
   const isActive = el => el.matches('[aria-current="page"], [aria-current="step"], [aria-current="true"], [aria-selected="true"], .active') ||
     !!el.closest('li.active');
@@ -811,6 +813,17 @@ class AutomationWorker {
       if (!this.modes.has('video')) {
         this.lastUnitOutcome = 'skip:video';
         this.log(`⏭️ [ข้ามตามที่เลือก] หน่วยนี้เป็นวิดีโอ แต่ไม่ได้เลือกให้ทำวิดีโอ — ไปหน่วยถัดไป`);
+        return;
+      }
+      const position = this.parallelTab ? await this.getSequencePosition() : null;
+      if (opts.expectedUnit >= 0 && position?.activeIndex !== opts.expectedUnit) {
+        this.lastUnitOutcome = 'video-incomplete';
+        this.log('ยังยืนยันหน่วยของวิดีโอไม่ได้ จะตรวจใหม่จากหน้า Course', 'warn');
+        return;
+      }
+      if (position?.tabs[position.activeIndex]?.done) {
+        this.lastUnitOutcome = 'complete';
+        this.log('ข้ามคลิปที่ขึ้นติ๊กแล้ว');
         return;
       }
       this.lastHandledType = 'video';
@@ -2059,16 +2072,24 @@ class AutomationWorker {
   // deciding which tabs still have work in a mixed subsection.
   async workParallelSequence(item, retry) {
     let pos = await this.getSequencePosition();
-    if (!pos.known) {
-      await this.sleep(800);
+    for (let attempt = 0; !pos.known && attempt < 8 && !this.shouldStop; attempt++) {
+      await this.sleep(500, { jitter: false });
       pos = await this.getSequencePosition();
     }
     const targeted = Number.isInteger(item.unitIndex) && item.unitIndex >= 0;
-    const recheck = retry && (!pos.known || pos.tabs.every(tab => tab.done));
-    const targets = targeted ? [item.unitIndex] :
-      pos.known ? pos.tabs.filter(tab => recheck || !tab.done).map(tab => tab.index) : [-1];
-    const outcomes = [];
     const sequence = this.sequentialIdFromUrl(this.page.url());
+    const hasUnchecked = pos.tabs?.some(tab => !tab.done);
+    // Modern course URLs carry a sequence ID even when the navigation is
+    // still loading. Wait for the checklist before using the player.
+    if ((!pos.known && (sequence || targeted)) || (pos.known && !hasUnchecked)) {
+      this.log(pos.known
+        ? 'หน่วยย่อยขึ้นติ๊กครบแล้ว จะรอหน้า Course อัปเดต'
+        : 'ยังอ่านติ๊กของหน่วยย่อยไม่ได้ จะตรวจใหม่จากหน้า Course');
+      return { outcomes: [], handoffs: [], scanned: false, kinds: new Set(), endedOnDocument: false };
+    }
+    const targets = targeted ? [item.unitIndex] :
+      pos.known ? pos.tabs.filter(tab => !tab.done).map(tab => tab.index) : [-1];
+    const outcomes = [];
     const handoffs = [];
     const kinds = new Set();
     let scanned = !targeted && pos.known && targets.length > 0;
@@ -2079,10 +2100,11 @@ class AutomationWorker {
       }
       if (index >= 0) {
         const current = await this.getSequencePosition();
-        if (!current.known || current.total !== pos.total) {
+        if (!current.known || current.total !== pos.total || !current.tabs[index]) {
           scanned = false;
           break;
         }
+        if (current.tabs[index].done) continue;
         if (current.activeIndex !== index) {
           const adjacent = current.activeIndex >= 0 && current.activeIndex === index - 1;
           let opened = adjacent && await this.advanceNextUnit(index);
@@ -2098,7 +2120,7 @@ class AutomationWorker {
         }
       }
       if (index >= 0) this.log('ตรวจหน่วยย่อย ' + (index + 1) + '/' + pos.total);
-      await this.processCurrentUnit({ recheck, retryVideo: retry });
+      await this.processCurrentUnit({ retryVideo: retry, expectedUnit: index });
       const outcome = this.lastUnitOutcome;
       outcomes.push(outcome);
       const kind = outcome === 'video-incomplete' ? 'video' : outcome?.replace(/^skip:/, '');
@@ -2116,7 +2138,6 @@ class AutomationWorker {
         await this.advanceNextUnit();
       }
     }
-    if (recheck) scanned = false; // All green and Course disagrees. Keep the result provisional.
     return { outcomes, handoffs, scanned, kinds, endedOnDocument: outcomes.at(-1) === 'doc' };
   }
 

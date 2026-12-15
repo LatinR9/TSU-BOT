@@ -253,19 +253,25 @@ for (const readings of [[99, 99, 99, 99, 100], [null, null, null], [99, 100]]) {
   });
 }
 
-test('unchecked Course retry inspects an apparently green unit', async () => {
-  const worker = new Worker('retry', { speedMode: 'parallel' });
-  worker.page = { url: () => 'https://example.test/unit' };
+test('Parallel skips checked videos even when the Course row is still unchecked', async () => {
+  const worker = new Worker('retry', { speedMode: 'parallel', modes: 'video' });
+  worker.page = { url: () => 'https://example.test/block-v1:course+type@sequential+block@topic' };
   worker.getSequencePosition = async () => ({
-    known: true, activeIndex: 0, tabs: [{ index: 0, done: true }], total: 1, isLast: true
+    known: true, activeIndex: 0, tabs: [{ index: 0, done: true }, { index: 1, done: true }], total: 2
   });
-  const inspected = [];
-  worker.processCurrentUnit = async opts => {
-    inspected.push(opts.recheck);
-    worker.lastUnitOutcome = 'video';
-  };
-  await worker.workParallelSequence({}, true);
-  assert.deepEqual(inspected, [true]);
+  worker.processCurrentUnit = async () => assert.fail('a checked video must not be played');
+  const result = await worker.workParallelSequence({}, true);
+  assert.deepEqual(result.outcomes, []);
+  assert.equal(result.scanned, false);
+});
+
+test('Parallel does not play the first video while the unit checklist is unavailable', async () => {
+  const worker = new Worker('loading', { speedMode: 'parallel', modes: 'video' });
+  worker.page = { url: () => 'https://example.test/block-v1:course+type@sequential+block@topic' };
+  worker.getSequencePosition = async () => ({ known: false, tabs: [] });
+  worker.sleep = async () => {};
+  worker.processCurrentUnit = async () => assert.fail('a video without a readable checklist must not be played blindly');
+  assert.deepEqual((await worker.workParallelSequence({}, true)).outcomes, []);
 });
 
 test('parallel keeps working on an unchecked document after the former five-pass limit', async t => {

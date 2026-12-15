@@ -180,7 +180,7 @@ test('Parallel opens the second video with Next when the first video is already 
     played.push(await page.locator('main').textContent());
     worker.lastUnitOutcome = 'video';
   };
-  const outcome = await worker.workParallelSequence({}, false);
+  const outcome = await worker.workParallelSequence({}, true);
   assert.deepStrictEqual(played, ['Second video']);
   assert.deepStrictEqual(outcome.outcomes, ['video']);
 });
