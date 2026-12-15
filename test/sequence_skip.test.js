@@ -153,3 +153,34 @@ test('workSequence exits immediately when every tab in subsection is already gre
   assert.deepStrictEqual(processed, []);
   assert.deepStrictEqual(res.outcomes, ['complete']);
 });
+
+test('Parallel opens the second video with Next when the first video is already checked', async t => {
+  const browser = await playwright.chromium.launch(launchOpts);
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.setContent(`
+    <nav class="sequence-navigation">
+      <button class="previous-btn" disabled>Previous</button>
+      <div role="tablist">
+        <button role="tab" aria-selected="true" class="completed">First video</button>
+        <button role="tab" aria-selected="false" aria-label="What comes next">Second video</button>
+      </div>
+      <button class="next-btn" onclick="
+        document.querySelectorAll('[role=tab]')[0].setAttribute('aria-selected', 'false');
+        document.querySelectorAll('[role=tab]')[1].setAttribute('aria-selected', 'true');
+        document.querySelector('main').textContent = 'Second video';
+      ">Next</button>
+    </nav>
+    <main>First video</main>
+  `);
+  const worker = new AutomationWorker('two-videos', { speedMode: 'parallel', modes: 'video' });
+  worker.page = page;
+  const played = [];
+  worker.processCurrentUnit = async () => {
+    played.push(await page.locator('main').textContent());
+    worker.lastUnitOutcome = 'video';
+  };
+  const outcome = await worker.workParallelSequence({}, false);
+  assert.deepStrictEqual(played, ['Second video']);
+  assert.deepStrictEqual(outcome.outcomes, ['video']);
+});

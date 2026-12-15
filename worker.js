@@ -305,16 +305,19 @@ function sequencePosition() {
   const nav = Array.from(document.querySelectorAll('.sequence-navigation, .sequence-navigation-tabs, nav[aria-label*="unit" i], nav[aria-label*="sequence" i]'))
     .find(el => !inBreadcrumb(el));
   const root = nav || document;
-  const ACTIVE_SEL = '.sequence-navigation [aria-current="page"], .sequence-navigation [aria-current="step"], .sequence-navigation [aria-current="true"], .sequence-navigation button.active, .sequence-navigation .nav-link.active, .sequence-navigation-tabs button.active, .sequence-navigation-tabs-nav-item.active, nav[aria-label*="unit" i] [aria-current="page"], nav[aria-label*="sequence" i] [aria-current="page"], [aria-current="page"], [aria-current="step"]';
-  const active = Array.from(root.querySelectorAll(ACTIVE_SEL)).find(el => !inBreadcrumb(el)) || null;
-  const list = active && (active.closest('ol, ul, .sequence-navigation-tabs') || (nav && nav.querySelector('ol, ul')));
-  const skip = el => /previous|next|ก่อนหน้า|ถัดไป/i.test((el.className || '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.textContent || ''));
-  const rawUnits = list
-    ? Array.from(list.querySelectorAll('button, a')).filter(b => !skip(b))
-    : (nav ? Array.from(nav.querySelectorAll('ol button, ol a, li button, .sequence-navigation-tabs button, .sequence-navigation-tabs a, button, a')).filter(b => !skip(b) && !inBreadcrumb(b)) : []);
-  const units = rawUnits.filter((el, i, all) => !all.some(o => o !== el && el.contains(o)));
-  const activeUnit = active && (active.closest('button, a, [role="tab"]') || active);
-  let unitIndex = units.indexOf(activeUnit);
+  const controlSelector = 'button, a, [role="tab"]';
+  const unitList = root.matches?.('.sequence-navigation-tabs, [role="tablist"]')
+    ? root : root.querySelector('.sequence-navigation-tabs, [role="tablist"]');
+  const controls = unitList || nav;
+  const isNavigationControl = el => /(?:^|[\s-])(?:previous|next)(?:$|[\s-])/i.test(String(el.className || '')) ||
+    /^(?:previous|next)(?:\s+(?:unit|section))?$|^(?:ก่อนหน้า|ถัดไป|บทถัดไป|หน่วยถัดไป)$/i
+      .test((el.getAttribute('aria-label') || el.textContent || '').trim());
+  const rawUnits = controls ? [...controls.querySelectorAll(controlSelector)].filter(el =>
+    !isNavigationControl(el) && !inBreadcrumb(el)) : [];
+  const units = rawUnits.filter(el => !rawUnits.some(other => other !== el && el.contains(other)));
+  const isActive = el => el.matches('[aria-current="page"], [aria-current="step"], [aria-current="true"], [aria-selected="true"], .active') ||
+    !!el.closest('li.active');
+  const unitIndex = units.findIndex(isActive);
 
   const parseRgb = str => {
     const m = String(str || '').match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)/i);
@@ -374,10 +377,7 @@ function sequencePosition() {
   const tabs = units.map((u, idx) => {
     u.setAttribute('data-tsubot-seq-tab', String(idx));
     const li = u.closest('li');
-    const isAct = idx === unitIndex || u === active || (li && li === active) ||
-      u.matches('[aria-current="page"], [aria-current="step"], [aria-current="true"], .active') ||
-      !!(li && li.classList.contains('active'));
-    if (isAct && unitIndex < 0) unitIndex = idx;
+    const isAct = idx === unitIndex;
     const reason = tabDoneReason(u);
     return { index: idx, active: isAct, done: !!reason, reason };
   });
@@ -1323,10 +1323,14 @@ class AutomationWorker {
     }
 
     this.log('⏳ รอให้วิดีโอเล่นจริง 2 วินาทีในช่วงท้ายคลิป...');
-    const result = await this.waitForVideoCompletion(allFrames, { playerBox, seekMargin });
+    const result = await this.waitForVideoCompletion(allFrames, {
+      playerBox, seekMargin, confirmCompletion: retryCompletion
+    });
     if (this.shouldStop) return false;
     if (!result) {
-      this.log('⚠️ ยังยืนยันการเล่นช่วงท้าย 2 วินาทีไม่ได้ ระบบจะเก็บหน่วยนี้ไว้ตรวจอีกครั้ง', 'warn');
+      this.log(retryCompletion
+        ? '⚠️ ยังไม่พบติ๊กหรือคลิปเล่นไม่ถึงจุดจบ จะตรวจหน่วยนี้อีกครั้ง'
+        : '⚠️ ยังยืนยันการเล่นช่วงท้าย 2 วินาทีไม่ได้ ระบบจะเก็บหน่วยนี้ไว้ตรวจอีกครั้ง', 'warn');
       return false;
     }
     this.log(result.ended ? '✅ คลิปจบแล้ว เตรียมไปหน่วยถัดไป' : '✅ เล่นช่วงท้ายครบ 2 วินาทีแล้ว เตรียมไปหน่วยถัดไป');
@@ -1379,7 +1383,11 @@ class AutomationWorker {
         const expected = (now - sampledAt) * (info.rate || 1) / 1000;
         if (delta < 0 || delta > expected + 0.5) played = 0;
         else played += delta;
-        if (played >= 2) return info;
+        if (played >= 2) {
+          if (!opts.confirmCompletion) return info;
+          const position = await this.getSequencePosition();
+          if (position.tabs[position.activeIndex]?.done) return info;
+        }
       }
       if (!last || Math.abs(info.cur - last.cur) > 0.01) lastMovement = now;
       last = info;
@@ -1390,7 +1398,10 @@ class AutomationWorker {
         if (stalled && this.parallelTab && reseekCount === 0) {
           await this.page.bringToFront().catch(() => {});
         }
-        if (stalled) this.log(`⏩ วิดีโอค้างที่ ${info.cur.toFixed(1)}/${info.dur.toFixed(1)} วินาที ลองเล่นช่วงท้ายใหม่`);
+        if (stalled) {
+          this.log(`⏩ วิดีโอค้างที่ ${info.cur.toFixed(1)}/${info.dur.toFixed(1)} วินาที ลองเล่นช่วงท้ายใหม่`);
+          await this.clickInitialPlayButtons(frames);
+        }
         lastMovement = Date.now();
         reseekCount++;
         lastSeekAt = Date.now();
@@ -2073,13 +2084,10 @@ class AutomationWorker {
           break;
         }
         if (current.activeIndex !== index) {
-          let opened = await this.clickSequenceTab(index);
-          if (!opened && !this.shouldStop) {
-            const after = await this.getSequencePosition();
-            if (after.known && after.activeIndex === index - 1 &&
-                this.sequentialIdFromUrl(this.page.url()) === sequence) {
-              opened = await this.advanceNextUnit(index);
-            }
+          const adjacent = current.activeIndex >= 0 && current.activeIndex === index - 1;
+          let opened = adjacent && await this.advanceNextUnit(index);
+          if (!opened && !this.shouldStop && this.sequentialIdFromUrl(this.page.url()) === sequence) {
+            opened = await this.clickSequenceTab(index);
           }
           if (!opened || this.sequentialIdFromUrl(this.page.url()) !== sequence) {
             scanned = false;
@@ -2089,6 +2097,7 @@ class AutomationWorker {
           }
         }
       }
+      if (index >= 0) this.log('ตรวจหน่วยย่อย ' + (index + 1) + '/' + pos.total);
       await this.processCurrentUnit({ recheck, retryVideo: retry });
       const outcome = this.lastUnitOutcome;
       outcomes.push(outcome);

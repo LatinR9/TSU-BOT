@@ -444,3 +444,15 @@ test('TSUGE03211 resolves individual decimal quiz topics and Final Exam', () => 
   assert.equal(db.resolveSection(course.course_code, 'Final Exam : วัดผลประมวลความรู้'), post);
   assert.equal(db.resolveSection(course.course_code, 'แบบทดสอบก่อนเรียน (Pre-Test)'), '');
 });
+
+test('TSUPT00014 matches the exact truncated seed-size option from the run log', () => {
+  const courseCode = 'TSUPT00014';
+  const texts = ['ข้อใดเปรียบเทียบขนาดของเมล็ดโดยเรียงลำดับจากเมล็ดเล็กไปหาเมล็ดใหญ่ถูกต้อง'];
+  const expectedChoice = 'เมล็ดยาสูบ เมล็ดคะน้า เมล็ดผักชี เ8/div>';
+  const distractor = 'เมล็ดยาสูบ เมล็ดคะน้า เมล็ดมะเขือ เมล็ดผักชี เมล็ดฟักทอง';
+  for (const heading of ['บทที่ 4 แบบทดสอบ', 'Post-Test']) {
+    const section = db.resolveSection(courseCode, heading);
+    assert.equal(db.decideResponse({ courseCode, section, texts, choices: [distractor, expectedChoice] }).choiceText, expectedChoice);
+    assert.equal(db.decideResponse({ courseCode, section, texts, choices: [distractor] }).action, 'skip');
+  }
+});

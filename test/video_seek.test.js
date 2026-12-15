@@ -243,3 +243,16 @@ test('a pause and a seek in the tail do not count towards the two seconds', asyn
   assert.strictEqual(result.cur, 775);
   assert.strictEqual(result.ended, false);
 });
+
+test('an unchecked video retry waits beyond two seconds for playback to reach the end', async t => {
+  const worker = new AutomationWorker('uncredited-tail');
+  let now = 0;
+  t.mock.method(Date, 'now', () => now);
+  worker.sleep = async ms => { now += ms; };
+  const frame = { evaluate: async () => ({ cur: Math.min(40, 30 + now / 1000), dur: 40, ended: now >= 10000 }) };
+  worker.getFrames = () => [frame];
+  worker.getSequencePosition = async () => ({ tabs: [{ done: false }], activeIndex: 0 });
+  const result = await worker.waitForVideoCompletion([frame], { confirmCompletion: true });
+  assert.strictEqual(now, 10000);
+  assert.strictEqual(result.ended, true);
+});
