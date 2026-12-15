@@ -409,3 +409,28 @@ test('quiz and document tabs recheck their own unfinished work while the video t
   assert.deepEqual(visits.filter(([name]) => name === 'Sheet'), [['Sheet', false], ['Sheet', true]]);
   assert.deepEqual(visits.filter(([name]) => name === 'Video'), [['Video', false]]);
 });
+
+test('an idle document tab switches from waiting to done while the video still plays', async t => {
+  const statuses = [];
+  const worker = new Worker('tab-status', { speedMode: 'parallel', modes: 'doc,video' },
+    () => {}, (_, status) => statuses.push(status.step));
+  const makePage = () => ({
+    url: () => 'https://example.test/home', isClosed: () => false,
+    goto: async () => {}, close: async () => {}
+  });
+  worker.page = makePage();
+  worker.browserContext = { newPage: async () => makePage() };
+  const video = { name: 'Video', href: 'https://example.test/video', done: false };
+  t.mock.method(Worker.prototype, 'openCourseOutline', async () => ({ items: [video] }));
+  t.mock.method(Worker.prototype, 'workOutlineItem', async function (item, { onKinds }) {
+    assert.ok(statuses.some(step => step.includes('เอกสาร 0/0 waiting')));
+    onKinds(new Set(['video']));
+    assert.ok(statuses.some(step => step.includes('เอกสาร 0/0 done | วิดีโอ 0/1 working')));
+    assert.equal(video.done, false);
+    video.done = true;
+    return { scanned: true, kinds: new Set(['video']), handoffs: [] };
+  });
+  const sweep = await worker.runParallelTabs();
+  assert.deepEqual(sweep.open, []);
+  assert.ok(statuses.some(step => step.includes('วิดีโอ 0/1 checking')));
+});

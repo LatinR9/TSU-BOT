@@ -793,6 +793,7 @@ class AutomationWorker {
     }
 
     if (quizFrame) {
+      opts.onUnitKind?.('quiz');
       if (!this.modes.has('quiz')) {
         this.lastUnitOutcome = 'skip:quiz';
         this.log(`⏭️ [ข้ามตามที่เลือก] หน่วยนี้เป็นแบบฝึก แต่ไม่ได้เลือกให้ทำแบบฝึก — ไปหน่วยถัดไป`);
@@ -810,6 +811,7 @@ class AutomationWorker {
     }
 
     if (videoFrame) {
+      opts.onUnitKind?.('video');
       if (!this.modes.has('video')) {
         this.lastUnitOutcome = 'skip:video';
         this.log(`⏭️ [ข้ามตามที่เลือก] หน่วยนี้เป็นวิดีโอ แต่ไม่ได้เลือกให้ทำวิดีโอ — ไปหน่วยถัดไป`);
@@ -2070,7 +2072,7 @@ class AutomationWorker {
 
   // The outline describes subsections. Inspect every unchecked vertical before
   // deciding which tabs still have work in a mixed subsection.
-  async workParallelSequence(item, retry) {
+  async workParallelSequence(item, retry, onKinds) {
     let pos = await this.getSequencePosition();
     for (let attempt = 0; !pos.known && attempt < 8 && !this.shouldStop; attempt++) {
       await this.sleep(500, { jitter: false });
@@ -2082,6 +2084,7 @@ class AutomationWorker {
     // Modern course URLs carry a sequence ID even when the navigation is
     // still loading. Wait for the checklist before using the player.
     if ((!pos.known && (sequence || targeted)) || (pos.known && !hasUnchecked)) {
+      if (pos.known && !targeted) onKinds?.(new Set());
       this.log(pos.known
         ? 'หน่วยย่อยขึ้นติ๊กครบแล้ว จะรอหน้า Course อัปเดต'
         : 'ยังอ่านติ๊กของหน่วยย่อยไม่ได้ จะตรวจใหม่จากหน้า Course');
@@ -2092,6 +2095,14 @@ class AutomationWorker {
     const outcomes = [];
     const handoffs = [];
     const kinds = new Set();
+    const identified = new Map();
+    const recordKind = (index, kind) => {
+      if (targeted || !pos.known || !onKinds) return;
+      identified.set(index, kind);
+      if (targets.every(target => identified.has(target))) {
+        onKinds(new Set([...identified.values()].filter(Boolean)));
+      }
+    };
     let scanned = !targeted && pos.known && targets.length > 0;
     for (const index of targets) {
       if (this.shouldStop) {
@@ -2104,7 +2115,10 @@ class AutomationWorker {
           scanned = false;
           break;
         }
-        if (current.tabs[index].done) continue;
+        if (current.tabs[index].done) {
+          recordKind(index, null);
+          continue;
+        }
         if (current.activeIndex !== index) {
           const adjacent = current.activeIndex >= 0 && current.activeIndex === index - 1;
           let opened = adjacent && await this.advanceNextUnit(index);
@@ -2120,12 +2134,18 @@ class AutomationWorker {
         }
       }
       if (index >= 0) this.log('ตรวจหน่วยย่อย ' + (index + 1) + '/' + pos.total);
-      await this.processCurrentUnit({ retryVideo: retry, expectedUnit: index });
+      await this.processCurrentUnit({
+        retryVideo: retry, expectedUnit: index, onUnitKind: kind => recordKind(index, kind)
+      });
       const outcome = this.lastUnitOutcome;
       outcomes.push(outcome);
       const kind = outcome === 'video-incomplete' ? 'video' : outcome?.replace(/^skip:/, '');
-      if (kind === 'doc' || kind === 'video' || kind === 'quiz') kinds.add(kind);
-      else if (kind !== 'complete') scanned = false;
+      if (kind === 'doc' || kind === 'video' || kind === 'quiz') {
+        kinds.add(kind);
+        recordKind(index, kind);
+      } else if (kind === 'complete') {
+        recordKind(index, null);
+      } else scanned = false;
       if (!targeted && outcome?.startsWith('skip:')) {
         handoffs.push({ kind, href: this.page.url(), index });
       }
@@ -2350,6 +2370,7 @@ class AutomationWorker {
     const counts = new Map(jobs.map(([kind]) => [kind, 0]));
     const owners = new Map(jobs.map(([kind]) => [kind, new Set()]));
     const parked = new Set();
+    const checkingCourse = new Set();
     let confirmed = new Set();
     let pass = 0;
     let verifiedPass = false;
@@ -2369,7 +2390,6 @@ class AutomationWorker {
         queue.length = 0;
         counts.set(kind, 0);
       }
-      scannedTopics.clear();
       verifiedPass = false;
       const claimed = new Set(snapshot.items.filter(item => item.done).map(itemKey));
       let unknown = 0;
@@ -2390,10 +2410,16 @@ class AutomationWorker {
     // appear in two tab queues, so adding the tab counts would double-count it.
     let courseRead = 0;
     let latestCourseRead = 0;
+    let uncheckedTopics = [];
     const reportCourse = (snapshot, read = ++courseRead) => {
       if (read < latestCourseRead) return;
       latestCourseRead = read;
-      confirmed = new Set(snapshot.items.filter(item => item.done === true).map(itemKey));
+      uncheckedTopics = snapshot.items.filter(item => item.done !== true).map(itemKey);
+      const nowConfirmed = new Set(snapshot.items.filter(item => item.done === true).map(itemKey));
+      for (const key of confirmed) {
+        if (!nowConfirmed.has(key)) scannedTopics.delete(key);
+      }
+      confirmed = nowConfirmed;
       const total = snapshot.items.length;
       const done = snapshot.items.filter(item => item.done === true).length;
       if (total && !this.shouldStop && !this.isPaused) {
@@ -2409,19 +2435,15 @@ class AutomationWorker {
       const step = jobs.map(([kind, items]) => {
         const keys = owners.get(kind);
         const done = [...keys].filter(key => confirmed.has(key) ||
-          (verifiedPass && scannedTopics.has(key) && !scannedTopics.get(key).has(kind))).length;
+          (scannedTopics.has(key) && !scannedTopics.get(key).has(kind))).length;
         let state = 'working';
-        if (counts.get(kind) >= items.length) {
-          if (!parked.has(kind)) state = 'checking';
-          else if (kind === 'quiz' && this.leftovers.size) state = 'unanswered';
-          else if (done < keys.size) state = 'pending';
-          else if (!verifiedPass) state = 'checking';
-          else {
-            const open = outline.items.filter(item => !item.done);
-            if (open.some(item => scannedTopics.get(itemKey(item))?.has(kind))) state = 'pending';
-            else if (open.some(item => !scannedTopics.has(itemKey(item)))) state = 'unverified';
-            else state = 'done';
-          }
+        if (checkingCourse.has(kind)) state = 'checking';
+        else if (counts.get(kind) >= items.length) {
+          if (kind === 'quiz' && this.leftovers.size) state = 'unanswered';
+          else if (done < keys.size || uncheckedTopics.some(key => scannedTopics.get(key)?.has(kind))) state = 'pending';
+          else if (!parked.has(kind)) state = 'unverified';
+          else if (uncheckedTopics.some(key => !scannedTopics.has(key))) state = verifiedPass ? 'unverified' : 'waiting';
+          else state = 'done';
         }
         return labels[kind] + ' ' + done + '/' + keys.size + ' ' + state;
       }).join(' | ');
@@ -2482,6 +2504,7 @@ class AutomationWorker {
       const replacePage = async () => {
         // Closing the stalled page cancels its Playwright calls. Keep that
         // worker bound to the old page so it cannot act on the replacement.
+        parked.delete(kind);
         await child.page.close({ reason: 'Parallel tab recovery' });
         if (this.shouldStop) return;
         const replacement = await this.browserContext.newPage();
@@ -2508,8 +2531,14 @@ class AutomationWorker {
                 const snapshot = await watch(refreshOutline);
                 if (snapshot?.items.some(row => itemKey(row) === itemKey(item) && row.done === true)) break;
               }
-              result = await watch(() => child.workOutlineItem(item, {
-                direct: true, parallel: true, retry: item.localRecheck || pass > 1 || attempt > 0
+              const attemptChild = child;
+              result = await watch(() => attemptChild.workOutlineItem(item, {
+                direct: true, parallel: true, retry: item.localRecheck || pass > 1 || attempt > 0,
+                onKinds: kinds => {
+                  if (attemptChild.shouldStop) return;
+                  scannedTopics.set(itemKey(item), kinds);
+                  report();
+                }
               }));
               if (attempt || !result.outcomes?.includes('video-incomplete')) break;
               child.log('วิดีโอเล่นไม่สำเร็จ จะโหลดบทเรียนใหม่แล้วลองอีกครั้ง', 'warn');
@@ -2547,6 +2576,8 @@ class AutomationWorker {
         const idle = counts.get(kind) >= items.length;
         if (!child.shouldStop && (idle || Date.now() >= nextCheck)) {
           nextCheck = Date.now() + 20000;
+          checkingCourse.add(kind);
+          report();
           try {
             const read = ++courseRead;
             const snapshot = await watch(refreshOutline);
@@ -2568,7 +2599,6 @@ class AutomationWorker {
                 }
               }
               reportCourse(snapshot, read);
-              report();
             }
           } catch (err) {
             if (err === stalled && !this.shouldStop) {
@@ -2578,6 +2608,9 @@ class AutomationWorker {
                 if (idle && snapshot) parked.add(kind);
               }).catch(() => {});
             } else if (!child.shouldStop) child.log('ตรวจความคืบหน้าไม่ได้ ' + err.message, 'warn');
+          } finally {
+            checkingCourse.delete(kind);
+            report();
           }
         }
       }
@@ -3044,7 +3077,7 @@ class AutomationWorker {
     await this.page.waitForLoadState('domcontentloaded', { timeout: 15000 }).catch(() => {});
     await this.waitForTargetSequence(item.href, item.section);
     const res = opts.parallel
-      ? await this.workParallelSequence(item, opts.retry)
+      ? await this.workParallelSequence(item, opts.retry, opts.onKinds)
       : await this.workSequence({ expectQuiz: !!opts.expectQuiz, href: item.href });
     // Let completion events (video 95%, viewed HTML) reach the server before re-reading the outline.
     if (!res.endedOnDocument) await this.sleep(1500);

@@ -282,7 +282,7 @@ namespace TSUBotDesktop
         private Process loginProcess;
         private volatile bool resetInProgress = false;
         private int browserResetGeneration;
-        private const string APP_VERSION = "1.3.39";
+        private const string APP_VERSION = "1.3.40";
         // Must match USER_DATA_DIR in worker.js / cli_worker.js / server.js (Playwright persistent profile).
         private const string PROFILE_DIR = "user_profile";
         private const string PROFILES_ROOT_DIR = "user_profiles";
@@ -2517,7 +2517,7 @@ namespace TSUBotDesktop
                 }
                 return;
             }
-            var counts = Regex.Matches(step, @"(แบบฝึก|เอกสาร|วิดีโอ) (\d+)/(\d+) (working|checking|empty|done|pending|unanswered|unverified)");
+            var counts = Regex.Matches(step, @"(แบบฝึก|เอกสาร|วิดีโอ) (\d+)/(\d+) (working|checking|empty|done|pending|unanswered|unverified|waiting)");
             if (counts.Count == 0) return;
             if (rows == null)
             {
@@ -2552,10 +2552,12 @@ namespace TSUBotDesktop
                 else if (state == "checking") row.SubItems[4].Text = "กำลังตรวจงานค้างจาก Course";
                 else if (state == "pending") row.SubItems[4].Text = "ยังมีรายการไม่ขึ้นติ๊ก";
                 else if (state == "unanswered") row.SubItems[4].Text = "ยังมีข้อที่ไม่ได้ส่ง";
+                else if (state == "waiting") row.SubItems[4].Text = "รอข้อมูลจากแท็บอื่น";
                 else if (state == "unverified") row.SubItems[4].Text = "ยังยืนยันประเภทงานค้างไม่ได้";
                 else if (state == "empty") row.SubItems[4].Text = "ไม่มีงานที่ได้รับมอบหมาย";
-                else if (row.SubItems[4].Text == "เสร็จสิ้น" || row.SubItems[4].Text == "ยังมีรายการไม่ขึ้นติ๊ก")
-                    row.SubItems[4].Text = "กำลังตรวจงานค้าง";
+                else if (row.SubItems[4].Text == "เสร็จสิ้น" || row.SubItems[4].Text == "ยังมีรายการไม่ขึ้นติ๊ก" ||
+                    row.SubItems[4].Text == "รอข้อมูลจากแท็บอื่น" || row.SubItems[4].Text == "กำลังตรวจงานค้างจาก Course")
+                    row.SubItems[4].Text = "กำลังทำงาน";
                 row.ToolTipText = row.SubItems[4].Text;
             }
         }
