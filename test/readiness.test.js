@@ -129,7 +129,9 @@ function check(run) {
       if (on) {
         expect(has('video-play'), `${u.id}: video never started playing`);
         expect(completeEv && completeEv.t <= tl.leaveT, `${u.id}: video not marked complete before moving on`);
-        expect(tl.dwell === null || tl.dwell < 35, `${u.id}: video took ${tl.dwell}s (should seek near the end, not watch it all)`);
+        expect(!has('video-seek'), `${u.id}: playback skipped part of the video`);
+        const ended = tl.evs.find(e => e.type === 'video-ended');
+        expect(ended && ended.t <= tl.leaveT, `${u.id}: moved on before the video ended`);
       } else {
         expect(!has('video-play'), `${u.id}: video played although video mode is off`);
       }

@@ -4,6 +4,9 @@ const path = require('path');
 const dbManager = require('./db_manager');
 
 const USER_DATA_DIR = path.join(__dirname, 'user_profile');
+const YOUTUBE_IFRAME = 'iframe[src*="youtube.com/embed/"], iframe[src*="youtube-nocookie.com/embed/"]';
+const VIDEO_PLAYER = `video, ${YOUTUBE_IFRAME}`;
+const VIDEO_BLOCK = `${VIDEO_PLAYER}, div[data-component-type="video"], [data-block-type="video"], .video[data-metadata], .video-player, .video-wrapper`;
 
 // Runs inside the quiz frame (serialized by Playwright): must not reference anything outside itself.
 // One entry per problem block; `slots` are its answer inputs in page order (radio group, checkbox
@@ -122,7 +125,7 @@ function collectQuizResponses() {
 // graded wrong/partial, or out of attempts — so the bot never resubmits an answered question.
 // Open edX prints the WEIGHT as "0/1 point (graded)" / "1/1 point (graded)" before any submit;
 // that is not a grade. Only grader status, used attempts, or a received-answer notice count.
-function problemDoneReason(el) {
+function problemDoneReason(el, requireReceipt = false) {
   const text = el.innerText || '';
   // Only real grader marks — not a hollow check-circle, not .status.unanswered, not problem-progress weight.
   if (el.querySelector('.status.correct, .message.correct, .indicator-container .correct, span.status.correct')) {
@@ -137,7 +140,8 @@ function problemDoneReason(el) {
   }
   if (/Your answer has been receive|คำตอบของคุณถูกบันทึกแล้ว/i.test(text)) return 'ส่งคำตอบเรียบร้อยแล้ว';
   const inputs = Array.from(el.querySelectorAll('input:not([type="hidden"]), select, textarea'));
-  if (inputs.length && inputs.every(i => i.disabled)) {
+  const explicitlyOpen = (used && Number(used[1]) === 0) || el.querySelector('.status.unanswered');
+  if (!requireReceipt && !explicitlyOpen && inputs.length && inputs.every(i => i.disabled)) {
     return 'ช่องตอบถูกล็อกแล้ว (ส่งไปแล้ว) — ไม่ส่งซ้ำ';
   }
   return '';
@@ -305,13 +309,14 @@ function sequencePosition() {
   const nav = Array.from(document.querySelectorAll('.sequence-navigation, .sequence-navigation-tabs, nav[aria-label*="unit" i], nav[aria-label*="sequence" i]'))
     .find(el => !inBreadcrumb(el));
   const root = nav || document;
-  const ACTIVE_SEL = '.sequence-navigation [aria-current="page"], .sequence-navigation [aria-current="step"], .sequence-navigation [aria-current="true"], .sequence-navigation button.active, .sequence-navigation .nav-link.active, .sequence-navigation-tabs button.active, .sequence-navigation-tabs-nav-item.active, nav[aria-label*="unit" i] [aria-current="page"], nav[aria-label*="sequence" i] [aria-current="page"], [aria-current="page"], [aria-current="step"]';
+  const ACTIVE_SEL = '.sequence-navigation [aria-current="page"], .sequence-navigation [aria-current="step"], .sequence-navigation [aria-current="true"], .sequence-navigation button.active, .sequence-navigation .nav-link.active, .sequence-navigation-tabs button.active, .sequence-navigation-tabs-nav-item.active, [role="tab"][aria-selected="true"], nav[aria-label*="unit" i] [aria-current="page"], nav[aria-label*="sequence" i] [aria-current="page"], [aria-current="page"], [aria-current="step"]';
   const active = Array.from(root.querySelectorAll(ACTIVE_SEL)).find(el => !inBreadcrumb(el)) || null;
   const list = active && (active.closest('ol, ul, .sequence-navigation-tabs') || (nav && nav.querySelector('ol, ul')));
-  const skip = el => /previous|next|ก่อนหน้า|ถัดไป/i.test((el.className || '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.textContent || ''));
+  const skip = el => el.matches('.previous-btn, .previous-button, .button-previous, .next-btn, .next-button, .button-next') ||
+    /^(?:previous|next)(?: (?:unit|section))?$|^(?:ก่อนหน้า|ถัดไป|บทถัดไป|หน่วยถัดไป)$/i.test((el.getAttribute('aria-label') || el.textContent || '').trim());
   const rawUnits = list
-    ? Array.from(list.querySelectorAll('button, a')).filter(b => !skip(b))
-    : (nav ? Array.from(nav.querySelectorAll('ol button, ol a, li button, .sequence-navigation-tabs button, .sequence-navigation-tabs a, button, a')).filter(b => !skip(b) && !inBreadcrumb(b)) : []);
+    ? Array.from(list.querySelectorAll('button, a, [role="tab"]')).filter(b => !skip(b))
+    : (nav ? Array.from(nav.querySelectorAll('ol button, ol a, li button, .sequence-navigation-tabs button, .sequence-navigation-tabs a, button, a, [role="tab"]')).filter(b => !skip(b) && !inBreadcrumb(b)) : []);
   const units = rawUnits.filter((el, i, all) => !all.some(o => o !== el && el.contains(o)));
   const activeUnit = active && (active.closest('button, a, [role="tab"]') || active);
   let unitIndex = units.indexOf(activeUnit);
@@ -375,7 +380,7 @@ function sequencePosition() {
     u.setAttribute('data-tsubot-seq-tab', String(idx));
     const li = u.closest('li');
     const isAct = idx === unitIndex || u === active || (li && li === active) ||
-      u.matches('[aria-current="page"], [aria-current="step"], [aria-current="true"], .active') ||
+      u.matches('[aria-current="page"], [aria-current="step"], [aria-current="true"], [role="tab"][aria-selected="true"], .active') ||
       !!(li && li.classList.contains('active'));
     if (isAct && unitIndex < 0) unitIndex = idx;
     const reason = tabDoneReason(u);
@@ -434,6 +439,7 @@ function unitCompletionProbe(problemDoneReason) {
     '.sequence-navigation button[aria-current]', '.sequence-navigation button.active',
     '.sequence-navigation [aria-current="page"]', '.sequence-navigation-tabs [aria-current]',
     '.sequence-navigation-tabs .nav-item.active, .sequence-navigation-tabs-nav-item.active',
+    '.sequence-navigation [role="tab"][aria-selected="true"], .sequence-navigation-tabs [role="tab"][aria-selected="true"]',
     'nav button[aria-current="page"]', 'nav button[aria-current="step"]', 'nav button[aria-current="true"]',
     'nav [aria-current="page"]', 'nav [aria-current="step"]', 'nav li.active button', 'nav button.active',
     'button[aria-current="page"]', 'button[aria-current="step"]', 'button[aria-current="true"]'
@@ -637,10 +643,13 @@ class AutomationWorker {
         await this.processCurrentUnit();
         if (this.shouldStop) break;
         if (this.lastUnitOutcome === 'video-incomplete') {
-          this.setStatus('error', 'Video incomplete');
-          break;
+          const position = await this.getSequencePosition();
+          if (position.activeIndex < 0) {
+            this.setStatus('error', 'Video incomplete');
+            break;
+          }
         }
-        await this.noteIfLeftIncomplete();
+        if (this.lastUnitOutcome === 'doc') await this.noteIfLeftIncomplete();
 
         const moved = await this.advanceNextUnit();
         if (!moved) {
@@ -732,6 +741,7 @@ class AutomationWorker {
     const looksFinished = (probe.navDone || (probe.problems > 0 && probe.problemsDone === probe.problems)) && !probe.hasOpenProblems;
     if (looksFinished && !expectQuiz && !opts.recheck) {
       this.lastUnitOutcome = 'complete';
+      this.leftIncomplete.delete(this.page.url());
       if (probe.navDone) this.log(`⏭️ [ข้ามทันที] ${probe.navDone} ข้ามไปบทเรียนถัดไปตามที่กำหนด!`);
       else this.log(`⏭️ [ข้ามทันที] ข้อสอบทั้ง ${probe.problems} ข้อในหน่วยนี้ส่งคำตอบครบแล้ว -> ข้ามทันที!`);
       this.log(`⏭️ [ข้ามทันที] หน่วยนี้ขึ้นติ๊กถูกสีเขียว/ได้คะแนนเต็มแล้ว (Completed) ข้ามไปหน่วยถัดไปทันทีตามเกณฑ์ TSU...`);
@@ -770,9 +780,7 @@ class AutomationWorker {
             break;
           }
 
-          const hasV = await f.evaluate(() => {
-            return !!document.querySelector('video, .video-player, div[data-component-type="video"], div[data-block-type="video"], .video-wrapper, .video, iframe[src*="youtube"], .btn-play, .video-play-button');
-          }).catch(() => false);
+          const hasV = await f.evaluate(selector => !!document.querySelector(selector), VIDEO_BLOCK).catch(() => false);
 
           if (hasV) {
             videoFrame = f;
@@ -814,7 +822,8 @@ class AutomationWorker {
         return;
       }
       this.lastHandledType = 'video';
-      this.lastUnitOutcome = await this.handleVideo(videoFrame, { retryCompletion: opts.retryVideo }) ? 'video' : 'video-incomplete';
+      this.lastUnitOutcome = await this.handleVideo() ? 'video' : 'video-incomplete';
+      if (!this.shouldStop) await this.noteIfLeftIncomplete();
       return;
     }
 
@@ -908,503 +917,84 @@ class AutomationWorker {
     }
   }
 
-  static parseDurationText(text) {
-    const clean = String(text || '').trim();
-    if (!clean.includes(':')) return 0;
-    const parts = clean.split(':').map(p => Number(p.trim()));
-    if (parts.some(n => !Number.isFinite(n) || n < 0)) return 0;
-    if (parts.length === 2) return parts[0] * 60 + parts[1];
-    if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
-    return 0;
-  }
-
-  getFrames() {
-    if (!this.page || this.page.isClosed()) return [];
-    const main = this.page.mainFrame();
-    return [main, ...this.page.frames().filter(f => f !== main)];
-  }
-
-  // Read currentTime from any accessible <video> element. Returns { cur, dur, paused, ended } or null.
-  async readVideoTime(allFrames) {
-    const frames = (allFrames && allFrames.length) ? allFrames : this.getFrames();
-    for (const f of frames) {
-      const info = await f.evaluate(() => {
-        const v = document.querySelector('video');
-        if (!v) return null;
-        return {
-          cur: Number(v.currentTime) || 0,
-          dur: Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 0,
-          paused: !!v.paused,
-          seeking: !!v.seeking,
-          rate: v.playbackRate || 1,
-          ended: !!v.ended
-        };
-      }).catch(() => null);
-      if (info) return info;
-    }
-    return null;
-  }
-
-  async clickInitialPlayButtons(allFrames) {
-    const playBtnSelectors = [
-      '.ytp-large-play-button',
-      '.vjs-big-play-button',
-      '.btn-play',
-      '.video-play-button',
-      'button.control.play',
-      'button[aria-label="Play"]',
-      'button[aria-label="Play video" i]',
-      'button[aria-label="เล่น"]',
-      'button[aria-label="เล่นวิดีโอ"]'
-    ];
-    for (const f of allFrames) {
-      for (const sel of playBtnSelectors) {
-        try {
-          const btn = await f.$(sel);
-          if (btn && await btn.isVisible().catch(() => false)) {
-            await btn.click({ force: true }).catch(() => {});
-            return true;
-          }
-        } catch (e) {}
-      }
-    }
-    return false;
-  }
-
-  // Fire all play actions unconditionally: click center, programmatic play, click initial play buttons.
-  // No state checking before acting — just make the video start, avoiding toggle controls after playback begins.
-  async fireAllPlayActions(allFrames, playerBox) {
-    // A. Physical click on the exact center of the video player (avoids YouTube title bar)
-    if (playerBox) {
-      const cx = playerBox.x + playerBox.width / 2;
-      const cy = playerBox.y + playerBox.height / 2;
-      await this.page.mouse.click(cx, cy).catch(() => {});
-      await this.sleep(600);
-    }
-
-    // Close any accidental YouTube tab
-    await this.closeAccidentalYoutubeTabs();
-
-    const liveFrames = this.getFrames();
-    const frames = liveFrames.length ? liveFrames : allFrames;
-
-    // B. Programmatic muted play on every HTML5 <video>
-    for (const f of frames) {
-      await f.evaluate(() => {
-        document.querySelectorAll('video').forEach(v => {
-          try {
-            v.muted = true;
-            v.volume = 0;
-            const p = v.play();
-            if (p && p.catch) p.catch(() => {});
-          } catch (e) {}
-        });
-      }).catch(() => {});
-    }
-
-    // C. Click explicit initial/overlay play buttons only if still paused or no HTML5 video detected
-    const state = await this.readVideoTime(frames);
-    if (!state || state.paused) {
-      await this.clickInitialPlayButtons(frames);
-    }
-
-    await this.closeAccidentalYoutubeTabs();
-  }
-
-  // Verify video is ACTUALLY advancing by comparing two readings 1s apart.
-  // Returns true if currentTime moved forward by >= 0.3s.
-  async isVideoActuallyAdvancing(allFrames) {
-    const frames1 = this.getFrames();
-    const t1 = await this.readVideoTime(frames1.length ? frames1 : allFrames);
-    if (!t1 || t1.seeking || t1.ended) return false;
-    const sampledAt = Date.now();
-    await this.sleep(1000);
-    const frames2 = this.getFrames();
-    const t2 = await this.readVideoTime(frames2.length ? frames2 : allFrames);
-    if (!t2 || t2.seeking) return false;
-    if (t2.ended && t2.dur <= 10 && t2.cur > t1.cur) return true;
-    if (t2.paused || t2.ended) return false;
-    const elapsed = (Date.now() - sampledAt) / 1000;
-    const delta = t2.cur - t1.cur;
-    return delta >= 0.3 && delta <= elapsed * Math.max(3, t2.rate || 1) + 0.75;
-  }
-
-  async clickVideoProgressBar(allFrames, playerBox, targetRatio) {
-    const ratio = Math.min(1, Math.max(0, targetRatio));
-    if (playerBox) {
-      // Hover near bottom of player so auto-hiding progress bars become visible
-      await this.page.mouse.move(
-        playerBox.x + playerBox.width * 0.5,
-        playerBox.y + Math.max(10, playerBox.height - 24)
-      ).catch(() => {});
-      await this.sleep(150);
-    }
-
-    const progressSelectors = [
-      '.ytp-progress-bar',
-      '.ytp-progress-bar-container',
-      '.vjs-progress-holder',
-      '.vjs-progress-control',
-      '.video-slider',
-      '.slider',
-      '[role="slider"]'
-    ];
-
-    for (const f of allFrames) {
-      for (const pSel of progressSelectors) {
-        try {
-          const bars = await f.$$(pSel);
-          for (const bar of bars) {
-            const meta = await bar.evaluate(el => {
-              const cls = String(el.className || '') + ' ' + String(el.getAttribute('aria-label') || '') + ' ' + String(el.getAttribute('title') || '');
-              return cls.toLowerCase();
-            }).catch(() => '');
-            if (/volume|เสียง|speed|playback/.test(meta)) continue;
-            const b = await bar.boundingBox();
-            if (!b || b.width <= 40 || b.height <= 0) continue;
-            if (playerBox && (b.x + b.width < playerBox.x - 10 || b.x > playerBox.x + playerBox.width + 10)) continue;
-            const clickX = Math.min(b.x + b.width - 8, b.x + b.width * ratio);
-            const clickY = b.y + b.height / 2;
-            await this.page.mouse.click(clickX, clickY).catch(() => {});
-            await this.closeAccidentalYoutubeTabs();
-            return true;
-          }
-        } catch (e) {}
-      }
-    }
-
-    if (playerBox) {
-      const clickX = Math.min(playerBox.x + playerBox.width - 12, playerBox.x + playerBox.width * ratio);
-      const clickY = playerBox.y + playerBox.height - 18;
-      await this.page.mouse.click(clickX, clickY).catch(() => {});
-      await this.closeAccidentalYoutubeTabs();
-      return true;
-    }
-    return false;
-  }
-
-  async resolveVideoDuration(allFrames) {
-    // 1. HTML5 <video> duration
-    const vt = await this.readVideoTime(allFrames);
-    if (vt && vt.dur > 0) return vt.dur;
-
-    // 2. edX video xblock data-metadata
-    for (const f of allFrames) {
-      const metaDur = await f.evaluate(() => {
-        const el = document.querySelector('.video[data-metadata]');
-        if (el) {
-          try { return JSON.parse(el.getAttribute('data-metadata')).duration || 0; } catch (e) {}
+  async findVideoPlayers() {
+    for (let attempt = 0; attempt < 10 && !this.shouldStop; attempt++) {
+      const players = [];
+      for (const frame of this.page.frames()) {
+        // An embedded player is handled through its iframe element in the course content.
+        if (/youtube(?:-nocookie)?\.com\/embed\//i.test(frame.url())) continue;
+        for (const element of await frame.$$(VIDEO_PLAYER).catch(() => [])) {
+          if (await element.isVisible().catch(() => false)) players.push(element);
         }
-        return 0;
-      }).catch(() => 0);
-      if (metaDur > 0) return metaDur;
+      }
+      if (players.length) return players;
+      await this.sleep(500, { jitter: false });
     }
-
-    // 3. Duration text on screen (mm:ss or hh:mm:ss)
-    for (const f of allFrames) {
-      const durText = await f.evaluate(() => {
-        const el = document.querySelector('.duration, .vjs-duration-display, .ytp-time-duration, span[class*="duration"]');
-        return el ? el.innerText.trim() : '';
-      }).catch(() => '');
-      const parsed = AutomationWorker.parseDurationText(durText);
-      if (parsed > 0) return parsed;
-    }
-
-    // 4. YouTube progress bar aria-valuemax
-    for (const f of allFrames) {
-      const ytDur = await f.evaluate(() => {
-        const bar = document.querySelector('.ytp-progress-bar[aria-valuemax]');
-        if (bar) { const v = parseFloat(bar.getAttribute('aria-valuemax')); if (v > 0) return v; }
-        return 0;
-      }).catch(() => 0);
-      if (ytDur > 0) return ytDur;
-    }
-    return 0;
+    return [];
   }
 
-  async seekHtml5Video(allFrames, targetSec) {
-    for (const f of allFrames) {
-      const ok = await f.evaluate((t) => {
-        const v = document.querySelector('video');
-        if (!v) return false;
-        try {
-          v.muted = true;
-          v.currentTime = t;
-          v.dispatchEvent(new Event('seeking'));
-          v.dispatchEvent(new Event('timeupdate'));
-          v.dispatchEvent(new Event('seeked'));
-          if (v.paused && !v.ended) {
-            const p = v.play();
-            if (p && p.catch) p.catch(() => {});
-          }
-          return true;
-        } catch (e) { return false; }
-      }, targetSec).catch(() => false);
-      if (ok) return true;
-    }
-    return false;
-  }
-
-  async handleVideo(frame, { retryCompletion = false } = {}) {
+  async handleVideo() {
     this.setStatus('running', 'Watching Video');
-    this.log(`🎬 ตรวจพบคลิปวิดีโอ เริ่มต้นขั้นตอนการเล่นและข้ามไป 10 วินาทีสุดท้าย...`);
-
-    let allFrames = this.getFrames();
-
-    // 1. Check if video has already been watched/completed
-    const preRead = await this.readVideoTime(allFrames);
-    if (preRead && preRead.ended && preRead.dur <= 10) return true;
-
-    // Wait briefly if a YouTube/video iframe is still booting before clicking
-    if (!preRead) {
-      for (let w = 0; w < 5 && !this.shouldStop; w++) {
-        await this.sleep(400);
-        allFrames = this.getFrames();
-        if (await this.readVideoTime(allFrames)) break;
-      }
+    const players = await this.findVideoPlayers();
+    if (!players.length) {
+      if (!this.shouldStop) this.log('⚠️ พบหน่วยวิดีโอ แต่ตัวเล่นยังไม่พร้อม', 'warn');
+      return false;
     }
-
-    // 2. Locate video player element on the page (prefer exact <video> or YouTube iframe over outer wrappers)
-    const videoSelectors = [
-      'video', 'iframe[src*="youtube"]', 'iframe[src*="youtu.be"]',
-      '.video-player', '.video-wrapper',
-      'div[data-component-type="video"]', 'div[data-block-type="video"]',
-      '.video', 'iframe#unit-iframe', '.tc-wrapper'
-    ];
-    const playerSelectors = videoSelectors.filter(s => s !== 'iframe#unit-iframe');
-    const locatePlayerBox = async (frames) => {
-      const searchFrames = [frame, ...frames.filter(f => f !== frame)].filter(Boolean);
-      for (const f of searchFrames) {
-        for (const sel of playerSelectors) {
-          try {
-            const el = await f.$(sel);
-            if (el) {
-              await el.scrollIntoViewIfNeeded({ timeout: 2000 }).catch(() => {});
-              await this.sleep(150);
-              const b = await el.boundingBox();
-              if (b && b.width > 60 && b.height > 60) return b;
-            }
-          } catch (e) {}
-        }
-      }
-      for (const sel of videoSelectors) {
-        try {
-          const el = await this.page.mainFrame().$(sel);
-          if (el) {
-            await el.scrollIntoViewIfNeeded({ timeout: 2000 }).catch(() => {});
-            await this.sleep(150);
-            const b = await el.boundingBox();
-            if (b && b.width > 60 && b.height > 60) return b;
-          }
-        } catch (e) {}
-      }
-      return null;
-    };
-    let playerBox = await locatePlayerBox(allFrames);
-
-    // ===== STEP 1: MAKE VIDEO START PLAYING =====
-    // Verify playback even if the player restores a saved timestamp.
-    this.log(`▶️ [ขั้นตอนที่ 1] สั่งให้วิดีโอเริ่มเล่น (คลิกตรงกลางวิดีโอเพื่อไม่ให้โดนชื่อคลิป)...`);
-
-    let videoConfirmedPlaying = false;
-    for (let attempt = 0; attempt < 5 && !this.shouldStop; attempt++) {
-      allFrames = this.getFrames();
-      if (!playerBox) playerBox = await locatePlayerBox(allFrames);
-
-      if (attempt === 1 && this.parallelTab) await this.page.bringToFront().catch(() => {});
-      const state = await this.readVideoTime(allFrames);
-      // A restored position at the end can finish before we take two samples.
-      if (state && state.dur > 10 && state.cur >= state.dur - 2 && state.cur > 0) {
-        this.log('▶️ เปิดมาที่ท้ายคลิป กำลังเริ่มเล่นใหม่เพื่อยืนยันว่าเวลาเดิน');
-        await this.seekHtml5Video(allFrames, 0);
-        await this.sleep(400);
-      } else if (attempt === 0) {
-        await this.fireAllPlayActions(allFrames, playerBox);
-        await this.sleep(800);
+    let allEnded = true;
+    for (const [index, player] of players.entries()) {
+      if (this.shouldStop) return false;
+      const label = `วิดีโอ ${index + 1}/${players.length}`;
+      this.log(`▶️ กำลังเล่น${label} จนจบ`);
+      if (await this.playVideoToEnd(player)) {
+        this.log(`✅ ${label} เล่นจบแล้ว`);
       } else {
-        this.log(`▶️ วิดีโอยังไม่เดิน ลองกดเล่นอีกครั้ง (ครั้งที่ ${attempt + 1})...`);
-        const curState = state;
-        // Only click center toggle when explicitly paused, or once on attempt 1 if iframe had no readable <video>.
-        // Never blindly toggle-click an already-unpaused or buffered player 5 times.
-        if (curState && curState.paused) {
-          if (playerBox) {
-            await this.page.mouse.click(playerBox.x + playerBox.width / 2, playerBox.y + playerBox.height / 2).catch(() => {});
-            await this.sleep(400);
-          }
-          await this.clickInitialPlayButtons(this.getFrames());
-        } else if (!curState) {
-          const clickedBtn = await this.clickInitialPlayButtons(allFrames);
-          if (!clickedBtn && attempt === 1 && playerBox) {
-            await this.page.mouse.click(playerBox.x + playerBox.width / 2, playerBox.y + playerBox.height / 2).catch(() => {});
-            await this.sleep(400);
-          }
-        }
-        for (const f of this.getFrames()) {
-          await f.evaluate(() => {
-            document.querySelectorAll('video').forEach(v => {
-              try { v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
-            });
-          }).catch(() => {});
-        }
-        await this.closeAccidentalYoutubeTabs();
-        await this.sleep(800);
-      }
-
-      // Verify: take two readings 1s apart — currentTime must advance by >= 0.3s
-      allFrames = this.getFrames();
-      const advancing = await this.isVideoActuallyAdvancing(allFrames);
-      if (advancing) {
-        const t = await this.readVideoTime(this.getFrames());
-        this.log(`▶️ คลิปวิดีโอเริ่มเล่นแล้ว (ตำแหน่ง ${t ? t.cur.toFixed(1) : '?'}s)...`);
-        videoConfirmedPlaying = true;
-        break;
+        allEnded = false;
+        if (!this.shouldStop) this.log(`⚠️ ${label} ยังเล่นไม่จบ จะเก็บไว้ตรวจอีกครั้ง`, 'warn');
       }
     }
-
-    allFrames = this.getFrames();
-
-    if (this.shouldStop) return false;
-    if (!videoConfirmedPlaying) {
-      this.log('⚠️ ยังยืนยันไม่ได้ว่าวิดีโอเริ่มเล่น ระบบจะเก็บหน่วยนี้ไว้ตรวจอีกครั้ง', 'warn');
-      return false;
-    }
-
-    const totalDur = await this.resolveVideoDuration(allFrames);
-    let seekMargin = 10;
-    // On a retry, use the player's published completion threshold when the
-    // normal two seconds of playback would end before it.
-    if (retryCompletion && totalDur > 0 && frame) {
-      const threshold = await frame.evaluate(() => {
-        const player = document.querySelector('.video[data-metadata]');
-        if (!player) return null;
-        try {
-          return JSON.parse(player.getAttribute('data-metadata')).completionPercentage;
-        } catch {
-          return null;
-        }
-      }).catch(() => null);
-      if (Number.isFinite(threshold) && threshold > 0 && threshold <= 1) {
-        seekMargin = Math.min(seekMargin, Math.max(2, totalDur * (1 - threshold) + 1.5));
-      }
-    }
-    this.log('⏩ [ขั้นตอนที่ 2] ข้ามไปช่วงท้ายคลิป' +
-      (seekMargin < 10 ? 'ตามจุดที่ตัวเล่นใช้บันทึกความคืบหน้า' : ' 10 วินาทีสุดท้าย'));
-    let seekVerified = totalDur > 0 && totalDur <= seekMargin;
-
-    if (totalDur > seekMargin) {
-      const seekTarget = Math.max(0, totalDur - seekMargin);
-      const targetRatio = seekTarget / totalDur;
-
-      // Try seeking up to 3 times: HTML5 set + verify → progress bar click + verify
-      for (let seekAttempt = 0; seekAttempt < 3 && !seekVerified && !this.shouldStop; seekAttempt++) {
-        if (seekAttempt > 0) {
-          this.log(`⏩ เลื่อนไม่สำเร็จ — ลองคลิกแถบเวลา (ครั้งที่ ${seekAttempt + 1})...`);
-          await this.clickVideoProgressBar(allFrames, playerBox, targetRatio);
-          await this.sleep(500);
-        }
-        await this.seekHtml5Video(allFrames, seekTarget);
-        // Begin sampling immediately when the player accepts the seek.
-        let afterSeek = await this.readVideoTime(allFrames);
-        if (!afterSeek || afterSeek.cur < seekTarget - 1) {
-          await this.sleep(600);
-          afterSeek = await this.readVideoTime(allFrames);
-        }
-        if (afterSeek && afterSeek.cur >= seekTarget - 1) {
-          this.log(`⏩ เลื่อนคลิปไปที่ ${Math.round(afterSeek.cur)}s / ${Math.round(totalDur)}s เรียบร้อย`);
-          seekVerified = true;
-        }
-      }
-    }
-
-    if (this.shouldStop) return false;
-    if (!seekVerified) {
-      this.log('⚠️ ยืนยันการเลื่อนไปช่วงท้ายวิดีโอไม่ได้ ระบบจะเก็บหน่วยนี้ไว้ตรวจอีกครั้ง', 'warn');
-      return false;
-    }
-
-    this.log('⏳ รอให้วิดีโอเล่นจริง 2 วินาทีในช่วงท้ายคลิป...');
-    const result = await this.waitForVideoCompletion(allFrames, { playerBox, seekMargin });
-    if (this.shouldStop) return false;
-    if (!result) {
-      this.log('⚠️ ยังยืนยันการเล่นช่วงท้าย 2 วินาทีไม่ได้ ระบบจะเก็บหน่วยนี้ไว้ตรวจอีกครั้ง', 'warn');
-      return false;
-    }
-    this.log(result.ended ? '✅ คลิปจบแล้ว เตรียมไปหน่วยถัดไป' : '✅ เล่นช่วงท้ายครบ 2 วินาทีแล้ว เตรียมไปหน่วยถัดไป');
-    return true;
+    return allEnded && !this.shouldStop;
   }
 
-  // Count media time in the tail. A stalled clock or a seek is not playback.
-  async waitForVideoCompletion(frames, opts = {}) {
-    const playerBox = opts.playerBox || null;
-    const seekMargin = opts.seekMargin || 10;
-    const started = Date.now();
-    let played = 0;
-    let sampledAt = started;
-    let lastSeekAt = started;
-    let reseekCount = 0;
-    let last = null;
-    let lastMovement = started;
+  async playVideoToEnd(player) {
+    const embedded = await player.evaluate(el => el.tagName === 'IFRAME').catch(() => false);
+    await player.scrollIntoViewIfNeeded({ timeout: 3000 }).catch(() => {});
+    let lastPosition = -1;
+    let idlePolls = 0;
+    let nextProgressLog = Date.now() + 15000;
 
-    while (!this.shouldStop && Date.now() - started < 28000) {
-      const liveFrames = this.getFrames();
-      if (liveFrames.length) frames = liveFrames;
-      let info = null;
-      for (const f of frames) {
-        info = await f.evaluate(() => {
-          const v = document.querySelector('video');
-          if (!v || !v.duration || !isFinite(v.duration)) return null;
-          if (v.paused && !v.ended) {
-            v.muted = true;
-            const p = v.play();
-            if (p && p.catch) p.catch(() => {});
-          }
-          return { cur: v.currentTime, dur: v.duration, ended: v.ended, seeking: v.seeking, rate: v.playbackRate };
-        }).catch(() => null);
-        if (info) break;
-      }
-      if (!info) {
-        last = null;
-        played = 0;
-        await this.sleep(200);
-        continue;
-      }
-      const now = Date.now();
-      const tailStart = Math.max(0, info.dur - seekMargin);
-      const reset = info.cur < tailStart - 1;
-      if (info.ended && !info.seeking) return info;
-      if (!last || info.seeking || last.seeking || info.dur !== last.dur || info.cur < tailStart) {
-        played = 0;
-      } else {
-        const delta = info.cur - Math.max(last.cur, tailStart);
-        const expected = (now - sampledAt) * (info.rate || 1) / 1000;
-        if (delta < 0 || delta > expected + 0.5) played = 0;
-        else played += delta;
-        if (played >= 2) return info;
-      }
-      if (!last || Math.abs(info.cur - last.cur) > 0.01) lastMovement = now;
-      last = info;
-      sampledAt = now;
+    while (!this.shouldStop && idlePolls < 40) {
+      const frame = embedded ? await player.contentFrame().catch(() => null) : null;
+      const video = embedded ? await frame?.$('video').catch(() => null) : player;
+      const state = await video?.evaluate(el => ({
+        position: el.currentTime,
+        duration: el.duration,
+        paused: el.paused,
+        ended: el.ended
+      })).catch(() => null);
+      if (state?.ended) return true;
 
-      const stalled = Date.now() - lastMovement >= 5000;
-      if ((reset || stalled) && reseekCount < 4 && Date.now() - lastSeekAt >= 2000) {
-        if (stalled && this.parallelTab && reseekCount === 0) {
-          await this.page.bringToFront().catch(() => {});
+      if (state && state.position !== lastPosition) {
+        lastPosition = state.position;
+        idlePolls = 0;
+        if (this.parallelTab && Date.now() >= nextProgressLog) {
+          const duration = Number.isFinite(state.duration) ? ` / ${Math.round(state.duration)}` : '';
+          this.log(`▶️ วิดีโอกำลังเล่นที่ ${Math.round(state.position)}${duration} วินาที`);
+          nextProgressLog = Date.now() + 15000;
         }
-        if (stalled) this.log(`⏩ วิดีโอค้างที่ ${info.cur.toFixed(1)}/${info.dur.toFixed(1)} วินาที ลองเล่นช่วงท้ายใหม่`);
-        lastMovement = Date.now();
-        reseekCount++;
-        lastSeekAt = Date.now();
-        last = null;
-        played = 0;
-        const seekTarget = Math.max(0, info.dur - seekMargin);
-        const ratio = seekTarget / info.dur;
-        if (reset || reseekCount > 1) await this.clickVideoProgressBar(frames, playerBox, ratio);
-        await this.seekHtml5Video(frames, seekTarget);
       }
-
-      await this.sleep(200, { jitter: false });
+      if (idlePolls % 8 === 0 && (!state || state.paused)) {
+        const play = embedded && await frame?.$('.ytp-large-play-button:visible, .ytp-play-button[aria-label^="Play" i]:visible').catch(() => null);
+        if (play) await play.click({ timeout: 1500 }).catch(() => {});
+        await video?.evaluate(el => {
+          el.muted = true;
+          el.play().catch(() => {});
+        }).catch(() => {});
+        if (embedded) await this.closeAccidentalYoutubeTabs();
+      }
+      idlePolls++;
+      await this.sleep(500, { jitter: false });
     }
-    return null;
+    return false;
   }
 
   async findQuizFrame() {
@@ -1488,10 +1078,11 @@ class AutomationWorker {
     const anyMultiSlot = answerable.some(p => p.slots.length > 1);
     const ctx = { section, isPretest, problemCount: answerable.length, anyMultiSlot };
     let respIndex = 0;
-    let anyAnswered = false;
-    let unsubmitted = 0;
+    const pendingGlobal = [];
+    const unconfirmed = [];
     const leftHere = [];
     let answerableIndex = -1;
+    const submitSel = 'button.submit, button[data-value="Submit"], button:has-text("Submit"), button:has-text("ส่งคำตอบ"), button:has-text("ตรวจคำตอบ")';
 
     for (const p of problems) {
       if (this.shouldStop) return;
@@ -1524,48 +1115,66 @@ class AutomationWorker {
         continue;
       }
       this.leftovers.delete(this.leftoverKey(p));
-      anyAnswered = true;
 
-      const submitSel = 'button.submit, button[data-value="Submit"], button:has-text("Submit"), button:has-text("ส่งคำตอบ"), button:has-text("ตรวจคำตอบ")';
-      const pHandle = await quizFrame.$(`[data-tsubot-p="${p.pi}"]`).catch(() => null);
-      const qSubmitBtn = pHandle ? await pHandle.$(submitSel).catch(() => null) : null;
-      if (!qSubmitBtn) { unsubmitted++; continue; }
-      let isEn = false;
-      for (let t = 0; t < 6; t++) {
-        isEn = await qSubmitBtn.isEnabled().catch(() => false);
-        if (isEn) break;
-        await this.sleep(400);
+      const block = quizFrame.locator(`[data-tsubot-p="${p.pi}"]`);
+      const submit = block.locator(submitSel).first();
+      if (!(await submit.count().catch(() => 0))) {
+        pendingGlobal.push(p);
+        continue;
       }
-      if (isEn) {
-        try {
-          await qSubmitBtn.click({ force: true, timeout: 5000 });
-        } catch (error) {
-          this.log(`⚠️ [ข้อ ${qNo}] คลิก Submit ไม่สำเร็จ จะตรวจอีกครั้งเมื่อเปิดหน้าแบบฝึกใหม่`, 'warn');
-          continue;
-        }
-        this.log(`📤 [ข้อ ${qNo}] กดปุ่ม Submit เรียบร้อย`);
-        await this.sleep(Math.max(800, this.delays.clickDelay));
-      } else {
-        this.log(`⚠️ [ข้อ ${qNo}] ปุ่ม Submit ยังกดไม่ได้หลังกรอกคำตอบครบ`, 'warn');
+      const clicked = await submit.click({ timeout: 3500 }).then(() => true, () => false);
+      if (clicked) {
+        this.log(`📤 [ข้อ ${qNo}] กดปุ่ม Submit แล้ว กำลังรอผลจากระบบ`);
+        if (await this.waitForQuizReceipt(quizFrame, p)) continue;
       }
+      unconfirmed.push(qNo);
     }
 
-    // Some quiz layouts have a single submit for the whole page instead of one per problem.
-    if (anyAnswered && unsubmitted > 0) {
-      const globalSubmit = await quizFrame.$('button.submit, button[data-value="Submit"], button:has-text("Submit"), button:has-text("ส่งคำตอบ")').catch(() => null);
-      const outsideProblem = globalSubmit && await globalSubmit.evaluate(btn => !btn.closest('[data-tsubot-p]')).catch(() => false);
-      if (outsideProblem && await globalSubmit.isEnabled().catch(() => false)) {
-        this.log(`📤 กำลังกดส่งคำตอบรวม (Global Submit)...`);
-        await globalSubmit.click({ timeout: 5000 }).catch(() => this.log('⚠️ คลิกส่งคำตอบรวมไม่สำเร็จ', 'warn'));
-        await this.sleep(2500);
+    // A shared submit button must be outside all individual question blocks.
+    if (pendingGlobal.length && !this.shouldStop) {
+      const buttons = await quizFrame.$$(submitSel).catch(() => []);
+      const globalSubmit = [];
+      for (const button of buttons) {
+        if (await button.evaluate(el => !el.closest('[data-tsubot-p]')).catch(() => false) &&
+            await button.isVisible().catch(() => false)) globalSubmit.push(button);
       }
+      const clicked = globalSubmit.length === 1 &&
+        await globalSubmit[0].click({ timeout: 3500 }).then(() => true, () => false);
+      if (clicked) this.log('📤 กดส่งคำตอบรวมแล้ว กำลังรอผลจากระบบ');
+      const receipts = await Promise.all(pendingGlobal.map(p => clicked && this.waitForQuizReceipt(quizFrame, p)));
+      pendingGlobal.forEach((p, index) => {
+        if (!receipts[index]) unconfirmed.push(p.pi + 1);
+      });
     }
     if (leftHere.length) {
       this.log(`📋 หน้านี้ยังค้าง ${leftHere.length} ข้อที่ไม่ได้ตอบ/ไม่ได้ส่ง (ไม่มีเฉลยที่ใช้ได้): ${leftHere.map(l => `ข้อ ${l.qNo} (${l.reason})`).join(', ')}`, 'warn');
-    } else if (anyAnswered) {
-      // Only a subsequent read of grader state can confirm that the LMS received every click.
-      this.log('📋 กรอกคำตอบแล้ว จะตรวจสถานะอีกครั้งหากหน้า Course ยังไม่ขึ้นติ๊ก');
     }
+    if (unconfirmed.length) {
+      for (const qNo of unconfirmed) {
+        const problem = problems[qNo - 1];
+        this.leftovers.set(this.leftoverKey(problem), {
+          section: section || context.split('|')[0].trim(), qNo,
+          text: problem.texts[0] || problem.header || '', reason: 'ยังยืนยันการส่งไม่ได้',
+          url: this.page.url(), retryable: true
+        });
+      }
+      this.log(`⚠️ ยังยืนยันการส่งคำตอบจากระบบไม่ได้: ข้อ ${unconfirmed.join(', ')}`, 'warn');
+    }
+    this.lastQuizAllDone = !this.shouldStop && leftHere.length === 0 && unconfirmed.length === 0;
+  }
+
+  async waitForQuizReceipt(frame, problem) {
+    const selector = `[data-tsubot-p="${problem.pi}"]`;
+    for (let attempt = 0; attempt < 12 && !this.shouldStop; attempt++) {
+      const receipt = await frame.evaluate(`(selector => {
+        if (!document.querySelector(selector)) (${collectQuizResponses})();
+        const problem = document.querySelector(selector);
+        return problem && (${problemDoneReason})(problem, true);
+      })(${JSON.stringify(selector)})`).catch(() => false);
+      if (receipt) return true;
+      await this.sleep(300, { jitter: false });
+    }
+    return false;
   }
 
   leftoverKey(p) {
@@ -1736,8 +1345,8 @@ class AutomationWorker {
     const content = /^https?:/.test(frameUrl) ? await frame.evaluate(() => {
       const unit = document.querySelector('main, .xblock') || document.body;
       if (!unit || document.readyState === 'loading') return '';
-      const parts = Array.from(unit.querySelectorAll('[data-usage-id], [data-block-id], h1, h2, h3'))
-        .map(el => el.getAttribute('data-usage-id') || el.getAttribute('data-block-id') || el.textContent.trim())
+      const parts = Array.from(unit.querySelectorAll('[data-usage-id], [data-block-id], h1, h2, h3, video[src], video source[src], iframe[src]'))
+        .map(el => el.getAttribute('data-usage-id') || el.getAttribute('data-block-id') || el.getAttribute('src') || el.textContent.trim())
         .filter(Boolean).slice(0, 12);
       if (!parts.length) {
         const text = unit.innerText.trim();
@@ -2089,7 +1698,7 @@ class AutomationWorker {
           }
         }
       }
-      await this.processCurrentUnit({ recheck, retryVideo: retry });
+      await this.processCurrentUnit({ recheck });
       const outcome = this.lastUnitOutcome;
       outcomes.push(outcome);
       const kind = outcome === 'video-incomplete' ? 'video' : outcome?.replace(/^skip:/, '');
@@ -2119,8 +1728,9 @@ class AutomationWorker {
     const outcomes = [];
     const urls = new Set();
     let foundQuiz = false;
+    let allQuizzesDone = true;
     let endedOnDocument = false;
-    const jumpedFromTab = new Set();
+    const visitedTabs = new Set();
 
     let pos = await this.getSequencePosition();
     if (!pos.known) {
@@ -2137,79 +1747,74 @@ class AutomationWorker {
 
       // If landing on an already-green tab, jump directly to the next incomplete tab.
       pos = await this.getSequencePosition();
-      // If Course still disagrees after a pass, inspect the content even when
-      // every local icon looks complete. Graded quiz answers remain protected.
       const recheck = opts.retry && (!pos.known || pos.tabs.every(tab => tab.done));
-      if (!recheck && pos.known && pos.activeIndex >= 0 && pos.tabs[pos.activeIndex] && pos.tabs[pos.activeIndex].done && !jumpedFromTab.has(pos.activeIndex)) {
-        const probe = expectQuiz && !foundQuiz ? await this.probeUnitCompletion() : null;
+      if (!recheck && pos.known && pos.activeIndex >= 0 && pos.tabs[pos.activeIndex] && pos.tabs[pos.activeIndex].done && !visitedTabs.has(pos.activeIndex)) {
+        const probe = expectQuiz ? await this.probeUnitCompletion() : null;
         const mustSolveQuizHere = !!(probe && probe.hasOpenProblems);
         if (!mustSolveQuizHere) {
-          const nextTodo = pos.tabs.slice(pos.activeIndex + 1).find(t => !t.done)
-            || pos.tabs.find(t => !t.done);
+          const nextTodo = pos.tabs.slice(pos.activeIndex + 1).find(t => !t.done && !visitedTabs.has(t.index))
+            || pos.tabs.find(t => !t.done && !visitedTabs.has(t.index));
           if (!nextTodo) {
             if (!(expectQuiz && !foundQuiz)) {
-              this.log(`⏭️ [ข้ามทันที] หน่วยย่อยทั้งหมด ${pos.total} รายการในบทนี้ขึ้นติ๊กสีเขียวครบแล้ว — กลับไปแท็บ Course`);
+              if (pos.tabs.every(t => t.done)) {
+                this.log(`⏭️ [ข้ามทันที] หน่วยย่อยทั้งหมด ${pos.total} รายการในบทนี้ขึ้นติ๊กสีเขียวครบแล้ว — กลับไปแท็บ Course`);
+              }
               if (!outcomes.length) outcomes.push('complete');
               break;
             }
           } else if (nextTodo.index !== pos.activeIndex) {
-            jumpedFromTab.add(pos.activeIndex);
             const skippedRange = pos.tabs
               .filter(t => t.done && t.index >= Math.min(pos.activeIndex, nextTodo.index) && t.index < Math.max(pos.activeIndex, nextTodo.index))
               .map(t => t.index + 1);
             const msg = skippedRange.length
               ? `⏭️ [ข้ามหน่วยสีเขียว] หน่วยที่ ${skippedRange.join(', ')} ขึ้นติ๊กสีเขียวแล้ว → กดข้ามไปหน่วยที่ ${nextTodo.index + 1}/${pos.total} ทันที`
               : `⏭️ [ข้ามหน่วยสีเขียว] หน่วยที่ ${pos.activeIndex + 1} ขึ้นติ๊กสีเขียวแล้ว → กดข้ามไปหน่วยที่ ${nextTodo.index + 1}/${pos.total} ทันที`;
-            if (await this.clickSequenceTab(nextTodo.index, msg)) continue;
+            if (await this.clickSequenceTab(nextTodo.index, msg)) {
+              visitedTabs.add(pos.activeIndex);
+              continue;
+            }
           }
         }
       }
 
+      if (pos.activeIndex >= 0) {
+        if (visitedTabs.has(pos.activeIndex)) break;
+        visitedTabs.add(pos.activeIndex);
+      }
       await this.processCurrentUnit({ expectQuiz: expectQuiz && !foundQuiz, recheck });
       outcomes.push(this.lastUnitOutcome);
       urls.add(this.page.url().split('#')[0]);
-      if (this.lastUnitOutcome === 'video-incomplete') break;
+      if (this.lastUnitOutcome === 'video-incomplete' && (!pos.known || pos.activeIndex < 0)) break;
       if (this.lastUnitOutcome === 'quiz') {
         foundQuiz = true;
-        // Quiz outline/Progress item is done; do not Next into the next chapter's videos.
-        if (expectQuiz) break;
+        allQuizzesDone = allQuizzesDone && this.lastQuizAllDone;
+        if (expectQuiz && (!pos.known || pos.activeIndex < 0)) break;
       }
-      // If we entered a non-quiz subsection and its unit is an unselected video/quiz (or two skipped
-      // units in a row), stop walking Next through the rest of the unselected subsection.
-      if (!expectQuiz && this.lastUnitOutcome && this.lastUnitOutcome.startsWith('skip:')) {
-        if (this.lastUnitOutcome === 'skip:video' || this.lastUnitOutcome === 'skip:quiz') break;
-        if (outcomes.length >= 2 && outcomes.every(o => o && o.startsWith('skip:'))) break;
-      }
+      // Keep looking for selected content within the same subsection.
+      if (!expectQuiz && pos.activeIndex < 0 && this.lastUnitOutcome?.startsWith('skip:')) break;
       if (this.shouldStop) break;
       pos = await this.getSequencePosition();
-      if (pos.known && pos.isLast) {
+      if (recheck && pos.isLast) {
         endedOnDocument = this.lastUnitOutcome === 'doc';
         break;
       }
       if (!recheck && pos.known && pos.activeIndex >= 0) {
         const after = pos.tabs.slice(pos.activeIndex + 1);
-        const nextTodo = after.find(t => !t.done);
-        if (!nextTodo) {
-          if (!(expectQuiz && !foundQuiz)) {
-            if (after.length) {
-              this.log(`⏭️ [ข้ามหน่วยสีเขียว] หน่วยที่เหลือ (${after.map(t => t.index + 1).join(', ')}) ขึ้นติ๊กสีเขียวครบแล้ว — กลับไปแท็บ Course`);
-            }
-            break;
+        const nextTodo = after.find(t => !t.done && !visitedTabs.has(t.index));
+        if (!nextTodo && (!(expectQuiz && !foundQuiz) || pos.isLast)) {
+          const earlier = pos.tabs.find(t => t.index < pos.activeIndex && !t.done && !visitedTabs.has(t.index));
+          if (earlier && await this.clickSequenceTab(earlier.index)) continue;
+          if (after.length && after.every(t => t.done)) {
+            this.log(`⏭️ [ข้ามหน่วยสีเขียว] หน่วยที่เหลือ (${after.map(t => t.index + 1).join(', ')}) ขึ้นติ๊กสีเขียวครบแล้ว — กลับไปแท็บ Course`);
           }
-        } else if (nextTodo.index > pos.activeIndex + 1) {
-          const skipped = after.filter(t => t.index < nextTodo.index).map(t => t.index + 1);
-          const jumped = await this.clickSequenceTab(
-            nextTodo.index,
+          endedOnDocument = this.lastUnitOutcome === 'doc' && pos.isLast;
+          break;
+        }
+        if (nextTodo && nextTodo.index > pos.activeIndex + 1) {
+          const skipped = after.filter(t => t.done && t.index < nextTodo.index).map(t => t.index + 1);
+          if (await this.clickSequenceTab(nextTodo.index,
             `⏭️ [ข้ามหน่วยสีเขียว] ข้ามหน่วยที่ ${skipped.join(', ')} (ขึ้นติ๊กสีเขียวแล้ว) → กดไปหน่วยที่ ${nextTodo.index + 1}/${pos.total} ทันที`
-          );
-          if (jumped) {
-            const afterSeq = this.sequentialIdFromUrl(this.page.url());
-            if (startSeq && afterSeq && afterSeq !== startSeq) {
-              this.log(`ℹ️ ออกนอกลำดับย่อยแล้ว — กลับไปเปิดรายการถัดไปในแท็บ Course`);
-              break;
-            }
-            continue;
-          }
+          )) continue;
         }
       }
       if (!(await this.advanceNextUnit())) break;
@@ -2219,6 +1824,7 @@ class AutomationWorker {
         break;
       }
     }
+    if (foundQuiz) this.lastQuizAllDone = allQuizzesDone;
     return { outcomes, urls, endedOnDocument };
   }
 
@@ -2300,7 +1906,9 @@ class AutomationWorker {
 
   logQuizLeftovers() {
     if (this.leftovers.size) {
-      this.log(`📋 ข้อที่ยังไม่ได้ส่งเพราะไม่มีเฉลยที่ใช้ได้ ${this.leftovers.size} ข้อ:`, 'warn');
+      const waitingForReceipt = [...this.leftovers.values()].some(item => item.retryable);
+      const title = waitingForReceipt ? 'ข้อที่ยังค้างหรือรอยืนยันการส่ง' : 'ข้อที่ยังไม่ได้ส่งเพราะไม่มีเฉลยที่ใช้ได้';
+      this.log(`📋 ${title} ${this.leftovers.size} ข้อ:`, 'warn');
       this.leftovers.forEach(l => this.log(`   • ${l.section} ข้อ ${l.qNo}: "${String(l.text).slice(0, 80)}" — ${l.reason}`, 'warn'));
     } else if (this.modes.has('quiz')) {
       this.log(`✅ ไม่มีข้อที่ค้างไม่ได้ส่งในแบบฝึกที่เปิดไป`);
@@ -2941,8 +2549,11 @@ class AutomationWorker {
         if (didQuiz) quizTries.set(key, (quizTries.get(key) || 0) + 1);
         const worked = (res.outcomes || []).filter(o => o && !o.startsWith('skip:') && o !== 'complete' && o !== 'need-quiz');
         const skipped = [...new Set((res.outcomes || []).filter(o => o && o.startsWith('skip:')).map(o => NAMES[o.slice(5)]))];
-        const stuckQs = [...this.leftovers.values()].filter(l => (res.urls || new Set()).has(String(l.url).split('#')[0]));
-        if (stuckQs.length) {
+        const pendingQuestions = [...this.leftovers.values()].filter(l => res.urls?.has(String(l.url).split('#')[0]));
+        const stuckQs = pendingQuestions.filter(l => !l.retryable);
+        if (pendingQuestions.some(l => l.retryable)) {
+          notes.set(key, 'ยังยืนยันการส่งคำตอบบางข้อไม่ได้ — จะเปิดตรวจอีกครั้ง');
+        } else if (stuckQs.length) {
           givenUp.set(key, `แบบฝึกมี ${stuckQs.length} ข้อที่ไม่มีเฉลยที่ใช้ได้ (ไม่สุ่มตอบ/ไม่ส่ง)`);
         } else if (kind === 'quiz' && didQuiz && this.lastQuizAllDone && quizTries.get(key) >= 2) {
           givenUp.set(key, `ตรวจแบบทดสอบแล้ว ${opens.get(key)} ครั้ง แต่ Course tab ยังไม่ขึ้นติ๊ก`);
@@ -3051,7 +2662,7 @@ class AutomationWorker {
         }
       }
       await this.processCurrentUnit();
-      if (this.shouldStop || this.lastUnitOutcome === 'video-incomplete') return;
+      if (this.shouldStop || (this.lastUnitOutcome === 'video-incomplete' && (!pos.known || pos.activeIndex < 0))) return;
       const afterPos = await this.getSequencePosition();
       if (afterPos.known && afterPos.activeIndex >= 0 && !afterPos.isLast) {
         const after = afterPos.tabs.slice(afterPos.activeIndex + 1);
@@ -3072,7 +2683,11 @@ class AutomationWorker {
   async noteIfLeftIncomplete() {
     for (let i = 0; i < 6 && !this.shouldStop; i++) {
       const r = await this.page.evaluate(`(${unitCompletionProbe})(${problemDoneReason})`).catch(() => null);
-      if (!r || r.navDone || !r.hasNav) return;
+      if (!r || !r.hasNav) return;
+      if (r.navDone) {
+        this.leftIncomplete.delete(this.page.url());
+        return;
+      }
       await new Promise(res => setTimeout(res, 500));
     }
     if (this.lastHandledType === 'video' || this.lastHandledType === 'doc') this.leftIncomplete.add(this.page.url());

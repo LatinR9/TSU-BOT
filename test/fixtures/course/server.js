@@ -177,6 +177,8 @@ ${tabs('Course')}
 </div>
 <script>
   const v = document.querySelector('video');
+  // Exercise real playback through the end while keeping course tests short.
+  v.playbackRate = 12;
   let reported = ${state.complete[u.id] ? 'true' : 'false'};
   const UNIT = ${JSON.stringify(u.id)};
   document.querySelector('.control.play').onclick = () => (v.paused ? v.play() : v.pause());
@@ -303,7 +305,9 @@ ${tabs('Course')}
     const res = await (await fetch('/submit/' + UNIT + '/' + pid + '/' + val, { method: 'POST' })).json();
     const w = document.getElementById('problem_' + pid);
     w.querySelector('.problem-progress').textContent = res.correct ? '1/1 point (graded)' : '0/1 point (graded)';
-    w.querySelector('.indicator-container').innerHTML = '<span class="status ' + (res.correct ? 'correct' : 'incorrect') + '"></span>';
+    const indicator = w.querySelector('.indicator-container');
+    if (indicator) indicator.innerHTML = '<span class="status ' + (res.correct ? 'correct' : 'incorrect') + '"></span>';
+    w.querySelector('.submission-feedback').textContent = 'Your answer has been received.';
     b.disabled = true;
     if (res.unitComplete) parent.postMessage({ type: 'completed' }, '*');
   });

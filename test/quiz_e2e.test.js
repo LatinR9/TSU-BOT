@@ -17,7 +17,7 @@ before(async () => {
 });
 after(async () => { if (browser) await browser.close(); });
 
-async function runQuiz(courseCode, html, { inIframe = false } = {}) {
+async function runQuiz(courseCode, html, { inIframe = false, acknowledge = true } = {}) {
   const page = await browser.newPage();
   if (inIframe) {
     // Learning MFE shell: course outline sidebar (mentions the pre-test) + unit iframe.
@@ -29,16 +29,24 @@ async function runQuiz(courseCode, html, { inIframe = false } = {}) {
   } else {
     await page.setContent(html);
   }
+  const frame = inIframe ? page.frames().find(f => f !== page.mainFrame()) : page.mainFrame();
+  if (acknowledge) {
+    await frame.evaluate(() => {
+      document.addEventListener('click', event => {
+        const block = event.target.closest('button.submit')?.closest('.problems-wrapper');
+        if (block) block.insertAdjacentHTML('beforeend', '<span class="status correct">Correct</span>');
+      });
+    });
+  }
   const logs = [];
   const worker = new AutomationWorker('T', { courseCode, speedMode: 'turbo' }, (id, msg) => logs.push(msg));
   worker.page = page;
   worker.delays = { ...worker.delays, clickDelay: 0, randomJitter: 0 };
   await worker.handleQuiz(page.mainFrame());
-  const frame = inIframe ? page.frames().find(f => f !== page.mainFrame()) : page.mainFrame();
   const checked = await frame.$$eval('input[type="radio"]:checked', els => els.map(e => e.id));
   const submitted = await frame.evaluate(() => window.__submitted || 0);
   await page.close();
-  return { checked, submitted, logs };
+  return { checked, submitted, logs, complete: worker.lastQuizAllDone };
 }
 
 test('English capa quiz: picks the bank answer, not the first choice', async () => {
@@ -120,4 +128,27 @@ test('a click alone does not close a quiz and a revisit only fills unacknowledge
   await worker.handleQuiz(page.mainFrame());
   assert.strictEqual(worker.lastQuizAllDone, true);
   assert.strictEqual(await page.evaluate(() => window.__submitted), 3);
+});
+
+test('TSUPT00014 Post-Test fills the reported seed-size option and waits for a receipt', async () => {
+  const choices = [
+    'เมล็ดผักชี เมล็ดฟักทอง เมล็ดยาสูบ เมล็ดคะน้า เมล็ดมะเขือ',
+    'เมล็ดยาสูบ เมล็ดคะน้า เมล็ดมะเขือ เมล็ดผักชี เมล็ดฟักทอง',
+    'เมล็ดผักชี เมล็ดยาสูบ เมล็ดฟักทอง เมล็ดมะเขือ เมล็ดคะน้า'
+  ];
+  const quiz = `<title>แบบทดสอบหลังเรียน</title>
+    <div class="problems-wrapper">
+      <div class="problem">
+        <p>ข้อใดเปรียบเทียบขนาดของเมล็ดโดยเรียงลำดับจากเมล็ดเล็กไปหาเมล็ดใหญ่ถูกต้อง</p>
+        <fieldset>${choices.map((choice, i) => `<label><input type="radio" name="seeds" id="seed-${i}">${choice}</label>`).join('')}</fieldset>
+        <button class="submit" onclick="window.__submitted = 1">Submit</button>
+      </div>
+    </div>`;
+  const accepted = await runQuiz('TSUPT00014', quiz);
+  assert.deepStrictEqual(accepted.checked, ['seed-1'], accepted.logs.join('\n'));
+  assert.strictEqual(accepted.complete, true);
+  const unconfirmed = await runQuiz('TSUPT00014', quiz, { acknowledge: false });
+  assert.strictEqual(unconfirmed.submitted, 1);
+  assert.strictEqual(unconfirmed.complete, false);
+  assert.ok(unconfirmed.logs.some(message => message.includes('ยังยืนยันการส่งคำตอบจากระบบไม่ได้')));
 });

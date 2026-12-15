@@ -7847,10 +7847,10 @@
             {
               "question": "ข้อใดเปรียบเทียบขนาดของเมล็ดโดยเรียงลำดับจากเมล็ดเล็กไปหาเมล็ดใหญ่ถูกต้อง",
               "answer_type": "choice",
-              "correct_answer": "เมล็ดยาสูบ เมล็ดคะน้า เมล็ดผักชี เมล็ดฟักทอง เมล็ดมะเขือ",
+              "correct_answer": "เมล็ดยาสูบ เมล็ดคะน้า เมล็ดมะเขือ เมล็ดผักชี เมล็ดฟักทอง",
               "known_wrong_answers": [],
-              "status": "confirmed",
-              "notes": ""
+              "status": "inferred",
+              "notes": "Matches the live Post-test option ordered from smaller to larger seeds; pending grader confirmation."
             },
             {
               "question": "การรับประทานเห็ดจะได้รับวิตามินชนิดใด",

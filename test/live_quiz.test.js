@@ -23,6 +23,13 @@ async function runQuiz(html, { prepare, courseCode = 'TSUGE00152' } = {}) {
   const page = await browser.newPage();
   await page.setContent(html);
   if (prepare) await page.evaluate(prepare);
+  await page.evaluate(() => {
+    document.addEventListener('click', event => {
+      const button = event.target.closest('button.submit');
+      const block = button?.closest('.problems-wrapper');
+      if (block) block.insertAdjacentHTML('beforeend', '<span class="status correct">Correct</span>');
+    });
+  });
   const logs = [];
   const worker = new AutomationWorker('T', { courseCode, speedMode: 'turbo' }, (id, msg) => logs.push(msg));
   worker.page = page;

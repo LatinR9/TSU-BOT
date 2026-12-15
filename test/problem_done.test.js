@@ -60,3 +60,8 @@ test('grader status / used attempts count as submitted; do not resubmit', async 
   assert.ok(out[1], out[1]);
   assert.ok(out[2], out[2]);
 });
+
+test('disabled inputs with an unanswered status are still open', async () => {
+  const out = await reasons(block(1, { disabled: true }));
+  assert.deepStrictEqual(out, ['']);
+});
